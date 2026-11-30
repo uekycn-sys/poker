@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { HandReviewReport } from '../ai/coach';
 import { PlayingCard } from '../../../shared/cards/PlayingCard';
+import { StagePortal } from '../../../shared/stage';
 import { BettingStreet, HandState, StreetSnapshot } from '../engine/types';
 import { SavedHoldemHand } from '../store/holdemProfileStore';
 
@@ -94,7 +95,7 @@ export const HandReviewContent: React.FC<HandReviewContentProps> = ({
 
         <div className="flex items-center gap-2.5">
           <div
-            className={`rounded-xl border px-3 py-1.5 font-mono text-sm font-black ${
+            className={`rounded-xl border px-3 py-1.5 font-mono tabular-nums-strict text-sm font-black ${
               review.heroNetChips >= 0
                 ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300'
                 : 'border-rose-400/40 bg-rose-500/15 text-rose-300'
@@ -375,17 +376,19 @@ export const HandReviewModal: React.FC<HandReviewModalProps> = ({
   onClose,
 }) => {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2 sm:p-4 backdrop-blur-sm">
-      <div className="gold-card-border max-h-[94%] w-full max-w-3xl overflow-y-auto rounded-2xl sm:rounded-3xl border bg-[#051811] p-4 sm:p-5 shadow-2xl">
-        <HandReviewContent
-          review={review}
-          handState={handState}
-          streetSnapshots={handState.streetSnapshots}
-          onBranchFromStreet={(snaps, st) => onBranchFromStreet(snaps, st)}
-          onClose={onClose}
-        />
+    <StagePortal>
+      <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+        <div className="gold-card-border max-h-[92%] w-full max-w-3xl overflow-y-auto rounded-3xl border bg-[#051811] p-5 shadow-2xl">
+          <HandReviewContent
+            review={review}
+            handState={handState}
+            streetSnapshots={handState.streetSnapshots}
+            onBranchFromStreet={(snaps, st) => onBranchFromStreet(snaps, st)}
+            onClose={onClose}
+          />
+        </div>
       </div>
-    </div>
+    </StagePortal>
   );
 };
 
@@ -412,22 +415,22 @@ export const HoldemReplayScreen: React.FC<HoldemReplayScreenProps> = ({
     hands.find((h) => h.id === selectedHandId) ?? hands[0] ?? null;
 
   return (
-    <div className="club-bg safe-area-pad h-full w-full overflow-y-auto overflow-x-hidden px-3 py-3 md:px-8 short-h:px-3 short-h:py-2">
-      <div className="mx-auto max-w-6xl space-y-4 short-h:space-y-2.5">
-        <header className="gold-card-border flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-black/45 px-4 py-2.5 sm:px-5 sm:py-3.5 short-h:px-3 short-h:py-1.5 backdrop-blur-md">
+    <div className="club-bg safe-area-pad @container/hreplay min-h-[100svh] h-[100dvh] w-full overflow-y-auto overflow-x-hidden px-3 py-3 @3xl/hreplay:px-8 @3xl/hreplay:py-4">
+      <div className="mx-auto max-w-6xl space-y-3 @2xl/hreplay:space-y-4">
+        <header className="gold-card-border flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-black/45 px-4 py-2.5 @2xl/hreplay:px-5 @2xl/hreplay:py-3.5 backdrop-blur-md">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={onBack}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 short-h:px-2 short-h:py-1 text-xs short-h:text-[11px] font-bold text-amber-100 hover:bg-white/15 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-amber-100 hover:bg-white/15 cursor-pointer"
             >
-              <ArrowLeft className="h-4 w-4 short-h:h-3.5 short-h:w-3.5" /> 返回训练营
+              <ArrowLeft className="h-4 w-4" /> 返回训练营
             </button>
             <div>
-              <h1 className="text-lg short-h:text-sm font-black text-amber-100">
+              <h1 className="text-base @2xl/hreplay:text-lg font-black text-amber-100">
                 德州扑克 · EV 牌局复盘中心
               </h1>
-              <p className="short-h-hide text-[11px] text-emerald-200/70">
+              <p className="hidden @xl/hreplay:block text-[11px] text-emerald-200/70">
                 回溯四条街底池与胜率曲线，修复 -EV 失误并从任意街道重新开打
               </p>
             </div>
@@ -444,9 +447,9 @@ export const HoldemReplayScreen: React.FC<HoldemReplayScreenProps> = ({
             </p>
           </div>
         ) : (
-          <div className="grid gap-4 short-h:gap-2.5 grid-cols-1 lg:grid-cols-[280px_1fr] forced-l:grid-cols-[200px_1fr] short-h:grid-cols-[200px_1fr]">
-            <aside className="gold-card-border space-y-2 rounded-3xl short-h:rounded-2xl border bg-black/45 p-3.5 short-h:p-2.5">
-              <div className="px-1 text-xs font-black text-amber-200">
+          <div className="grid gap-3 @2xl/hreplay:gap-4 grid-cols-1 @3xl/hreplay:grid-cols-[260px_1fr]">
+            <aside className="gold-card-border space-y-2 rounded-2xl @2xl/hreplay:rounded-3xl border bg-black/45 p-3 @2xl/hreplay:p-3.5">
+              <div className="px-1 text-xs font-black text-amber-200 tabular-nums-strict">
                 近期牌谱 ({hands.length}/12)
               </div>
               {hands.map((h) => {
@@ -463,14 +466,14 @@ export const HoldemReplayScreen: React.FC<HoldemReplayScreenProps> = ({
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs font-black text-amber-100">
+                      <span className="font-mono tabular-nums-strict text-xs font-black text-amber-100">
                         #{h.review.handId} · {h.smallBlind}/{h.bigBlind}
                       </span>
                       <span className="rounded bg-black/50 px-1.5 py-0.5 font-mono text-[10px] font-black text-amber-300">
                         评级 {h.review.grade}
                       </span>
                     </div>
-                    <div className="mt-1 flex items-center justify-between text-[11px]">
+                    <div className="mt-1 flex items-center justify-between text-[11px] tabular-nums-strict">
                       <span
                         className={
                           h.heroNetChips >= 0
@@ -491,7 +494,7 @@ export const HoldemReplayScreen: React.FC<HoldemReplayScreenProps> = ({
               })}
             </aside>
 
-            <div className="gold-card-border rounded-3xl short-h:rounded-2xl border bg-black/45 p-5 short-h:p-3">
+            <div className="gold-card-border rounded-2xl @2xl/hreplay:rounded-3xl border bg-black/45 p-4 @2xl/hreplay:p-5">
               <HandReviewContent
                 review={activeHand.review}
                 handState={activeHand.finalState}

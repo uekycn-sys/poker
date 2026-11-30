@@ -1,0 +1,239 @@
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  STAGE_HEIGHT,
+  STAGE_WIDTH,
+  SafeAreaInsets,
+  StageMetrics,
+  StageSimulationPreset,
+} from './types';
+import {
+  ZERO_SAFE_INSETS,
+  computeStageMetrics,
+} from './coordinates';
+
+export interface StageContextValue extends StageMetrics {
+  stageElRef: React.RefObject<HTMLDivElement | null>;
+  portalContainer: HTMLElement | null;
+  registerPortalContainer: (el: HTMLElement | null) => void;
+  simulation: StageSimulationPreset | null;
+  setSimulation: (preset: StageSimulationPreset | null) => void;
+  showWireframe: boolean;
+  setShowWireframe: (show: boolean) => void;
+  isDebugLayoutEnabled: boolean;
+}
+
+const DEFAULT_METRICS: StageMetrics = computeStageMetrics({
+  viewportWidth: 1280,
+  viewportHeight: 720,
+  safeInsets: ZERO_SAFE_INSETS,
+  isCoarsePointer: false,
+});
+
+const StageContext = createContext<StageContextValue>({
+  ...DEFAULT_METRICS,
+  stageElRef: { current: null },
+  portalContainer: null,
+  registerPortalContainer: () => {},
+  simulation: null,
+  setSimulation: () => {},
+  showWireframe: false,
+  setShowWireframe: () => {},
+  isDebugLayoutEnabled: false,
+});
+
+function checkDebugLayoutQuery(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return new URLSearchParams(window.location.search).get('debug') === 'layout';
+  } catch {
+    return false;
+  }
+}
+
+function readLiveViewportSize(): { width: number; height: number } {
+  if (typeof window === 'undefined') {
+    return { width: STAGE_WIDTH, height: STAGE_HEIGHT };
+  }
+  const vv = window.visualViewport;
+  const width = Math.round(vv?.width ?? window.innerWidth ?? STAGE_WIDTH);
+  const height = Math.round(vv?.height ?? window.innerHeight ?? STAGE_HEIGHT);
+  return {
+    width: Math.max(1, width),
+    height: Math.max(1, height),
+  };
+}
+
+function readIsCoarsePointer(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.matchMedia?.('(pointer: coarse)')?.matches ?? false;
+}
+
+function parsePx(val: string | null | undefined): number {
+  if (!val) return 0;
+  const parsed = Number.parseFloat(val);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+}
+
+export const StageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const isDebugLayoutEnabled = useMemo(() => checkDebugLayoutQuery(), []);
+  const stageElRef = useRef<HTMLDivElement | null>(null);
+  const safeProbeRef = useRef<HTMLDivElement | null>(null);
+
+  const [portalContainer, setPortalContainer] = useState<HTMLElement | null>(null);
+  const [simulation, setSimulation] = useState<StageSimulationPreset | null>(null);
+  const [showWireframe, setShowWireframe] = useState<boolean>(() => checkDebugLayoutQuery());
+
+  const [liveSnapshot, setLiveSnapshot] = useState<{
+    width: number;
+    height: number;
+    safeInsets: SafeAreaInsets;
+    isCoarsePointer: boolean;
+  }>(() => ({
+    ...readLiveViewportSize(),
+    safeInsets: ZERO_SAFE_INSETS,
+    isCoarsePointer: readIsCoarsePointer(),
+  }));
+
+  const registerPortalContainer = useCallback((el: HTMLElement | null) => {
+    setPortalContainer((prev) => (prev === el ? prev : el));
+  }, []);
+
+  useEffect(() => {
+    const readSafeInsetsFromProbe = (): SafeAreaInsets => {
+      const probe = safeProbeRef.current;
+      if (!probe || typeof window === 'undefined') return ZERO_SAFE_INSETS;
+      const cs = window.getComputedStyle(probe);
+      return {
+        top: parsePx(cs.paddingTop),
+        right: parsePx(cs.paddingRight),
+        bottom: parsePx(cs.paddingBottom),
+        left: parsePx(cs.paddingLeft),
+      };
+    };
+
+    const measure = () => {
+      const size = readLiveViewportSize();
+      const safeInsets = readSafeInsetsFromProbe();
+      const isCoarsePointer = readIsCoarsePointer();
+
+      setLiveSnapshot((prev) => {
+        if (
+          prev.width === size.width &&
+          prev.height === size.height &&
+          prev.isCoarsePointer === isCoarsePointer &&
+          prev.safeInsets.top === safeInsets.top &&
+          prev.safeInsets.right === safeInsets.right &&
+          prev.safeInsets.bottom === safeInsets.bottom &&
+          prev.safeInsets.left === safeInsets.left
+        ) {
+          return prev;
+        }
+        return {
+          width: size.width,
+          height: size.height,
+          safeInsets,
+          isCoarsePointer,
+        };
+      });
+    };
+
+    measure();
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined' && typeof document !== 'undefined') {
+      ro = new ResizeObserver(() => measure());
+      ro.observe(document.documentElement);
+    }
+
+    const vv = window.visualViewport;
+    window.addEventListener('resize', measure);
+    window.addEventListener('orientationchange', measure);
+    vv?.addEventListener('resize', measure);
+    vv?.addEventListener('scroll', measure);
+
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('orientationchange', measure);
+      vv?.removeEventListener('resize', measure);
+      vv?.removeEventListener('scroll', measure);
+    };
+  }, []);
+
+  const metrics = useMemo(() => {
+    if (simulation) {
+      return computeStageMetrics({
+        viewportWidth: simulation.viewportWidth,
+        viewportHeight: simulation.viewportHeight,
+        safeInsets: simulation.safeInsets,
+        isCoarsePointer: simulation.isCoarsePointer,
+      });
+    }
+    return computeStageMetrics({
+      viewportWidth: liveSnapshot.width,
+      viewportHeight: liveSnapshot.height,
+      safeInsets: liveSnapshot.safeInsets,
+      isCoarsePointer: liveSnapshot.isCoarsePointer,
+    });
+  }, [liveSnapshot, simulation]);
+
+  // Sync stage CSS variables down to :root so CSS layers & card scales can reference them
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const { style, dataset } = document.documentElement;
+    style.setProperty('--stage-scale', metrics.scale.toFixed(6));
+    style.setProperty('--stage-rotated', metrics.rotated ? '1' : '0');
+    style.setProperty('--stage-w', `${STAGE_WIDTH}px`);
+    style.setProperty('--stage-h', `${STAGE_HEIGHT}px`);
+    if (metrics.rotated) {
+      dataset.stageRotated = 'true';
+    } else {
+      delete dataset.stageRotated;
+    }
+  }, [metrics.scale, metrics.rotated]);
+
+  const contextValue = useMemo<StageContextValue>(
+    () => ({
+      ...metrics,
+      stageElRef,
+      portalContainer,
+      registerPortalContainer,
+      simulation,
+      setSimulation,
+      showWireframe,
+      setShowWireframe,
+      isDebugLayoutEnabled,
+    }),
+    [metrics, portalContainer, registerPortalContainer, simulation, showWireframe, isDebugLayoutEnabled],
+  );
+
+  return (
+    <StageContext.Provider value={contextValue}>
+      {/* Zero-footprint probe to read real env(safe-area-inset-*) pixels */}
+      <div
+        ref={safeProbeRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed left-0 top-0 -z-50 h-0 w-0 overflow-hidden opacity-0"
+        style={{
+          paddingTop: 'env(safe-area-inset-top, 0px)',
+          paddingRight: 'env(safe-area-inset-right, 0px)',
+          paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+          paddingLeft: 'env(safe-area-inset-left, 0px)',
+        }}
+      />
+      {children}
+    </StageContext.Provider>
+  );
+};
+
+export function useStage(): StageContextValue {
+  return useContext(StageContext);
+}

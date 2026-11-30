@@ -202,7 +202,7 @@ export const ReplayScreen: React.FC<ReplayScreenProps> = ({ onExitToLobby }) => 
 
   if (!activeRecord || !stepState) {
     return (
-      <div className="felt-table safe-area-pad flex h-full w-full flex-col items-center justify-center overflow-y-auto p-6 text-center">
+      <div className="felt-table safe-area-pad flex min-h-[100svh] h-[100dvh] w-full flex-col items-center justify-center overflow-y-auto p-6 text-center">
         <History className="h-12 w-12 text-amber-300/70" />
         <h2 className="mt-3 text-xl font-black text-amber-100">暂无保存的对局牌谱</h2>
         <p className="mt-1 text-xs text-emerald-200/75">
@@ -233,26 +233,26 @@ export const ReplayScreen: React.FC<ReplayScreenProps> = ({ onExitToLobby }) => 
   const resumeIndex = Math.min(stepIndex, Math.max(0, totalSteps - 1));
 
   return (
-    <div className="felt-table safe-area-pad h-full w-full overflow-y-auto overflow-x-hidden px-3 py-3 md:px-8 short-h:px-3 short-h:py-2">
-      <div className="mx-auto max-w-6xl space-y-4 short-h:space-y-2.5">
-        <header className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-400/30 bg-black/35 px-4 py-2.5 sm:px-5 sm:py-3 short-h:px-3 short-h:py-1.5 backdrop-blur-md">
+    <div className="@container/dreplay felt-table safe-area-pad min-h-[100svh] h-[100dvh] w-full overflow-y-auto overflow-x-hidden px-3 py-3 @md/dreplay:px-6">
+      <div className="mx-auto max-w-6xl space-y-4">
+        <header className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-400/30 bg-black/35 px-4 py-3 backdrop-blur-md">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={onExitToLobby}
-              className="flex items-center gap-1 rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-1.5 short-h:px-2 short-h:py-1 text-xs short-h:text-[11px] font-bold text-amber-200 hover:bg-amber-500/20 cursor-pointer"
+              className="flex items-center gap-1 rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-200 hover:bg-amber-500/20 cursor-pointer"
             >
               <Home className="h-3.5 w-3.5" /> 大厅
             </button>
             <button
               type="button"
               onClick={returnToHub}
-              className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 short-h:px-2 short-h:py-1 text-xs short-h:text-[11px] font-bold text-amber-100 hover:bg-white/10 cursor-pointer"
+              className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-amber-100 hover:bg-white/10 cursor-pointer"
             >
-              <ArrowLeft className="h-4 w-4 short-h:h-3.5 short-h:w-3.5" /> 斗地主专区
+              <ArrowLeft className="h-4 w-4" /> 斗地主专区
             </button>
-            <h1 className="flex items-center gap-2 text-lg short-h:text-sm font-black text-amber-50">
-              <History className="h-5 w-5 short-h:h-4 short-h:w-4 text-amber-300" /> 上帝视角牌谱复盘
+            <h1 className="flex items-center gap-2 text-base @md/dreplay:text-lg font-black text-amber-50">
+              <History className="h-5 w-5 text-amber-300" /> 上帝视角牌谱复盘
             </h1>
           </div>
 
@@ -260,7 +260,7 @@ export const ReplayScreen: React.FC<ReplayScreenProps> = ({ onExitToLobby }) => 
             <select
               value={activeRecord.id}
               onChange={(e) => setSelectedMatchId(e.target.value)}
-              className="rounded-xl border border-amber-400/30 bg-emerald-950 px-3 py-1.5 short-h:px-2 short-h:py-1 text-xs short-h:text-[11px] font-bold text-amber-100"
+              className="rounded-xl border border-amber-400/30 bg-emerald-950 px-3 py-1.5 text-xs font-bold text-amber-100"
             >
               {recentMatches.map((m, i) => {
                 const delta = m.settlement.beanDeltas[0];
@@ -277,7 +277,7 @@ export const ReplayScreen: React.FC<ReplayScreenProps> = ({ onExitToLobby }) => 
               <button
                 type="button"
                 onClick={() => resumeFromReplaySnapshot(activeRecord, resumeIndex)}
-                className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 px-4 py-1.5 short-h:px-2.5 short-h:py-1 text-xs short-h:text-[11px] font-black text-emerald-950 shadow hover:brightness-105 cursor-pointer"
+                className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 px-4 py-1.5 text-xs font-black text-emerald-950 shadow hover:brightness-105 cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" /> 从此处重新开打
               </button>
@@ -285,10 +285,10 @@ export const ReplayScreen: React.FC<ReplayScreenProps> = ({ onExitToLobby }) => 
           </div>
         </header>
 
-        <div className="grid gap-4 short-h:gap-2.5 grid-cols-1 lg:grid-cols-3 forced-l:grid-cols-[1.55fr_1fr] short-h:grid-cols-[1.55fr_1fr]">
-          <div className="space-y-4 short-h:space-y-2.5 lg:col-span-2">
-            <div className="rounded-2xl border border-amber-400/20 bg-black/35 px-4 py-2.5 short-h:px-3 short-h:py-2">
-              <div className="flex justify-between text-xs font-bold">
+        <div className="grid gap-4 grid-cols-1 @3xl/dreplay:grid-cols-[1.6fr_1fr]">
+          <div className="space-y-4">
+            <div className="rounded-2xl border border-amber-400/20 bg-black/35 px-4 py-2.5">
+              <div className="flex justify-between text-xs font-bold tabular-nums">
                 <span className="inline-flex items-center gap-1 text-amber-300">
                   <RoleEmblemIcon role="landlord" className="h-3.5 w-3.5" />
                   地主胜率 {Math.round(stepWinRate.landlordWinRate)}%
@@ -310,14 +310,14 @@ export const ReplayScreen: React.FC<ReplayScreenProps> = ({ onExitToLobby }) => 
               </div>
             </div>
 
-            <div className="grid gap-3 short-h:gap-2 grid-cols-1 sm:grid-cols-2 forced-l:grid-cols-2 short-h:grid-cols-2">
+            <div className="grid gap-3 grid-cols-1 @md/dreplay:grid-cols-2">
               {([2, 1] as Seat[]).map((seat) => {
                 const isLandlord = activeRecord.landlordSeat === seat;
                 const isTurn = stepState.currentTurn === seat && stepState.phase !== 'FINISHED';
                 return (
                   <div
                     key={seat}
-                    className={`rounded-2xl border p-3.5 short-h:p-2.5 ${
+                    className={`rounded-2xl border p-3.5 ${
                       isTurn
                         ? 'border-amber-300 bg-emerald-900/75'
                         : 'border-white/10 bg-emerald-950/75'
@@ -327,7 +327,7 @@ export const ReplayScreen: React.FC<ReplayScreenProps> = ({ onExitToLobby }) => 
                       <span className="font-bold text-amber-100">{SEAT_LABELS[seat]}</span>
                       <div className="flex items-center gap-1.5">
                         <RoleBadge role={isLandlord ? 'landlord' : 'farmer'} size="sm" />
-                        <span className="font-mono text-xs font-bold text-amber-200">
+                        <span className="font-mono tabular-nums text-xs font-bold text-amber-200">
                           {stepState.hands[seat].length} 张
                         </span>
                       </div>
@@ -342,7 +342,7 @@ export const ReplayScreen: React.FC<ReplayScreenProps> = ({ onExitToLobby }) => 
               })}
             </div>
 
-            <div className="rounded-2xl border border-amber-400/25 bg-black/30 p-4 short-h:p-2.5">
+            <div className="rounded-2xl border border-amber-400/25 bg-black/30 p-4">
               <div className="mb-2 flex items-center justify-between text-xs">
                 <span className="font-bold text-amber-200">桌面当前牌权</span>
                 <span className="text-emerald-200/80">
@@ -366,7 +366,7 @@ export const ReplayScreen: React.FC<ReplayScreenProps> = ({ onExitToLobby }) => 
                   <span className="inline-flex items-center gap-1.5 font-bold text-amber-100">
                     {SEAT_LABELS[0]}
                     <RoleBadge role={activeRecord.landlordSeat === 0 ? 'landlord' : 'farmer'} size="sm" />
-                    <span>· {stepState.hands[0].length} 张</span>
+                    <span className="tabular-nums">· {stepState.hands[0].length} 张</span>
                   </span>
                   {activeMove && activeMove.seat === 0 && (
                     <span className="rounded bg-sky-500/20 px-2 py-0.5 text-[11px] font-bold text-sky-200">
@@ -396,7 +396,7 @@ export const ReplayScreen: React.FC<ReplayScreenProps> = ({ onExitToLobby }) => 
             />
           </div>
 
-          <aside className="rounded-2xl border border-amber-400/25 bg-emerald-950/80 p-4 short-h:p-2.5 space-y-3">
+          <aside className="rounded-2xl border border-amber-400/25 bg-emerald-950/80 p-4 space-y-3">
             <h2 className="flex items-center gap-1.5 text-sm font-black text-amber-200">
               <AlertTriangle className="h-4 w-4 text-rose-400" /> 关键失误复盘 (Blunders)
             </h2>
@@ -417,8 +417,8 @@ export const ReplayScreen: React.FC<ReplayScreenProps> = ({ onExitToLobby }) => 
                     className="rounded-2xl border border-rose-400/35 bg-black/35 p-3.5 text-xs space-y-2"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-black text-amber-200">第 {b.moveIndex + 1} 手失误</span>
-                      <span className="rounded-full bg-rose-500/25 px-2 py-0.5 font-mono font-bold text-rose-300">
+                      <span className="font-black text-amber-200 tabular-nums">第 {b.moveIndex + 1} 手失误</span>
+                      <span className="rounded-full bg-rose-500/25 px-2 py-0.5 font-mono tabular-nums font-bold text-rose-300">
                         胜率 -{b.winRateDrop}%
                       </span>
                     </div>

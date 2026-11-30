@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { getStageViewport } from '../hooks/useStageViewport';
+import { STAGE_HEIGHT, STAGE_WIDTH } from '../stage/types';
 
 export type FxKind =
   | 'BOMB'
@@ -112,12 +112,11 @@ export const TableEffects: React.FC<TableEffectsProps> = ({ fx, onComplete }) =>
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const dpr = window.devicePixelRatio || 1;
-    const stage = getStageViewport();
-    const w = canvas.clientWidth || stage.width;
-    const h = canvas.clientHeight || stage.height;
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = STAGE_WIDTH;
+    const h = STAGE_HEIGHT;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -198,7 +197,7 @@ export const TableEffects: React.FC<TableEffectsProps> = ({ fx, onComplete }) =>
   }, [fx, onComplete]);
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-40 overflow-hidden">
+    <div className="pointer-events-none absolute inset-0 z-40 overflow-hidden">
       <canvas ref={canvasRef} className="h-full w-full" />
       <AnimatePresence>
         {fx && (
@@ -224,11 +223,11 @@ export const TableEffects: React.FC<TableEffectsProps> = ({ fx, onComplete }) =>
                     : 'border-emerald-300/70 bg-emerald-950/90 text-amber-200'
               }`}
             >
-              <div className="gold-foil-text text-xl sm:text-2xl md:text-3xl font-black tracking-wider">
+              <div className="gold-foil-text text-2xl font-black tracking-wider">
                 {fx.label}
               </div>
               {fx.subLabel && (
-                <div className="mt-0.5 text-[11px] sm:text-xs font-bold text-amber-200/90">{fx.subLabel}</div>
+                <div className="mt-0.5 text-xs font-bold text-amber-200/90">{fx.subLabel}</div>
               )}
             </div>
           </motion.div>

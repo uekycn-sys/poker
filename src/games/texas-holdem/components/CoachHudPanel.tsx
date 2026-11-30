@@ -42,15 +42,15 @@ export const CoachHudPanel: React.FC<CoachHudPanelProps> = ({
   if (!hudEnabled) return null;
 
   return (
-    <aside className="hud-glass flex max-h-full w-full flex-col gap-2.5 overflow-y-auto rounded-2xl p-3.5 shadow-2xl xl:w-[320px]">
+    <aside className="hud-glass flex h-full max-h-full w-[300px] shrink-0 flex-col gap-2.5 overflow-y-auto rounded-2xl p-3.5 shadow-2xl">
       <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-amber-300/50 bg-amber-400/15">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-amber-300/50 bg-amber-400/15">
             <BrainCircuit className="h-4 w-4 text-amber-300" />
           </div>
           <div>
-            <h2 className="text-xs sm:text-sm font-black text-amber-100">职业 GTO 教练 HUD</h2>
-            <p className="text-[10px] text-emerald-200/70">
+            <h2 className="text-sm font-black text-amber-100">职业 GTO 教练 HUD</h2>
+            <p className="text-[10px] tabular-nums-strict text-emerald-200/70">
               {analysis
                 ? `蒙特卡洛计算 ${analysis.computeMs.toFixed(0)}ms`
                 : '实时胜率 · 底池赔率 · 剥削建议'}
@@ -71,7 +71,7 @@ export const CoachHudPanel: React.FC<CoachHudPanelProps> = ({
               type="button"
               onClick={onClose}
               aria-label="收起教练面板"
-              className="rounded-xl border border-white/15 bg-white/5 p-1.5 text-slate-300 hover:bg-white/15 cursor-pointer xl:hidden"
+              className="rounded-xl border border-white/15 bg-white/5 p-1.5 text-slate-300 hover:bg-white/15 cursor-pointer"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -118,7 +118,7 @@ export const CoachHudPanel: React.FC<CoachHudPanelProps> = ({
           <div className="rounded-2xl border border-white/10 bg-black/40 p-3">
             <div className="flex items-center justify-between text-xs">
               <span className="font-bold text-emerald-200">当前胜率 (Equity)</span>
-              <span className="font-mono text-base font-black text-emerald-300">
+              <span className="font-mono tabular-nums-strict text-base font-black text-emerald-300">
                 {analysis.heroEquityPct}%
               </span>
             </div>
@@ -133,7 +133,7 @@ export const CoachHudPanel: React.FC<CoachHudPanelProps> = ({
               <span className="font-bold text-amber-200/90">
                 跟注门槛 (Pot Odds)
               </span>
-              <span className="font-mono text-sm font-black text-amber-300">
+              <span className="font-mono tabular-nums-strict text-sm font-black text-amber-300">
                 {analysis.toCall > 0
                   ? `${analysis.potOddsPct}% (需补 ${formatChipsOrBb(analysis.toCall, bigBlind, displayInBb)})`
                   : '0% (免费看牌)'}
@@ -146,9 +146,9 @@ export const CoachHudPanel: React.FC<CoachHudPanelProps> = ({
               />
             </div>
 
-            <div className="mt-2.5 flex items-center justify-between text-[11px] text-emerald-200/75">
+            <div className="mt-2.5 flex items-center justify-between text-[11px] tabular-nums-strict text-emerald-200/75">
               <span>底池: {formatChipsOrBb(analysis.potSize, bigBlind, displayInBb)}</span>
-              <span className="rounded-md bg-white/10 px-2 py-0.5 font-mono font-bold text-sky-200">
+              <span className="rounded-md bg-white/10 px-2 py-0.5 font-mono tabular-nums-strict font-bold text-sky-200">
                 SPR {analysis.spr}
               </span>
             </div>
@@ -194,7 +194,7 @@ export const CoachHudPanel: React.FC<CoachHudPanelProps> = ({
                 <span className="inline-flex items-center gap-1 text-xs font-black text-sky-200">
                   <Sparkles className="h-3.5 w-3.5" /> 听牌补牌 (Outs)
                 </span>
-                <span className="font-mono text-sm font-black text-sky-300">
+                <span className="font-mono tabular-nums-strict text-sm font-black text-sky-300">
                   {analysis.outs.totalOuts} 张 ({analysis.outs.ruleOf2And4Pct}%)
                 </span>
               </div>

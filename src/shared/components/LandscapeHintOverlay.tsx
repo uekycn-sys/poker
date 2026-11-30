@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Maximize2, X } from 'lucide-react';
-import { useStageViewport } from '../hooks/useStageViewport';
+import { useStage } from '../stage';
 import {
   enterFullscreenWithLandscape,
   isFullscreenSupported,
@@ -9,11 +9,11 @@ import {
 } from './FullscreenButton';
 
 export const LandscapeHintOverlay: React.FC = () => {
-  const { isForcedLandscape } = useStageViewport();
+  const { rotated } = useStage();
   const { isFullscreen } = useFullscreen();
   const [dismissed, setDismissed] = useState<boolean>(false);
 
-  const visible = isForcedLandscape && isFullscreenSupported() && !isFullscreen && !dismissed;
+  const visible = rotated && isFullscreenSupported() && !isFullscreen && !dismissed;
 
   return (
     <AnimatePresence>

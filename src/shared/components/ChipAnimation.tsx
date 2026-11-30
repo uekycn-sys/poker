@@ -61,7 +61,7 @@ export function ChipTokenSvg({
   const p = CHIP_PALETTE[tone];
 
   return (
-    <svg viewBox="0 0 36 36" className={className} aria-hidden="true">
+    <svg viewBox="0 0 36 36" className={`shrink-0 ${className}`} aria-hidden="true">
       <defs>
         <radialGradient id={`chipGrad-${uid}`} cx="35%" cy="28%" r="75%">
           <stop offset="0%" stopColor={p.rim} />
@@ -144,7 +144,7 @@ export const ChipStack: React.FC<ChipStackProps> = ({
         ))}
       </div>
       <span
-        className={`font-mono font-black tracking-tight text-amber-200 ${
+        className={`font-mono tabular-nums font-black tracking-tight text-amber-200 ${
           compact ? 'text-[10px]' : 'text-xs'
         }`}
       >
@@ -203,7 +203,7 @@ export const ChipBalancePill: React.FC<ChipBalancePillProps> = ({
           initial={{ scale: 1.12, color: '#fde047' }}
           animate={{ scale: 1, color: '#fcd34d' }}
           transition={{ duration: 0.35 }}
-          className="font-mono font-black tracking-tight text-amber-300"
+          className="font-mono tabular-nums font-black tracking-tight text-amber-300"
         >
           {chips.toLocaleString()}
         </motion.span>
@@ -217,7 +217,7 @@ export const ChipBalancePill: React.FC<ChipBalancePillProps> = ({
             animate={{ opacity: 1, y: -16, scale: 1 }}
             exit={{ opacity: 0, y: -26 }}
             transition={{ duration: 0.5 }}
-            className={`pointer-events-none absolute -top-2 right-2 rounded-full px-2 py-0.5 font-mono text-[11px] font-black shadow-lg ${
+            className={`pointer-events-none absolute -top-2 right-2 rounded-full px-2 py-0.5 font-mono tabular-nums text-[11px] font-black shadow-lg ${
               visibleDelta.amount >= 0
                 ? 'bg-emerald-500 text-emerald-950'
                 : 'bg-rose-500 text-white'

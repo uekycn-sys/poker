@@ -18,10 +18,10 @@ export interface PlayingCardProps {
 }
 
 const SIZE_CLASSES: Record<NonNullable<PlayingCardProps['size']>, string> = {
-  xs: 'w-[var(--card-xs-w)] h-[var(--card-xs-h)] rounded-[6px]',
-  sm: 'w-[var(--card-sm-w)] h-[var(--card-sm-h)] rounded-lg',
-  md: 'w-[var(--card-md-w)] h-[var(--card-md-h)] rounded-[10px]',
-  lg: 'w-[var(--card-lg-w)] h-[var(--card-lg-h)] rounded-xl',
+  xs: 'w-[var(--card-xs-w)] h-[var(--card-xs-h)] shrink-0 rounded-[6px]',
+  sm: 'w-[var(--card-sm-w)] h-[var(--card-sm-h)] shrink-0 rounded-lg',
+  md: 'w-[var(--card-md-w)] h-[var(--card-md-h)] shrink-0 rounded-[10px]',
+  lg: 'w-[var(--card-lg-w)] h-[var(--card-lg-h)] shrink-0 rounded-xl',
 };
 
 const BADGE_TONE_CLASSES: Record<NonNullable<CardCornerBadge['tone']>, string> = {
@@ -64,28 +64,29 @@ function SuitIcon({
   suit: Exclude<CardSuit, 'joker'>;
   className?: string;
 }) {
+  const baseCls = `shrink-0 aspect-square block ${className}`;
   switch (suit) {
     case 'spades':
       return (
-        <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
+        <svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" className={baseCls} fill="currentColor" aria-hidden="true">
           <path d="M12 1.8C8.8 6.4 3.8 10.2 3.8 14.3c0 2.6 2 4.5 4.5 4.5 1.3 0 2.4-.6 3.1-1.5-.2 1.8-.9 3.4-2.3 4.5h5.8c-1.4-1.1-2.1-2.7-2.3-4.5.7.9 1.8 1.5 3.1 1.5 2.5 0 4.5-1.9 4.5-4.5C20.2 10.2 15.2 6.4 12 1.8z" />
         </svg>
       );
     case 'hearts':
       return (
-        <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
+        <svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" className={baseCls} fill="currentColor" aria-hidden="true">
           <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
         </svg>
       );
     case 'clubs':
       return (
-        <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
+        <svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" className={baseCls} fill="currentColor" aria-hidden="true">
           <path d="M12 2.4a4.2 4.2 0 0 0-4.2 4.2c0 1.4.7 2.7 1.8 3.4a4.2 4.2 0 0 0-5.6 4c0 2.3 1.9 4.2 4.2 4.2 1.4 0 2.6-.7 3.3-1.7-.2 1.8-.9 3.4-2.1 4.5h5.2c-1.2-1.1-1.9-2.7-2.1-4.5.7 1 1.9 1.7 3.3 1.7 2.3 0 4.2-1.9 4.2-4.2a4.2 4.2 0 0 0-5.6-4c1.1-.7 1.8-2 1.8-3.4A4.2 4.2 0 0 0 12 2.4z" />
         </svg>
       );
     case 'diamonds':
       return (
-        <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
+        <svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" className={baseCls} fill="currentColor" aria-hidden="true">
           <path d="M12 1.8L20.8 12 12 22.2 3.2 12 12 1.8z" />
         </svg>
       );
@@ -108,7 +109,12 @@ function JokerCrownSvg({
   const bellStroke = isBig ? '#78350f' : '#334155';
 
   return (
-    <svg viewBox="0 0 72 72" className={className} aria-hidden="true">
+    <svg
+      viewBox="0 0 72 72"
+      preserveAspectRatio="xMidYMid meet"
+      className={`shrink-0 aspect-square block ${className}`}
+      aria-hidden="true"
+    >
       <defs>
         <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor={isBig ? '#ef4444' : '#334155'} />
@@ -175,13 +181,7 @@ function RoyalCourtArtwork({
       <JokerCrownSvg
         isBig={isBig}
         gradId={gradId}
-        className={
-          size === 'sm'
-            ? 'h-6 w-6 short-h:h-5 short-h:w-5'
-            : size === 'md'
-              ? 'h-9 w-9 short-h:h-8 short-h:w-8'
-              : 'h-12 w-12 md:h-14 md:w-14 short-h:h-9 short-h:w-9'
-        }
+        className={size === 'sm' ? 'h-6 w-6' : size === 'md' ? 'h-9 w-9' : 'h-12 w-12'}
       />
     );
   }
@@ -191,7 +191,10 @@ function RoyalCourtArtwork({
     return (
       <svg
         viewBox="0 0 72 72"
-        className={size === 'sm' ? 'h-8 w-8' : size === 'md' ? 'h-11 w-11' : 'h-13 w-13 md:h-15 md:w-15'}
+        preserveAspectRatio="xMidYMid meet"
+        className={`shrink-0 aspect-square block ${
+          size === 'sm' ? 'h-7 w-7' : size === 'md' ? 'h-11 w-11' : 'h-14 w-14'
+        }`}
         aria-hidden="true"
       >
         <circle cx="36" cy="36" r="24" fill="none" stroke={gold} strokeOpacity="0.45" strokeWidth="1.4" />
@@ -211,7 +214,10 @@ function RoyalCourtArtwork({
   return (
     <svg
       viewBox="0 0 72 88"
-      className={size === 'sm' ? 'h-8 w-7' : size === 'md' ? 'h-12 w-10' : 'h-15 w-12 md:h-17 md:w-14'}
+      preserveAspectRatio="xMidYMid meet"
+      className={`shrink-0 aspect-[72/88] block ${
+        size === 'sm' ? 'h-8 w-[26px]' : size === 'md' ? 'h-12 w-10' : 'h-16 w-[52px]'
+      }`}
       aria-hidden="true"
     >
       {/* Inner Gold Court Frame */}
@@ -243,7 +249,6 @@ function RoyalCourtArtwork({
       <circle cx="59" cy="75" r="1.5" fill={gold} />
 
       {rank === 13 && (
-        // KING: Imperial Crown & Crossed Scepters
         <g>
           <path d="M22 60 L50 28 M50 60 L22 28" stroke={gold} strokeWidth="2.2" strokeLinecap="round" opacity="0.65" />
           <path
@@ -262,7 +267,6 @@ function RoyalCourtArtwork({
       )}
 
       {rank === 12 && (
-        // QUEEN: Royal Tiara & Floral Crest
         <g>
           <path
             d="M21 47 C22 36, 26 27, 36 21 C46 27, 50 36, 51 47 Z"
@@ -284,7 +288,6 @@ function RoyalCourtArtwork({
       )}
 
       {rank === 11 && (
-        // JACK: Knight Shield & Plumed Crest
         <g>
           <path
             d="M24 23 L48 23 L48 41 C48 51, 36 57, 36 57 C36 57, 24 51, 24 41 Z"
@@ -347,7 +350,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
       <div
         className={`${sizeCls} relative select-none overflow-hidden border border-amber-300/75 bg-gradient-to-br ${backGradCls} shadow-[0_2px_0_rgba(120,85,20,0.7),0_7px_16px_rgba(0,0,0,0.52)] ${className}`}
       >
-        <svg viewBox="0 0 80 112" className="h-full w-full" preserveAspectRatio="none" aria-hidden="true">
+        <svg viewBox="0 0 80 112" className="block h-full w-full shrink-0" preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <pattern id={`cardBack-${uid}`} width="10" height="10" patternUnits="userSpaceOnUse">
               <path
@@ -458,26 +461,26 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
       ? 'text-[10px]'
       : size === 'sm'
         ? largeFont
-          ? 'text-sm short-h:text-[13px] leading-none'
-          : 'text-xs short-h:text-[11px] leading-none'
+          ? 'text-[14px] leading-none'
+          : 'text-[12px] leading-none'
         : size === 'md'
           ? largeFont
-            ? 'text-lg short-h:text-[15px] leading-none'
-            : 'text-sm short-h:text-[13px] leading-none'
+            ? 'text-[18px] leading-none'
+            : 'text-[14px] leading-none'
           : largeFont
-            ? 'text-xl sm:text-2xl short-h:text-[19px] leading-none'
-            : 'text-base sm:text-lg short-h:text-[16px] leading-none';
+            ? 'text-[23px] leading-none'
+            : 'text-[18px] leading-none';
 
   const jokerCornerTextSize =
     size === 'xs'
       ? 'text-[7px]'
       : size === 'sm'
-        ? 'text-[6.5px] sm:text-[7px] short-h:text-[6px] leading-[0.9]'
+        ? 'text-[7px] leading-[0.9]'
         : size === 'md'
-          ? 'text-[8px] sm:text-[9px] short-h:text-[7px] leading-[0.92]'
+          ? 'text-[8.5px] leading-[0.92]'
           : largeFont
-            ? 'text-[11px] sm:text-xs short-h:text-[10px] leading-[0.95]'
-            : 'text-[9px] sm:text-[10px] short-h:text-[8.5px] leading-[0.95]';
+            ? 'text-[11px] leading-[0.95]'
+            : 'text-[9.5px] leading-[0.95]';
 
   if (size === 'xs') {
     const isBig = card.rank === 17;
@@ -503,9 +506,9 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
               <JokerCrownSvg
                 isBig={isBig}
                 gradId={`jokerGradXs-${uid}`}
-                className="h-4.5 w-4.5 short-h:h-4 short-h:w-4"
+                className="h-4.5 w-4.5"
               />
-              <span className="text-[7.5px] short-h:text-[7px] font-black leading-none tracking-tighter">
+              <span className="text-[7.5px] font-black leading-none tracking-tighter">
                 JOKER
               </span>
             </>
@@ -513,14 +516,14 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
             <>
               <span
                 className={`${
-                  largeFont ? 'text-[15px] short-h:text-[14px]' : 'text-[14px] short-h:text-[13px]'
+                  largeFont ? 'text-[15px]' : 'text-[13.5px]'
                 } font-black leading-none tracking-tighter`}
               >
                 {label}
               </span>
               <SuitIcon
                 suit={card.suit as Exclude<CardSuit, 'joker'>}
-                className="h-4 w-4 short-h:h-3.5 short-h:w-3.5"
+                className="h-3.5 w-3.5"
               />
             </>
           )}
@@ -580,8 +583,10 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
               suit={card.suit as Exclude<CardSuit, 'joker'>}
               className={
                 largeFont
-                  ? 'mt-0.5 h-4 w-4 sm:h-4.5 sm:w-4.5 short-h:h-3.5 short-h:w-3.5'
-                  : 'mt-0.5 h-3 w-3 sm:h-3.5 sm:w-3.5 short-h:h-2.5 short-h:w-2.5'
+                  ? 'mt-0.5 h-4 w-4'
+                  : size === 'sm'
+                    ? 'mt-0.5 h-2.5 w-2.5'
+                    : 'mt-0.5 h-3.5 w-3.5'
               }
             />
           </>
@@ -607,10 +612,12 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
             suit={card.suit as Exclude<CardSuit, 'joker'>}
             className={
               size === 'sm'
-                ? 'h-3.5 w-3.5 sm:h-4 sm:w-4'
+                ? 'h-4 w-4'
                 : largeFont
-                  ? 'h-7 w-7 sm:h-8 sm:w-8'
-                  : 'h-5 w-5 sm:h-7 sm:w-7'
+                  ? 'h-8 w-8'
+                  : size === 'md'
+                    ? 'h-6 w-6'
+                    : 'h-7 w-7'
             }
           />
         )}
@@ -629,10 +636,10 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
             </div>
           ) : (
             <>
-              <span className={`${largeFont ? 'text-sm sm:text-base' : 'text-[11px] sm:text-xs'} font-black tracking-tighter`}>
+              <span className={`${largeFont ? 'text-[15px]' : 'text-xs'} font-black tracking-tighter`}>
                 {label}
               </span>
-              <SuitIcon suit={card.suit as Exclude<CardSuit, 'joker'>} className="mt-0.5 h-2.5 w-2.5 sm:h-3 sm:w-3" />
+              <SuitIcon suit={card.suit as Exclude<CardSuit, 'joker'>} className="mt-0.5 h-3 w-3" />
             </>
           )}
         </div>

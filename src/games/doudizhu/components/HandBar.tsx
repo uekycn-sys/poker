@@ -1,12 +1,18 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Card, sortCardsByPattern, sortCardsByRank } from '../engine';
 import { soundEngine } from '../../../shared/audio/soundEngine';
 import { PlayingCard } from '../../../shared/cards/PlayingCard';
-import { useStageViewport } from '../../../shared/hooks/useStageViewport';
+import {
+  clientToStagePoint,
+  resolveCardStripIndex,
+  useStage,
+} from '../../../shared/stage';
 import { usePlayerStore } from '../../../shared/store/playerStore';
 import { useDoudizhuProfileStore } from '../store/doudizhuProfileStore';
 import { useDoudizhuGameStore } from '../store/doudizhuGameStore';
+
+export { resolveCardStripIndex };
 
 export const HandBar: React.FC = () => {
   const hand = useDoudizhuGameStore((s) => s.gameState.hands[0]);
@@ -17,9 +23,10 @@ export const HandBar: React.FC = () => {
 
   const sortMode = useDoudizhuProfileStore((s) => s.sortMode);
   const largeCardFont = usePlayerStore((s) => s.largeCardFont);
-  const viewport = useStageViewport();
+  const { stageElRef, scale, rotated } = useStage();
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const stripRef = useRef<HTMLDivElement>(null);
   const [measuredWidth, setMeasuredWidth] = useState(0);
 
   useEffect(() => {
@@ -57,7 +64,62 @@ export const HandBar: React.FC = () => {
     [coachAdvice],
   );
 
+  // Deterministic 1280x720 virtual stage metrics matched to --card-lg-w (90px)
+  const cardWidth = 90;
+  const availableWidth = Math.max(240, (measuredWidth > 0 ? measuredWidth : 860) - 4);
+  const count = Math.max(1, sortedHand.length);
+  const idealVisibleStep = 52;
+  const maxStep = count > 1 ? Math.floor((availableWidth - cardWidth) / (count - 1)) : cardWidth;
+  const visibleStep = Math.max(24, Math.min(idealVisibleStep, maxStep));
+  const overlapPx = Math.max(8, cardWidth - visibleStep);
+  const liftSelected = -24;
+  const liftPreview = -12;
+
+  const resolveIndexFromClient = useCallback(
+    (clientX: number, clientY: number): number | null => {
+      const stripEl = stripRef.current;
+      const stageEl = stageElRef.current;
+      if (!stripEl || !stageEl || sortedHand.length === 0) {
+        const el = document.elementFromPoint(clientX, clientY);
+        const cardEl = el?.closest('[data-card-index]') as HTMLElement | null;
+        if (!cardEl) return null;
+        const parsed = Number(cardEl.dataset.cardIndex);
+        return Number.isNaN(parsed) ? null : parsed;
+      }
+
+      const pointerStage = clientToStagePoint(clientX, clientY, stageEl, scale, rotated);
+      const stripRect = stripEl.getBoundingClientRect();
+      const stripCenterStage = clientToStagePoint(
+        stripRect.left + stripRect.width / 2,
+        stripRect.top + stripRect.height / 2,
+        stageEl,
+        scale,
+        rotated,
+      );
+
+      return resolveCardStripIndex(
+        pointerStage.x,
+        stripCenterStage.x,
+        sortedHand.length,
+        cardWidth,
+        visibleStep,
+      );
+    },
+    [rotated, scale, sortedHand.length, stageElRef, visibleStep],
+  );
+
   useEffect(() => {
+    const handleGlobalMove = (e: PointerEvent) => {
+      if (!dragRef.current) return;
+      const idx = resolveIndexFromClient(e.clientX, e.clientY);
+      if (idx !== null && idx !== dragRef.current.current) {
+        const next = { start: dragRef.current.start, current: idx };
+        dragRef.current = next;
+        setDragState(next);
+        soundEngine.playSelect();
+      }
+    };
+
     const commitDrag = () => {
       const currentDrag = dragRef.current;
       if (!currentDrag) return;
@@ -70,13 +132,15 @@ export const HandBar: React.FC = () => {
       applySwipeSelection(swipedIds);
     };
 
+    window.addEventListener('pointermove', handleGlobalMove);
     window.addEventListener('pointerup', commitDrag);
     window.addEventListener('pointercancel', commitDrag);
     return () => {
+      window.removeEventListener('pointermove', handleGlobalMove);
       window.removeEventListener('pointerup', commitDrag);
       window.removeEventListener('pointercancel', commitDrag);
     };
-  }, [sortedHand, applySwipeSelection]);
+  }, [sortedHand, applySwipeSelection, resolveIndexFromClient]);
 
   const handlePointerDown = (index: number, e: React.PointerEvent) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
@@ -86,43 +150,8 @@ export const HandBar: React.FC = () => {
     soundEngine.playSelect();
   };
 
-  const handlePointerMove = (e: React.PointerEvent) => {
-    if (!dragRef.current) return;
-    const el = document.elementFromPoint(e.clientX, e.clientY);
-    const cardEl = el?.closest('[data-card-index]') as HTMLElement | null;
-    if (!cardEl) return;
-    const idx = Number(cardEl.dataset.cardIndex);
-    if (!Number.isNaN(idx) && idx !== dragRef.current.current) {
-      const next = { start: dragRef.current.start, current: idx };
-      dragRef.current = next;
-      setDragState(next);
-      soundEngine.playSelect();
-    }
-  };
-
   const previewMin = dragState ? Math.min(dragState.start, dragState.current) : -1;
   const previewMax = dragState ? Math.max(dragState.start, dragState.current) : -1;
-
-  // Dynamic step width matched to CSS --card-lg-w & measured container width so up to 20 cards fit cleanly
-  const { isShortLandscape, isUltraShort } = viewport;
-  const cardWidth = isUltraShort
-    ? 70
-    : isShortLandscape
-      ? 78
-      : viewport.width >= 1440 && viewport.height >= 820
-        ? 98
-        : 90;
-  const availableWidth = Math.max(
-    180,
-    (measuredWidth > 0 ? measuredWidth : viewport.width - (isShortLandscape ? 12 : 280)) - 2,
-  );
-  const count = Math.max(1, sortedHand.length);
-  const idealVisibleStep = isShortLandscape ? 50 : 54;
-  const maxStep = count > 1 ? Math.floor((availableWidth - cardWidth) / (count - 1)) : cardWidth;
-  const visibleStep = Math.max(20, Math.min(idealVisibleStep, maxStep));
-  const overlapPx = Math.max(10, cardWidth - visibleStep);
-  const liftSelected = isShortLandscape ? -16 : -24;
-  const liftPreview = isShortLandscape ? -9 : -12;
 
   return (
     <div ref={containerRef} className="relative flex w-full min-w-0 flex-col items-center">
@@ -140,10 +169,8 @@ export const HandBar: React.FC = () => {
       </AnimatePresence>
 
       <div
-        onPointerMove={handlePointerMove}
-        className={`flex max-w-full touch-none select-none items-end justify-center px-0.5 ${
-          isShortLandscape ? 'pt-4 pb-0.5' : 'pt-6 pb-1'
-        }`}
+        ref={stripRef}
+        className="flex max-w-full touch-none select-none items-end justify-center px-1 pt-6 pb-1"
       >
         {sortedHand.map((card: Card, index: number) => {
           const isSelected = selectedSet.has(card.id);

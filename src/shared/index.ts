@@ -6,3 +6,4 @@ export * from './components';
 export * from './hooks';
 export * from './workers';
 export * from './random';
+export * from './stage';

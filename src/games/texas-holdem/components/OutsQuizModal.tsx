@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CheckCircle2, Clock, Sparkles, XCircle } from 'lucide-react';
 import { PlayingCard } from '../../../shared/cards/PlayingCard';
+import { StagePortal } from '../../../shared/stage';
 import { formatCardShort } from '../engine/deck';
 import { HoldemCard } from '../engine/types';
 import { OutsQuizState } from '../store/holdemGameStore';
@@ -60,39 +61,40 @@ export const OutsQuizModal: React.FC<OutsQuizModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-2 sm:p-4 backdrop-blur-sm">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.92, y: 12 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        className="gold-card-border max-h-[94%] w-full max-w-lg overflow-y-auto rounded-2xl sm:rounded-3xl border bg-[#061b13] p-4 sm:p-5 shadow-2xl"
-      >
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-amber-300" />
-            <h3 className="text-base font-black text-amber-100">
-              Outs 盲测挑战 · {quiz.street === 'flop' ? '翻牌圈' : '转牌圈'}
-            </h3>
-          </div>
-          <span className="rounded-full border border-amber-300/40 bg-amber-400/15 px-2.5 py-0.5 font-mono text-xs font-black text-amber-200">
-            训练积分: {trainingPoints}
-          </span>
-        </div>
-
-        {/* 8-second Countdown Bar */}
-        {!quiz.result && (
-          <div className="mt-3">
-            <div className="mb-1 flex items-center justify-between text-xs font-bold">
-              <span className="inline-flex items-center gap-1 text-amber-200">
-                <Clock className="h-3.5 w-3.5" /> 请在 8 秒内计算当前补牌数 (Outs)
-              </span>
-              <span
-                className={`font-mono font-black ${
-                  remainingMs < 3000 ? 'text-rose-400' : 'text-emerald-300'
-                }`}
-              >
-                {secondsLeft}s
-              </span>
+    <StagePortal>
+      <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.92, y: 12 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          className="gold-card-border max-h-[92%] w-full max-w-lg overflow-y-auto rounded-3xl border bg-[#061b13] p-5 shadow-2xl"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-amber-300" />
+              <h3 className="text-base font-black text-amber-100">
+                Outs 盲测挑战 · {quiz.street === 'flop' ? '翻牌圈' : '转牌圈'}
+              </h3>
             </div>
+            <span className="rounded-full border border-amber-300/40 bg-amber-400/15 px-2.5 py-0.5 font-mono tabular-nums-strict text-xs font-black text-amber-200">
+              训练积分: {trainingPoints}
+            </span>
+          </div>
+
+          {/* 8-second Countdown Bar */}
+          {!quiz.result && (
+            <div className="mt-3">
+              <div className="mb-1 flex items-center justify-between text-xs font-bold">
+                <span className="inline-flex items-center gap-1 text-amber-200">
+                  <Clock className="h-3.5 w-3.5" /> 请在 8 秒内计算当前补牌数 (Outs)
+                </span>
+                <span
+                  className={`font-mono tabular-nums-strict font-black ${
+                    remainingMs < 3000 ? 'text-rose-400' : 'text-emerald-300'
+                  }`}
+                >
+                  {secondsLeft}s
+                </span>
+              </div>
             <div className="h-2.5 overflow-hidden rounded-full bg-black/60">
               <div
                 className={`h-full rounded-full transition-all duration-75 ${
@@ -222,7 +224,8 @@ export const OutsQuizModal: React.FC<OutsQuizModalProps> = ({
             </button>
           </div>
         )}
-      </motion.div>
-    </div>
+        </motion.div>
+      </div>
+    </StagePortal>
   );
 };

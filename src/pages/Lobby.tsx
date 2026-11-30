@@ -61,10 +61,10 @@ function renderAchievementIcon(icon: (typeof ACHIEVEMENTS)[number]['icon'], unlo
 
 function DoudizhuCardDiorama() {
   return (
-    <div className="relative flex h-28 sm:h-40 md:h-48 short-h:h-[118px] w-full items-center justify-center overflow-hidden rounded-2xl border border-amber-300/25 bg-[radial-gradient(ellipse_at_50%_40%,rgba(16,122,78,0.68),rgba(4,24,16,0.94))] px-4 shadow-inner">
+    <div className="@container relative flex h-32 @md:h-44 w-full items-center justify-center overflow-hidden rounded-2xl border border-amber-300/25 bg-[radial-gradient(ellipse_at_50%_40%,rgba(16,122,78,0.68),rgba(4,24,16,0.94))] px-4 shadow-inner">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_15%,rgba(251,191,36,0.2),transparent_65%)]" />
 
-      <div className="relative flex items-center justify-center -space-x-3 sm:-space-x-2 pt-1 short-h:scale-[0.76] short-h:origin-center">
+      <div className="relative flex items-center justify-center -space-x-3 @sm:-space-x-2 pt-1 scale-[0.84] @sm:scale-100 origin-center">
         <div className="-rotate-12 translate-y-2 opacity-90 drop-shadow-xl">
           <PlayingCard card={{ id: 'demo-sj', suit: 'joker', rank: 16 }} size="md" />
         </div>
@@ -80,7 +80,7 @@ function DoudizhuCardDiorama() {
       </div>
 
       <div className="absolute right-2.5 bottom-2 flex items-center gap-1.5 rounded-full border border-amber-300/55 bg-black/70 px-2.5 py-0.5 shadow-lg backdrop-blur-sm">
-        <Crown className="h-3 w-3 text-amber-300" />
+        <Crown className="h-3 w-3 shrink-0 text-amber-300" />
         <span className="text-[10px] font-black tracking-wide text-amber-200">叫抢翻倍 · 春天算杀</span>
       </div>
     </div>
@@ -89,10 +89,10 @@ function DoudizhuCardDiorama() {
 
 function HoldemCardDiorama() {
   return (
-    <div className="relative flex h-28 sm:h-40 md:h-48 short-h:h-[118px] w-full items-center justify-center overflow-hidden rounded-2xl border border-rose-300/25 bg-[radial-gradient(ellipse_at_50%_40%,rgba(127,29,29,0.55),rgba(8,24,18,0.95))] px-4 shadow-inner">
+    <div className="@container relative flex h-32 @md:h-44 w-full items-center justify-center overflow-hidden rounded-2xl border border-rose-300/25 bg-[radial-gradient(ellipse_at_50%_40%,rgba(127,29,29,0.55),rgba(8,24,18,0.95))] px-4 shadow-inner">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(244,63,94,0.18),transparent_65%)]" />
 
-      <div className="relative flex items-center gap-4 sm:gap-6 short-h:scale-[0.76] short-h:origin-center">
+      <div className="relative flex items-center gap-4 @sm:gap-6 scale-[0.84] @sm:scale-100 origin-center">
         <div className="flex items-center -space-x-2.5 pt-1">
           <div className="-rotate-10 translate-y-1 drop-shadow-2xl">
             <PlayingCard card={{ id: 'demo-as', suit: 'spades', rank: 14 }} size="lg" />
@@ -103,7 +103,7 @@ function HoldemCardDiorama() {
         </div>
 
         <div className="flex flex-col items-center gap-1.5">
-          <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full border-2 border-amber-100 bg-gradient-to-br from-amber-300 to-amber-500 text-xs font-black text-emerald-950 shadow-lg">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-amber-100 bg-gradient-to-br from-amber-300 to-amber-500 text-xs font-black text-emerald-950 shadow-lg">
             D
           </div>
           <ChipStack amount={10000} compact />
@@ -111,7 +111,7 @@ function HoldemCardDiorama() {
       </div>
 
       <div className="absolute right-2.5 bottom-2 flex items-center gap-1.5 rounded-full border border-rose-300/45 bg-black/70 px-2.5 py-0.5 shadow-lg backdrop-blur-sm">
-        <Sparkles className="h-3 w-3 text-rose-300" />
+        <Sparkles className="h-3 w-3 shrink-0 text-rose-300" />
         <span className="text-[10px] font-black tracking-wide text-rose-100">6人无限注 · GTO 教练</span>
       </div>
     </div>
@@ -181,9 +181,9 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
   };
 
   return (
-    <div className="casino-room-bg safe-area-pad relative flex h-full w-full flex-col overflow-y-auto sm:overflow-hidden forced-l:overflow-hidden">
+    <div className="@container/lobby casino-room-bg safe-area-pad relative flex min-h-[100svh] h-[100dvh] w-full flex-col overflow-y-auto overflow-x-hidden">
       <div
-        className="pointer-events-none absolute rounded-3xl border border-amber-400/15"
+        className="pointer-events-none fixed rounded-3xl border border-amber-400/15"
         style={{
           top: 'calc(var(--sat) + 8px)',
           right: 'calc(var(--sar) + 8px)',
@@ -193,10 +193,10 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
       />
 
       {/* Top Game Hall HUD Bar */}
-      <header className="short-h-compact relative z-20 mx-auto flex w-full max-w-[1440px] shrink-0 items-center justify-between gap-2 px-3 py-2 sm:px-6 sm:py-2.5">
+      <header className="relative z-20 mx-auto flex w-full max-w-[1440px] shrink-0 flex-wrap items-center justify-between gap-2 px-3 py-2 @md/lobby:px-6 @md/lobby:py-3">
         {/* Player Profile Capsule + Brand Mark */}
-        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-          <div className="hud-glass flex min-w-0 items-center gap-2 rounded-2xl px-2.5 py-1 sm:px-3.5 sm:py-1.5 short-h:px-2 short-h:py-0.5">
+        <div className="flex min-w-0 items-center gap-2 @md/lobby:gap-3">
+          <div className="hud-glass flex min-w-0 items-center gap-2 rounded-2xl px-2.5 py-1 @md/lobby:px-3.5 @md/lobby:py-1.5">
             <button
               type="button"
               onClick={cycleAvatar}
@@ -208,7 +208,7 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
 
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="truncate text-xs sm:text-sm font-black text-amber-50">
+                <span className="truncate text-xs @md/lobby:text-sm font-black text-amber-50">
                   {nickname}
                 </span>
                 <span
@@ -222,14 +222,14 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
                   <Award className="h-2.5 w-2.5" /> {tier.name}
                 </span>
               </div>
-              <div className="short-h-hide mt-0.5 flex items-center gap-2">
-                <div className="h-1.5 w-16 sm:w-24 overflow-hidden rounded-full bg-black/50">
+              <div className="mt-0.5 hidden @sm/lobby:flex items-center gap-2">
+                <div className="h-1.5 w-16 @md/lobby:w-24 overflow-hidden rounded-full bg-black/50">
                   <div
                     className="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-200"
                     style={{ width: `${tier.progress}%` }}
                   />
                 </div>
-                <span className="font-mono text-[10px] font-bold text-amber-200/85">
+                <span className="font-mono tabular-nums text-[10px] font-bold text-amber-200/85">
                   {rankPoints}分
                 </span>
               </div>
@@ -237,24 +237,24 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
           </div>
 
           <div className="flex shrink-0 flex-col">
-            <span className="gold-foil-text text-sm sm:text-lg lg:text-xl font-black tracking-[0.12em]">
+            <span className="gold-foil-text text-sm @sm/lobby:text-lg @lg/lobby:text-xl font-black tracking-[0.12em]">
               欢乐扑克
             </span>
-            <span className="short-h-hide hidden lg:block text-[9px] font-bold tracking-[0.26em] text-amber-300/60 uppercase">
+            <span className="hidden @lg/lobby:block text-[9px] font-bold tracking-[0.26em] text-amber-300/60 uppercase">
               HAPPY POKER CLUB
             </span>
           </div>
         </div>
 
         {/* Right Controls */}
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-1 @md/lobby:gap-2">
           <ChipBalancePill chips={chips} lastDelta={lastChipDelta} compact />
 
           {chips < 1000 && (
             <button
               type="button"
               onClick={() => checkBankruptcyAid()}
-              className="game-btn-gold whitespace-nowrap rounded-xl px-2 py-1 sm:px-2.5 sm:py-1.5 text-[11px] font-black cursor-pointer"
+              className="game-btn-gold whitespace-nowrap rounded-xl px-2 py-1 @md/lobby:px-2.5 @md/lobby:py-1.5 text-[11px] font-black cursor-pointer"
             >
               补助 +3,000
             </button>
@@ -263,12 +263,12 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
           <button
             type="button"
             onClick={() => setShowAchievementsModal(true)}
-            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border border-amber-400/35 bg-black/45 px-2 py-1 sm:px-2.5 sm:py-1.5 text-xs font-bold text-amber-200 transition hover:bg-amber-400/15 cursor-pointer"
+            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border border-amber-400/35 bg-black/45 px-2 py-1 @md/lobby:px-2.5 @md/lobby:py-1.5 text-xs font-bold text-amber-200 transition hover:bg-amber-400/15 cursor-pointer"
             title="俱乐部荣誉勋章"
           >
             <Trophy className="h-3.5 w-3.5 text-amber-300" />
-            <span className="short-h-hide hidden md:inline">勋章</span>
-            <span className="font-mono text-[10px] text-amber-300">
+            <span className="hidden @md/lobby:inline">勋章</span>
+            <span className="font-mono tabular-nums text-[10px] text-amber-300">
               {unlockedAchievements.length}/{ACHIEVEMENTS.length}
             </span>
           </button>
@@ -278,14 +278,14 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
             onClick={toggleSfx}
             aria-label="音效开关"
             title="音效开关"
-            className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-black/45 px-2 py-1 sm:px-2.5 sm:py-1.5 text-xs font-bold text-amber-100 transition hover:bg-white/10 cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-black/45 px-2 py-1 @md/lobby:px-2.5 @md/lobby:py-1.5 text-xs font-bold text-amber-100 transition hover:bg-white/10 cursor-pointer"
           >
             {sfxEnabled ? (
-              <Volume2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-emerald-300" />
+              <Volume2 className="h-3.5 w-3.5 @md/lobby:h-4 @md/lobby:w-4 text-emerald-300" />
             ) : (
-              <VolumeX className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-slate-400" />
+              <VolumeX className="h-3.5 w-3.5 @md/lobby:h-4 @md/lobby:w-4 text-slate-400" />
             )}
-            <span className="hidden sm:inline forced-l:inline short-h:text-[11px]">音效</span>
+            <span className="hidden @md/lobby:inline">音效</span>
           </button>
 
           <button
@@ -293,14 +293,14 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
             onClick={toggleVoice}
             aria-label="语音开关"
             title="语音播报开关"
-            className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-black/45 px-2 py-1 sm:px-2.5 sm:py-1.5 text-xs font-bold text-amber-100 transition hover:bg-white/10 cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-black/45 px-2 py-1 @md/lobby:px-2.5 @md/lobby:py-1.5 text-xs font-bold text-amber-100 transition hover:bg-white/10 cursor-pointer"
           >
             {voiceEnabled ? (
-              <Megaphone className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-emerald-300" />
+              <Megaphone className="h-3.5 w-3.5 @md/lobby:h-4 @md/lobby:w-4 text-emerald-300" />
             ) : (
-              <MicOff className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-slate-400" />
+              <MicOff className="h-3.5 w-3.5 @md/lobby:h-4 @md/lobby:w-4 text-slate-400" />
             )}
-            <span className="hidden sm:inline forced-l:inline short-h:text-[11px]">语音</span>
+            <span className="hidden @md/lobby:inline">语音</span>
           </button>
 
           <button
@@ -308,14 +308,14 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
             onClick={toggleLargeCardFont}
             aria-label="大字模式"
             title="适老大字清晰模式"
-            className={`inline-flex items-center gap-1 rounded-xl border px-2 py-1 sm:px-2.5 sm:py-1.5 text-xs font-bold transition cursor-pointer ${
+            className={`inline-flex items-center gap-1 rounded-xl border px-2 py-1 @md/lobby:px-2.5 @md/lobby:py-1.5 text-xs font-bold transition cursor-pointer ${
               largeCardFont
                 ? 'border-amber-300/70 bg-amber-400/20 text-amber-200'
                 : 'border-white/15 bg-black/45 text-amber-100 hover:bg-white/10'
             }`}
           >
-            <ZoomIn className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-300" />
-            <span className="hidden sm:inline forced-l:inline short-h:text-[11px]">大字</span>
+            <ZoomIn className="h-3.5 w-3.5 @md/lobby:h-4 @md/lobby:w-4 text-amber-300" />
+            <span className="hidden @md/lobby:inline">大字</span>
           </button>
 
           <FullscreenButton compact showLabel />
@@ -325,7 +325,7 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
       {/* Game Tab Bar Row */}
       <nav
         aria-label="游戏玩法切换"
-        className="relative z-20 mx-auto flex w-full max-w-[1120px] shrink-0 items-center justify-between gap-2 px-3 pb-1.5 sm:px-6 sm:pb-2"
+        className="relative z-20 mx-auto flex w-full max-w-[1120px] shrink-0 flex-wrap items-center justify-between gap-2 px-3 pb-1.5 @md/lobby:px-6 @md/lobby:pb-2"
       >
         <div className="hud-glass inline-flex items-center gap-1 rounded-2xl p-1">
           {GAME_REGISTRY.map((game) => {
@@ -345,7 +345,7 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
                     setActiveTabId(game.id);
                   }
                 }}
-                className={`relative flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 sm:px-5 sm:py-2 short-h:px-3.5 short-h:py-1 text-xs sm:text-sm font-black transition cursor-pointer whitespace-nowrap ${
+                className={`relative flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 @md/lobby:px-5 @md/lobby:py-2 text-xs @md/lobby:text-sm font-black transition cursor-pointer whitespace-nowrap ${
                   active
                     ? tabIsDoudizhu
                       ? 'text-emerald-950'
@@ -366,9 +366,9 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
                 )}
                 <span className="relative z-10 flex items-center gap-1.5">
                   {tabIsDoudizhu ? (
-                    <Crown className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                    <Crown className="h-3.5 w-3.5 @md/lobby:h-4 @md/lobby:w-4" />
                   ) : (
-                    <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                    <Sparkles className="h-3.5 w-3.5 @md/lobby:h-4 @md/lobby:w-4" />
                   )}
                   <span>{label}</span>
                 </span>
@@ -377,22 +377,21 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
           })}
         </div>
 
-        {/* Compact career summary visible on short landscape where bottom footer hides */}
-        <div className="hidden short-h:flex hud-glass items-center gap-3 rounded-full px-3 py-1 text-[11px] whitespace-nowrap">
+        <div className="hidden @md/lobby:flex hud-glass items-center gap-3 rounded-full px-3.5 py-1 text-[11px] whitespace-nowrap">
           <span className="text-emerald-200/80">
-            总对局 <strong className="font-mono text-amber-100">{totalMatches}</strong>
+            总对局 <strong className="font-mono tabular-nums text-amber-100">{totalMatches}</strong>
           </span>
           <span className="text-emerald-200/80">
-            胜率 <strong className="font-mono text-emerald-300">{overallWinRate}%</strong>
+            胜率 <strong className="font-mono tabular-nums text-emerald-300">{overallWinRate}%</strong>
           </span>
           <span className="text-emerald-200/80">
-            最高连胜 <strong className="font-mono text-amber-300">{bestStreak}</strong>
+            最高连胜 <strong className="font-mono tabular-nums text-amber-300">{bestStreak}</strong>
           </span>
         </div>
       </nav>
 
-      {/* Center Stage: Active Tab Horizontal Showcase Card */}
-      <main className="relative z-10 mx-auto flex min-h-0 w-full max-w-[1120px] flex-1 items-center justify-center px-3 py-1 sm:px-6 sm:py-2 short-h:py-0.5">
+      {/* Center Stage: Container-Query Adaptive Showcase Card */}
+      <main className="@container/main relative z-10 mx-auto flex min-h-0 w-full max-w-[1120px] flex-1 items-center justify-center px-3 py-2 @md/lobby:px-6">
         <AnimatePresence mode="wait">
           <motion.article
             key={activeGame.id}
@@ -400,15 +399,15 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.99 }}
             transition={{ duration: 0.2 }}
-            className={`card-sheen relative grid w-full grid-cols-1 sm:grid-cols-[1.05fr_1.15fr] forced-l:grid-cols-[1.05fr_1.15fr] short-h:grid-cols-[1.05fr_1.15fr] gap-3 sm:gap-5 items-stretch overflow-hidden rounded-3xl border-2 ${cardFrameClass} p-3.5 sm:p-5 md:p-6 short-h:p-3 shadow-[0_24px_60px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,240,180,0.2)] backdrop-blur-md`}
+            className={`card-sheen relative grid w-full grid-cols-1 @xl/main:grid-cols-[1.05fr_1.15fr] gap-4 @xl/main:gap-6 items-stretch overflow-hidden rounded-3xl border-2 ${cardFrameClass} p-4 @md/main:p-6 shadow-[0_24px_60px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,240,180,0.2)] backdrop-blur-md`}
           >
             {/* Left Showcase Column: Title, Meta & Diorama */}
-            <div className="flex min-w-0 flex-col justify-between gap-2 sm:gap-3 short-h:gap-1.5">
+            <div className="flex min-w-0 flex-col justify-between gap-3">
               <div>
                 <div className="flex items-center justify-between gap-1.5 whitespace-nowrap">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span
-                      className={`shrink-0 rounded-full border px-2 py-0.5 text-[9px] sm:text-[10px] font-black tracking-wider ${
+                      className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-black tracking-wider ${
                         isDoudizhu
                           ? 'border-amber-300/60 bg-amber-400/15 text-amber-200'
                           : 'border-rose-300/55 bg-rose-500/15 text-rose-200'
@@ -416,13 +415,13 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
                     >
                       {activeGame.englishName}
                     </span>
-                    <span className="inline-flex shrink-0 items-center gap-1 text-[10px] sm:text-[11px] font-bold text-emerald-200/80">
+                    <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-emerald-200/80">
                       <Users className="h-3 w-3" /> {activeGame.playerCount}
                     </span>
                   </div>
 
                   {gameWinRate !== null ? (
-                    <span className="shrink-0 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-black text-emerald-300">
+                    <span className="shrink-0 tabular-nums rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-black text-emerald-300">
                       {stats.matches}局 · {gameWinRate}%
                     </span>
                   ) : (
@@ -433,10 +432,10 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
                 </div>
 
                 <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-                  <h2 className="gold-foil-text whitespace-nowrap text-xl sm:text-2xl md:text-3xl short-h:text-lg font-black tracking-wide">
+                  <h2 className="gold-foil-text whitespace-nowrap text-xl @md/main:text-3xl font-black tracking-wide">
                     {isDoudizhu ? '欢乐斗地主' : '德州扑克 GTO'}
                   </h2>
-                  <span className="short-h-hide truncate text-[11px] font-bold text-amber-200/80">
+                  <span className="truncate text-[11px] font-bold text-amber-200/80">
                     {activeGame.subtitle}
                   </span>
                 </div>
@@ -444,7 +443,7 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
 
               {isDoudizhu ? <DoudizhuCardDiorama /> : <HoldemCardDiorama />}
 
-              <div className="short-h-hide flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-1.5">
                 {activeGame.tags.map((tag) => (
                   <span
                     key={tag}
@@ -457,12 +456,12 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
             </div>
 
             {/* Right Action & Training Column */}
-            <div className="flex min-w-0 flex-col justify-between gap-2.5 sm:gap-3.5 short-h:gap-2">
+            <div className="flex min-w-0 flex-col justify-between gap-3.5">
               {/* Stake Tier Selector */}
               <div>
                 <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold text-amber-200/85">
                   <span>{isDoudizhu ? '选择场次底分' : '选择 6 人桌盲注'}</span>
-                  <span className="short-h-hide text-[10px] text-emerald-200/65">
+                  <span className="hidden @sm/main:inline text-[10px] text-emerald-200/65">
                     {activeGame.trainingPitch}
                   </span>
                 </div>
@@ -480,7 +479,7 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
                             [activeGame.id]: stake.baseBet,
                           }));
                         }}
-                        className={`rounded-2xl border px-2 py-2 sm:py-2.5 short-h:py-1.5 text-center transition cursor-pointer ${
+                        className={`rounded-2xl border px-2 py-2 @md/main:py-2.5 text-center transition cursor-pointer ${
                           selected
                             ? 'border-amber-300 bg-amber-400/22 shadow-[0_0_16px_rgba(251,191,36,0.24)]'
                             : 'border-white/10 bg-black/35 hover:bg-white/10'
@@ -489,10 +488,10 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
                         <div className="text-[11px] font-bold text-emerald-100/90">
                           {stake.name}
                         </div>
-                        <div className="mt-0.5 font-mono text-sm sm:text-lg short-h:text-sm font-black text-amber-300">
+                        <div className="mt-0.5 font-mono tabular-nums text-base @md/main:text-lg font-black text-amber-300">
                           {isDoudizhu ? stake.baseBet : `${stake.baseBet / 2}/${stake.baseBet}`}
                         </div>
-                        <div className="short-h-hide mt-0.5 text-[10px] text-emerald-200/60">
+                        <div className="mt-0.5 text-[10px] text-emerald-200/60">
                           {stake.tag ?? `底注 ${stake.baseBet}`}
                         </div>
                       </button>
@@ -502,7 +501,7 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
               </div>
 
               {/* Primary CTA + Quick Mode Strip */}
-              <div className="space-y-2 border-t border-white/10 pt-2.5 sm:pt-3 short-h:pt-2">
+              <div className="space-y-2 border-t border-white/10 pt-3">
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
@@ -514,7 +513,7 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
                     }
                     className={`${
                       isDoudizhu ? 'game-btn-gold' : 'game-btn-crimson'
-                    } flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl px-4 py-2.5 sm:py-3.5 short-h:py-2 text-sm sm:text-base font-black cursor-pointer`}
+                    } flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl px-4 py-3 text-sm @md/main:text-base font-black cursor-pointer`}
                   >
                     <Play className="h-4 w-4 fill-current" />
                     {isDoudizhu
@@ -525,7 +524,7 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
                   <button
                     type="button"
                     onClick={() => onLaunchGame(activeGame.id, { initialView: 'hub' })}
-                    className="flex shrink-0 items-center justify-center gap-0.5 whitespace-nowrap rounded-2xl border border-amber-300/40 bg-black/45 px-3.5 sm:px-4 py-2.5 sm:py-3.5 short-h:py-2 text-xs sm:text-sm font-black text-amber-200 transition hover:bg-amber-400/15 cursor-pointer"
+                    className="flex shrink-0 items-center justify-center gap-0.5 whitespace-nowrap rounded-2xl border border-amber-300/40 bg-black/45 px-4 py-3 text-xs @md/main:text-sm font-black text-amber-200 transition hover:bg-amber-400/15 cursor-pointer"
                   >
                     专区 <ChevronRight className="h-4 w-4" />
                   </button>
@@ -536,24 +535,24 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
                     <button
                       type="button"
                       onClick={() => onLaunchGame(activeGame.id, { initialView: 'puzzles' })}
-                      className="flex items-center justify-between rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3 py-1.5 sm:py-2 short-h:py-1.5 text-xs font-bold text-emerald-200 transition hover:bg-emerald-500/20 cursor-pointer"
+                      className="flex items-center justify-between rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3 py-2 text-xs font-bold text-emerald-200 transition hover:bg-emerald-500/20 cursor-pointer"
                     >
                       <span className="flex items-center gap-1.5">
                         <Puzzle className="h-3.5 w-3.5 text-emerald-300" /> 残局闯关
                       </span>
-                      <span className="font-mono text-emerald-300">
+                      <span className="font-mono tabular-nums text-emerald-300">
                         {clearedPuzzles.length}/10
                       </span>
                     </button>
                     <button
                       type="button"
                       onClick={() => onLaunchGame(activeGame.id, { initialView: 'replay' })}
-                      className="flex items-center justify-between rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-1.5 sm:py-2 short-h:py-1.5 text-xs font-bold text-amber-200 transition hover:bg-amber-500/20 cursor-pointer"
+                      className="flex items-center justify-between rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-xs font-bold text-amber-200 transition hover:bg-amber-500/20 cursor-pointer"
                     >
                       <span className="flex items-center gap-1.5">
                         <History className="h-3.5 w-3.5 text-amber-300" /> 上帝复盘
                       </span>
-                      <span className="font-mono text-amber-300">
+                      <span className="font-mono tabular-nums text-amber-300">
                         {recentMatches.length}/10
                       </span>
                     </button>
@@ -568,22 +567,24 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
                           initialStake: activeStake,
                         })
                       }
-                      className="flex items-center justify-between rounded-xl border border-sky-400/30 bg-sky-500/10 px-3 py-1.5 sm:py-2 short-h:py-1.5 text-xs font-bold text-sky-200 transition hover:bg-sky-500/20 cursor-pointer"
+                      className="flex items-center justify-between rounded-xl border border-sky-400/30 bg-sky-500/10 px-3 py-2 text-xs font-bold text-sky-200 transition hover:bg-sky-500/20 cursor-pointer"
                     >
                       <span className="flex items-center gap-1.5">
                         <Sparkles className="h-3.5 w-3.5 text-sky-300" /> Outs 盲测
                       </span>
-                      <span className="font-mono text-sky-300">{holdemTrainingPoints}分</span>
+                      <span className="font-mono tabular-nums text-sky-300">
+                        {holdemTrainingPoints}分
+                      </span>
                     </button>
                     <button
                       type="button"
                       onClick={() => onLaunchGame(activeGame.id, { initialView: 'replay' })}
-                      className="flex items-center justify-between rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-1.5 sm:py-2 short-h:py-1.5 text-xs font-bold text-amber-200 transition hover:bg-amber-500/20 cursor-pointer"
+                      className="flex items-center justify-between rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-xs font-bold text-amber-200 transition hover:bg-amber-500/20 cursor-pointer"
                     >
                       <span className="flex items-center gap-1.5">
                         <History className="h-3.5 w-3.5 text-amber-300" /> EV 复盘
                       </span>
-                      <span className="font-mono text-amber-300">
+                      <span className="font-mono tabular-nums text-amber-300">
                         {holdemRecentHands.length}/12
                       </span>
                     </button>
@@ -596,16 +597,16 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
       </main>
 
       {/* Compact Club Bottom Status Strip */}
-      <footer className="short-h-hide relative z-20 mx-auto flex w-full max-w-[1440px] shrink-0 items-center justify-between px-4 py-2 text-xs sm:px-6">
+      <footer className="relative z-20 mx-auto flex w-full max-w-[1440px] shrink-0 flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs @md/lobby:px-6">
         <div className="hud-glass flex items-center gap-4 rounded-full px-4 py-1 text-[11px]">
           <span className="text-emerald-200/75">
-            总对局 <strong className="font-mono text-amber-100">{totalMatches}</strong>
+            总对局 <strong className="font-mono tabular-nums text-amber-100">{totalMatches}</strong>
           </span>
           <span className="text-emerald-200/75">
-            总胜率 <strong className="font-mono text-emerald-300">{overallWinRate}%</strong>
+            总胜率 <strong className="font-mono tabular-nums text-emerald-300">{overallWinRate}%</strong>
           </span>
           <span className="text-emerald-200/75">
-            最高连胜 <strong className="font-mono text-amber-300">{bestStreak}</strong>
+            最高连胜 <strong className="font-mono tabular-nums text-amber-300">{bestStreak}</strong>
           </span>
         </div>
 
@@ -627,7 +628,7 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
               initial={{ opacity: 0, scale: 0.92, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.92, y: 12 }}
-              className="hud-glass max-h-[94%] w-full max-w-2xl overflow-y-auto rounded-3xl p-4 sm:p-5 shadow-2xl"
+              className="@container/ach hud-glass max-h-[94%] w-full max-w-2xl overflow-y-auto rounded-3xl p-4 @md/lobby:p-5 shadow-2xl"
             >
               <div className="flex items-center justify-between border-b border-white/10 pb-3">
                 <div className="flex items-center gap-2">
@@ -646,7 +647,7 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
                 </button>
               </div>
 
-              <div className="mt-4 grid gap-2.5 sm:grid-cols-2 forced-l:grid-cols-2 short-h:grid-cols-2">
+              <div className="mt-4 grid gap-2.5 grid-cols-1 @md/ach:grid-cols-2">
                 {ACHIEVEMENTS.map((ach) => {
                   const unlocked = unlockedAchievements.includes(ach.id);
                   return (

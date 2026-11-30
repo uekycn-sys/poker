@@ -9,9 +9,9 @@ interface RolePortraitSvgProps {
 }
 
 const PORTRAIT_SIZES: Record<NonNullable<RolePortraitSvgProps['size']>, string> = {
-  sm: 'h-9 w-9 sm:h-10 sm:w-10 short-h:h-7 short-h:w-7',
-  md: 'h-12 w-12 sm:h-14 sm:w-14 short-h:h-9 short-h:w-9',
-  lg: 'h-14 w-14 sm:h-16 sm:w-16',
+  sm: 'h-9 w-9',
+  md: 'h-12 w-12',
+  lg: 'h-14 w-14',
 };
 
 /**
@@ -30,7 +30,8 @@ export const RolePortraitSvg: React.FC<RolePortraitSvgProps> = ({
     return (
       <svg
         viewBox="0 0 72 72"
-        className={`${sizeCls} shrink-0 drop-shadow-[0_4px_10px_rgba(0,0,0,0.65)] ${className}`}
+        preserveAspectRatio="xMidYMid meet"
+        className={`${sizeCls} aspect-square shrink-0 block drop-shadow-[0_4px_10px_rgba(0,0,0,0.65)] ${className}`}
         aria-hidden="true"
       >
         <defs>
@@ -55,7 +56,8 @@ export const RolePortraitSvg: React.FC<RolePortraitSvgProps> = ({
     return (
       <svg
         viewBox="0 0 72 72"
-        className={`${sizeCls} shrink-0 drop-shadow-[0_4px_12px_rgba(185,28,28,0.65)] ${className}`}
+        preserveAspectRatio="xMidYMid meet"
+        className={`${sizeCls} aspect-square shrink-0 block drop-shadow-[0_4px_12px_rgba(185,28,28,0.65)] ${className}`}
         aria-hidden="true"
       >
         <defs>
@@ -129,7 +131,8 @@ export const RolePortraitSvg: React.FC<RolePortraitSvgProps> = ({
   return (
     <svg
       viewBox="0 0 72 72"
-      className={`${sizeCls} shrink-0 drop-shadow-[0_4px_12px_rgba(16,185,129,0.55)] ${className}`}
+      preserveAspectRatio="xMidYMid meet"
+      className={`${sizeCls} aspect-square shrink-0 block drop-shadow-[0_4px_12px_rgba(16,185,129,0.55)] ${className}`}
       aria-hidden="true"
     >
       <defs>
@@ -206,7 +209,7 @@ export const RoleEmblemIcon: React.FC<RoleEmblemIconProps> = ({
 }) => {
   if (role === 'landlord') {
     return (
-      <svg viewBox="0 0 24 24" className={`${className} shrink-0`} aria-hidden="true">
+      <svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" className={`${className} aspect-square shrink-0 block`} aria-hidden="true">
         <path
           d="M4 17 C4.5 9.5, 19.5 9.5, 20 17 Z"
           fill="#111827"
@@ -222,7 +225,7 @@ export const RoleEmblemIcon: React.FC<RoleEmblemIconProps> = ({
 
   if (role === 'farmer') {
     return (
-      <svg viewBox="0 0 24 24" className={`${className} shrink-0`} aria-hidden="true">
+      <svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" className={`${className} aspect-square shrink-0 block`} aria-hidden="true">
         <ellipse cx="12" cy="16.5" rx="10.5" ry="2.8" fill="#fde047" stroke="#92400e" strokeWidth="1.1" />
         <path d="M3.5 16 L12 6.5 L20.5 16 Z" fill="#f59e0b" stroke="#92400e" strokeWidth="1.2" strokeLinejoin="round" />
         <path d="M6.5 14.5 Q12 16 17.5 14.5" fill="none" stroke="#dc2626" strokeWidth="1.8" strokeLinecap="round" />
@@ -231,7 +234,7 @@ export const RoleEmblemIcon: React.FC<RoleEmblemIconProps> = ({
   }
 
   return (
-    <svg viewBox="0 0 24 24" className={`${className} shrink-0`} aria-hidden="true">
+    <svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" className={`${className} aspect-square shrink-0 block`} aria-hidden="true">
       <circle cx="12" cy="12" r="9" fill="#334155" stroke="#cbd5e1" strokeWidth="1.5" />
       <text x="12" y="16" textAnchor="middle" fontSize="11" fontWeight="900" fill="#fde047">
         ?
@@ -258,10 +261,10 @@ export const RoleBadge: React.FC<RoleBadgeProps> = ({ role, size = 'sm', classNa
 
   const sizeClass =
     size === 'md'
-      ? 'gap-1.5 px-2.5 py-1 text-xs sm:text-sm'
-      : 'gap-1 px-2 py-0.5 text-[11px] sm:text-xs';
+      ? 'gap-1.5 px-2.5 py-1 text-sm'
+      : 'gap-1 px-2 py-0.5 text-xs';
 
-  const iconSize = size === 'md' ? 'h-4 w-4 sm:h-5 sm:w-5' : 'h-3.5 w-3.5 sm:h-4 sm:w-4';
+  const iconSize = size === 'md' ? 'h-4 w-4' : 'h-3.5 w-3.5';
 
   return (
     <span

@@ -36,7 +36,11 @@ class MockWorker {
   }
 
   emitErrorEvent() {
-    this.onerror?.(new ErrorEvent('error'));
+    const evt =
+      typeof ErrorEvent !== 'undefined'
+        ? new ErrorEvent('error')
+        : ({ type: 'error', message: 'error' } as ErrorEvent);
+    this.onerror?.(evt);
   }
 }
 

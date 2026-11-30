@@ -53,7 +53,7 @@ export const PreflopRangeMatrix: React.FC<PreflopRangeMatrixProps> = ({
   }, [matrix]);
 
   return (
-    <div className="rounded-2xl border border-amber-400/35 bg-[#061812]/95 p-3.5 shadow-2xl backdrop-blur-md">
+    <div className="rounded-2xl border border-amber-400/35 bg-[#061812]/95 p-3 shadow-2xl backdrop-blur-md">
       {/* Header & Controls */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -67,7 +67,7 @@ export const PreflopRangeMatrix: React.FC<PreflopRangeMatrixProps> = ({
               </span>
             )}
           </div>
-          <p className="mt-0.5 text-[11px] text-emerald-200/70">
+          <p className="mt-0.5 text-[11px] tabular-nums-strict text-emerald-200/70">
             加注 {stats.raisePct}% · 跟注 {stats.callPct}% · 右上同花(s) / 左下非同花(o)
           </p>
         </div>
@@ -112,13 +112,13 @@ export const PreflopRangeMatrix: React.FC<PreflopRangeMatrixProps> = ({
       </div>
 
       {/* Position Tabs */}
-      <div className="mt-2.5 grid grid-cols-6 gap-1">
+      <div className="mt-2 grid grid-cols-6 gap-1">
         {POSITIONS.map((pos) => (
           <button
             key={pos}
             type="button"
             onClick={() => setPosition(pos)}
-            className={`rounded-lg border py-1 text-[11px] font-black transition cursor-pointer ${
+            className={`rounded-lg border py-0.5 text-[11px] font-black transition cursor-pointer ${
               position === pos
                 ? 'border-amber-300 bg-amber-400/25 text-amber-200 shadow'
                 : 'border-white/10 bg-black/35 text-emerald-200/70 hover:bg-white/10'
@@ -130,7 +130,7 @@ export const PreflopRangeMatrix: React.FC<PreflopRangeMatrixProps> = ({
       </div>
 
       {/* Legend */}
-      <div className="mt-2 flex flex-wrap items-center gap-3 text-[10px] font-bold">
+      <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[10px] font-bold">
         <span className="inline-flex items-center gap-1 text-rose-300">
           <span className="h-2.5 w-2.5 rounded-sm bg-rose-500" /> 加注 (Raise / 3-Bet)
         </span>
@@ -144,8 +144,8 @@ export const PreflopRangeMatrix: React.FC<PreflopRangeMatrixProps> = ({
 
       {/* 13x13 Heatmap Grid */}
       <div
-        className={`mt-2 grid grid-cols-13 gap-[2px] rounded-xl border border-white/10 bg-black/50 p-1.5 ${
-          compact ? 'text-[8px]' : 'text-[9px] md:text-[10px]'
+        className={`mt-1.5 grid grid-cols-13 gap-[2px] rounded-xl border border-white/10 bg-black/50 p-1.5 ${
+          compact ? 'text-[8px]' : 'text-[10px]'
         }`}
         style={{ gridTemplateColumns: 'repeat(13, minmax(0, 1fr))' }}
       >
@@ -164,7 +164,9 @@ export const PreflopRangeMatrix: React.FC<PreflopRangeMatrixProps> = ({
               type="button"
               onMouseEnter={() => setHoveredCell(cell)}
               onClick={() => setHoveredCell(cell)}
-              className={`relative flex aspect-square items-center justify-center rounded-[3px] font-mono font-bold leading-none transition cursor-pointer ${colorCls} ${
+              className={`relative flex ${
+                compact ? 'aspect-square' : 'aspect-[1.65/1]'
+              } items-center justify-center rounded-[3px] font-mono font-bold leading-none transition cursor-pointer ${colorCls} ${
                 isHero
                   ? 'z-10 ring-2 ring-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.95)] scale-105'
                   : ''

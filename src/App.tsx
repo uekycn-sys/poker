@@ -2,10 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   BankruptcyAidModal,
   LandscapeHintOverlay,
+  StageDebugOverlay,
+  StageProvider,
   soundEngine,
   speechEngine,
   usePlayerStore,
-  useStageViewport,
 } from './shared';
 import { GameLaunchOptions, getGameById } from './games';
 import { Lobby } from './pages/Lobby';
@@ -20,7 +21,6 @@ function parseHashGameId(): string | null {
 }
 
 export function App() {
-  useStageViewport();
   const sfxEnabled = usePlayerStore((s) => s.sfxEnabled);
   const voiceEnabled = usePlayerStore((s) => s.voiceEnabled);
   const largeCardFont = usePlayerStore((s) => s.largeCardFont);
@@ -73,15 +73,18 @@ export function App() {
     activeGame && activeGame.status === 'available' ? activeGame.component : undefined;
 
   return (
-    <div id="app-stage">
-      {ActiveComponent ? (
-        <ActiveComponent onExitToLobby={handleExitToLobby} launchOptions={launchOptions} />
-      ) : (
-        <Lobby onLaunchGame={handleLaunchGame} />
-      )}
-      <BankruptcyAidModal />
-      <LandscapeHintOverlay />
-    </div>
+    <StageProvider>
+      <div id="app-stage">
+        {ActiveComponent ? (
+          <ActiveComponent onExitToLobby={handleExitToLobby} launchOptions={launchOptions} />
+        ) : (
+          <Lobby onLaunchGame={handleLaunchGame} />
+        )}
+        <BankruptcyAidModal />
+        <LandscapeHintOverlay />
+        <StageDebugOverlay />
+      </div>
+    </StageProvider>
   );
 }
 

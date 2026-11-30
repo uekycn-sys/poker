@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
@@ -16,7 +16,7 @@ import { PlayingCard } from '../../../shared/cards/PlayingCard';
 import { ChipBalancePill, ChipStack, FullscreenButton } from '../../../shared/components';
 import { TableEffects } from '../../../shared/effects/TableEffects';
 import { isTextInputFocused } from '../../../shared/hooks/keyboard';
-import { useStageViewport } from '../../../shared/hooks/useStageViewport';
+import { GameStageShell, StagePortal } from '../../../shared/stage';
 import { usePlayerStore } from '../../../shared/store/playerStore';
 import { AI_PERSONAS_BY_SEAT } from '../ai/personas';
 import { calculateSidePots } from '../engine/sidePots';
@@ -40,23 +40,11 @@ const SEAT_POSITIONS: Record<
   { posClass: string; betAlign: 'top' | 'bottom' | 'left' | 'right' }
 > = {
   0: { posClass: 'bottom-0 left-1/2 -translate-x-1/2 z-20', betAlign: 'top' },
-  1: {
-    posClass: 'bottom-[12%] short-h:bottom-0 left-0 sm:left-2 z-10',
-    betAlign: 'right',
-  },
-  2: {
-    posClass: 'top-[10%] short-h:top-0 left-0 sm:left-2 z-10',
-    betAlign: 'right',
-  },
-  3: { posClass: 'top-0 left-1/2 -translate-x-1/2 z-10', betAlign: 'bottom' },
-  4: {
-    posClass: 'top-[10%] short-h:top-0 right-0 sm:right-2 z-10',
-    betAlign: 'left',
-  },
-  5: {
-    posClass: 'bottom-[12%] short-h:bottom-0 right-0 sm:right-2 z-10',
-    betAlign: 'left',
-  },
+  1: { posClass: 'top-[42%] left-1 z-10', betAlign: 'right' },
+  2: { posClass: 'top-[2%] left-1 z-10', betAlign: 'right' },
+  3: { posClass: 'top-0 left-1/2 -translate-x-1/2 z-20', betAlign: 'bottom' },
+  4: { posClass: 'top-[2%] right-1 z-10', betAlign: 'left' },
+  5: { posClass: 'top-[42%] right-1 z-10', betAlign: 'left' },
 };
 
 const STREET_TITLES: Record<string, string> = {
@@ -77,7 +65,6 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
   const toggleSfx = usePlayerStore((s) => s.toggleSfx);
   const toggleVoice = usePlayerStore((s) => s.toggleVoice);
   const toggleLargeCardFont = usePlayerStore((s) => s.toggleLargeCardFont);
-  const viewport = useStageViewport();
 
   const hudEnabled = useHoldemProfileStore((s) => s.hudEnabled);
   const outsQuizEnabled = useHoldemProfileStore((s) => s.outsQuizEnabled);
@@ -86,9 +73,6 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
   const toggleHud = useHoldemProfileStore((s) => s.toggleHud);
   const toggleOutsQuiz = useHoldemProfileStore((s) => s.toggleOutsQuiz);
   const toggleDisplayInBb = useHoldemProfileStore((s) => s.toggleDisplayInBb);
-
-  // Separate slide-over state for compact viewports (< xl) so initial mobile landscape table is unobstructed
-  const [compactHudOpen, setCompactHudOpen] = useState(false);
 
   const handState = useHoldemGameStore((s) => s.handState);
   const hudStats = useHoldemGameStore((s) => s.hudStats);
@@ -162,33 +146,22 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
   const isHeroTurn = !handState.isHandOver && handState.activeSeat === 0;
   const isShowdown = handState.street === 'showdown';
 
-  const handleHudToggle = () => {
-    if (viewport.width < 1280) {
-      setCompactHudOpen((v) => !v);
-    } else {
-      toggleHud();
-    }
-  };
-
   return (
-    <div className="casino-room-bg safe-area-pad relative flex h-full w-full flex-col overflow-hidden select-none">
-      {/* Overhead Casino Chandelier Ambient Cone */}
-      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_55%_45%_at_50%_38%,rgba(253,230,138,0.08),transparent_70%)]" />
-
-      {/* All-in Dramatic Spotlight Overlay */}
+    <GameStageShell theme="holdem" className="flex flex-col">
+      {/* All-in Dramatic Spotlight Overlay inside 1280x720 Stage */}
       <AnimatePresence>
         {allInSpotlight && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="pointer-events-none fixed inset-0 z-30 bg-[radial-gradient(circle_at_50%_45%,transparent_18%,rgba(0,0,0,0.82)_75%)]"
+            className="pointer-events-none absolute inset-0 z-30 bg-[radial-gradient(circle_at_50%_45%,transparent_18%,rgba(0,0,0,0.82)_75%)]"
           />
         )}
       </AnimatePresence>
 
       {/* Top Floating Casino HUD Bar */}
-      <header className="short-h-compact relative z-20 mx-auto flex w-full max-w-[1480px] shrink-0 items-center justify-between gap-2 px-3 pt-1.5 sm:px-5 sm:pt-2.5">
+      <header className="relative z-20 flex h-[48px] w-full shrink-0 items-center justify-between gap-2 px-4 pt-2">
         <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
           <button
             type="button"
@@ -207,11 +180,11 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
             <span>大厅</span>
           </button>
 
-          <div className="hidden sm:flex items-center gap-1.5 text-xs">
-            <span className="rounded-xl border border-amber-300/40 bg-amber-400/15 px-2.5 py-1 font-mono font-black text-amber-200">
+          <div className="flex items-center gap-1.5 text-xs">
+            <span className="rounded-xl border border-amber-300/40 bg-amber-400/15 px-2.5 py-1 font-mono tabular-nums-strict font-black text-amber-200">
               6-Max · {handState.smallBlind}/{handState.bigBlind}
             </span>
-            <span className="short-h-hide rounded-xl border border-white/10 bg-black/45 px-2.5 py-1 font-bold text-emerald-200">
+            <span className="rounded-xl border border-white/10 bg-black/45 px-2.5 py-1 font-bold tabular-nums-strict text-emerald-200">
               第 #{handState.handId} 手 · {STREET_TITLES[handState.street]}
             </span>
             {isBranchedReplay && (
@@ -228,7 +201,7 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
           <button
             type="button"
             onClick={toggleDisplayInBb}
-            className={`inline-flex shrink-0 items-center gap-1 rounded-xl border px-2 py-1.5 text-xs font-black transition cursor-pointer ${
+            className={`inline-flex shrink-0 items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-black transition cursor-pointer ${
               displayInBb
                 ? 'border-amber-300/75 bg-amber-400/25 text-amber-200 shadow'
                 : 'hud-glass text-amber-100 hover:border-amber-300/50'
@@ -243,7 +216,7 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
           <button
             type="button"
             onClick={toggleOutsQuiz}
-            className={`inline-flex shrink-0 items-center gap-1 rounded-xl border px-2 py-1.5 text-xs font-black transition cursor-pointer ${
+            className={`inline-flex shrink-0 items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-black transition cursor-pointer ${
               outsQuizEnabled
                 ? 'border-sky-300/75 bg-sky-500/25 text-sky-100 shadow'
                 : 'hud-glass text-slate-300 hover:border-amber-300/50'
@@ -251,17 +224,16 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
             title="开启后在翻牌/转牌听牌时弹窗进行 8 秒 Outs 盲测"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">Outs</span>
-            <span className="rounded bg-black/45 px-1 font-mono text-[10px] text-amber-300">
+            <span>Outs</span>
+            <span className="rounded bg-black/45 px-1 font-mono tabular-nums-strict text-[10px] text-amber-300">
               {trainingPoints}
             </span>
           </button>
 
-          {/* Desktop xl+ toggle reflects hudEnabled; < xl reflects compactHudOpen */}
           <button
             type="button"
-            onClick={handleHudToggle}
-            className={`hidden xl:inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-black transition cursor-pointer ${
+            onClick={toggleHud}
+            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-black transition cursor-pointer ${
               hudEnabled
                 ? 'game-btn-gold'
                 : 'hud-glass text-slate-300 hover:border-amber-300/50'
@@ -269,18 +241,6 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
           >
             <BrainCircuit className="h-3.5 w-3.5" />
             <span>GTO HUD</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleHudToggle}
-            className={`inline-flex xl:hidden shrink-0 items-center gap-1 whitespace-nowrap rounded-xl px-2 py-1.5 text-xs font-black transition cursor-pointer ${
-              compactHudOpen
-                ? 'game-btn-gold'
-                : 'hud-glass text-amber-200 hover:border-amber-300/50'
-            }`}
-          >
-            <BrainCircuit className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">GTO</span>
           </button>
 
           <button
@@ -297,7 +257,7 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
             ) : (
               <VolumeX className="h-4 w-4 text-slate-400" />
             )}
-            <span className="hidden md:inline">音效</span>
+            <span>音效</span>
           </button>
           <button
             type="button"
@@ -313,7 +273,7 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
             ) : (
               <MicOff className="h-4 w-4 text-slate-400" />
             )}
-            <span className="hidden md:inline">语音</span>
+            <span>语音</span>
           </button>
           <button
             type="button"
@@ -333,34 +293,26 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
         </div>
       </header>
 
-      {/* Main Arena: Fluid 3D Oval Table + Docked/Slide-over Coach HUD */}
-      <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-[1480px] flex-1 items-stretch gap-3 px-2 py-1 sm:px-5 sm:py-2 short-h:py-0.5">
+      {/* Main Arena: Deterministic 3D Oval Table + Optional 300px Coach HUD */}
+      <div className="relative z-10 flex min-h-0 w-full flex-1 items-stretch gap-3 px-4 py-1.5">
         {/* Left/Center Poker Table Column */}
-        <div className="flex min-h-0 flex-1 flex-col items-center justify-between gap-1">
-          {/* Fluid Stadium Table Container */}
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col items-center justify-between gap-1.5">
+          {/* Stadium Table Container */}
           <div className="relative flex min-h-0 w-full max-w-[1040px] flex-1 items-center justify-center">
             {/* Multi-Layer 3D Walnut -> Leather Armrest -> Brushed Brass -> Emerald Speed Cloth */}
-            <div className="holdem-rail-outer relative h-[76%] w-[78%] sm:h-[74%] sm:w-[82%] short-h:mt-2 short-h:h-[74%] short-h:w-[74%] rounded-[999px] p-[4px] sm:p-[7px]">
-              <div className="holdem-leather-rail relative h-full w-full rounded-[999px] p-[7px] sm:p-[13px] md:p-[16px] short-h:p-[6px]">
+            <div className="holdem-rail-outer relative h-[66%] w-[74%] rounded-[999px] p-[6px]">
+              <div className="holdem-leather-rail relative h-full w-full rounded-[999px] p-[12px]">
                 {/* Stitched Leather Inner Seam */}
-                <div className="pointer-events-none absolute inset-[4px] sm:inset-[6px] rounded-[999px] border border-dashed border-amber-200/15" />
+                <div className="pointer-events-none absolute inset-[5px] rounded-[999px] border border-dashed border-amber-200/15" />
 
-                <div className="holdem-brass-bezel relative h-full w-full rounded-[999px] p-[2px] sm:p-[3px]">
-                  <div className="holdem-felt-surface relative flex h-full w-full flex-col items-center justify-center short-h:justify-end short-h:pb-2.5 rounded-[999px]">
+                <div className="holdem-brass-bezel relative h-full w-full rounded-[999px] p-[3px]">
+                  <div className="holdem-felt-surface relative flex h-full w-full flex-col items-center justify-center pt-4 rounded-[999px]">
                     {/* Inner Gold Betting Line Oval */}
-                    <div className="pointer-events-none absolute inset-3 sm:inset-6 rounded-[999px] border border-amber-300/20" />
-                    <div className="short-h-hide pointer-events-none absolute inset-6 sm:inset-9 rounded-[999px] border border-dashed border-amber-200/10" />
-
-                    {/* Top Recessed Dealer Chip Tray Ornament */}
-                    <div className="short-h-hide pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 flex items-center gap-1 rounded-b-xl border border-t-0 border-amber-300/25 bg-black/50 px-3 py-1 opacity-75">
-                      <span className="h-1.5 w-3 rounded-full bg-rose-500/80" />
-                      <span className="h-1.5 w-3 rounded-full bg-sky-500/80" />
-                      <span className="h-1.5 w-3 rounded-full bg-amber-400/90" />
-                      <span className="h-1.5 w-3 rounded-full bg-emerald-400/80" />
-                    </div>
+                    <div className="pointer-events-none absolute inset-5 rounded-[999px] border border-amber-300/20" />
+                    <div className="pointer-events-none absolute inset-8 rounded-[999px] border border-dashed border-amber-200/10" />
 
                     {/* Pot & Side Pots Breakdown */}
-                    <div className="relative z-10 mb-1 sm:mb-2 flex flex-col items-center gap-0.5 sm:gap-1">
+                    <div className="relative z-10 mb-2 flex flex-col items-center gap-1">
                       <div className="flex items-center gap-1.5">
                         {handState.pot > 0 && (
                           <ChipStack
@@ -373,11 +325,9 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
                             compact
                           />
                         )}
-                        <div className="inline-flex items-center gap-1 rounded-full border border-amber-300/50 bg-black/75 px-2.5 py-0.5 sm:px-3.5 sm:py-1 shadow-lg backdrop-blur">
-                          <span className="text-[9px] sm:text-xs font-bold text-amber-200/85">
-                            总底池
-                          </span>
-                          <span className="font-mono text-[11px] sm:text-sm md:text-base font-black text-amber-300">
+                        <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/50 bg-black/75 px-3.5 py-1 shadow-lg backdrop-blur">
+                          <span className="text-xs font-bold text-amber-200/85">总底池</span>
+                          <span className="font-mono tabular-nums-strict text-base font-black text-amber-300">
                             {formatChipsOrBb(handState.pot, handState.bigBlind, displayInBb)}
                           </span>
                         </div>
@@ -388,7 +338,7 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
                           {livePots.map((pot) => (
                             <span
                               key={pot.id}
-                              className="rounded-full border border-white/15 bg-black/70 px-1.5 py-0.2 font-mono text-[8px] sm:text-[10px] font-bold text-emerald-200"
+                              className="rounded-full border border-white/15 bg-black/70 px-2 py-0.5 font-mono tabular-nums-strict text-[10px] font-bold text-emerald-200"
                             >
                               {pot.label}: {formatChipsOrBb(pot.amount, handState.bigBlind, displayInBb)}
                             </span>
@@ -398,14 +348,14 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
                     </div>
 
                     {/* 5 Community Cards Recessed Wells */}
-                    <div className="relative z-10 flex items-center justify-center gap-1 sm:gap-2">
+                    <div className="relative z-10 flex items-center justify-center gap-2">
                       {Array.from({ length: 5 }, (_, idx) => {
                         const card = handState.communityCards[idx];
                         if (!card) {
                           return (
                             <div
                               key={`slot-${idx}`}
-                              className="h-[var(--card-md-h)] w-[var(--card-md-w)] rounded-[8px] sm:rounded-[10px] border border-amber-200/18 bg-black/25 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)]"
+                              className="h-[var(--card-md-h)] w-[var(--card-md-w)] rounded-[10px] border border-amber-200/18 bg-black/25 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)]"
                             />
                           );
                         }
@@ -431,7 +381,7 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
                     </div>
 
                     {/* Subtle Gold Club Felt Crest */}
-                    <div className="short-h-hide pointer-events-none mt-2 text-[9px] sm:text-[10px] font-black tracking-[0.28em] text-amber-200/20 uppercase select-none">
+                    <div className="pointer-events-none mt-2 text-[10px] font-black tracking-[0.28em] text-amber-200/20 uppercase select-none">
                       ROYAL TEXAS HOLD’EM · 6-MAX
                     </div>
                   </div>
@@ -469,18 +419,18 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
               );
             })}
 
-            {/* Collapsible Real-time Action Ticker (bottom-left) */}
-            <div className="pointer-events-none absolute bottom-1 left-1 sm:left-2 z-25">
+            {/* Collapsible Real-time Action Ticker (bottom-left below Seat 1) */}
+            <div className="pointer-events-none absolute bottom-1 left-1 z-25">
               <ActionTicker
                 handState={handState}
                 displayInBb={displayInBb}
-                defaultOpen={viewport.width >= 1024 && viewport.height >= 640}
+                defaultOpen={true}
               />
             </div>
           </div>
 
           {/* Bottom Casino Action Control Dock */}
-          <div className="w-full max-w-[980px] shrink-0">
+          <div className="w-full max-w-[920px] shrink-0">
             <ActionControlBar
               handState={handState}
               isHeroTurn={isHeroTurn}
@@ -497,9 +447,9 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
           </div>
         </div>
 
-        {/* Desktop Inline Coach HUD (xl+) */}
+        {/* Inline GTO Coach HUD */}
         {hudEnabled && (
-          <div className="hidden xl:block h-full w-[320px] shrink-0">
+          <div className="h-full w-[300px] shrink-0">
             <CoachHudPanel
               hudEnabled={hudEnabled}
               outsQuizLocked={Boolean(outsQuiz && !outsQuiz.result)}
@@ -514,39 +464,22 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
             />
           </div>
         )}
-
-        {/* Compact/Mobile Landscape Slide-Over Coach HUD Drawer (< xl) */}
-        {compactHudOpen && (
-          <div className="fixed right-3 top-12 bottom-14 z-40 w-[290px] xl:hidden">
-            <CoachHudPanel
-              hudEnabled={compactHudOpen}
-              outsQuizLocked={Boolean(outsQuiz && !outsQuiz.result)}
-              loading={coachLoading}
-              analysis={coachAnalysis}
-              heroCards={hero.holeCards}
-              heroPosition={hero.position}
-              isPreflop={handState.street === 'preflop'}
-              bigBlind={handState.bigBlind}
-              displayInBb={displayInBb}
-              onOpenMatrix={() => setShowMatrixModal(true)}
-              onClose={() => setCompactHudOpen(false)}
-            />
-          </div>
-        )}
       </div>
 
-      {/* 13x13 GTO Range Matrix Modal */}
+      {/* 13x13 GTO Range Matrix Modal (Portaled into 1280x720 Stage) */}
       {showMatrixModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-2 sm:p-4 backdrop-blur-sm">
-          <div className="max-h-[94%] w-full max-w-2xl overflow-y-auto">
-            <PreflopRangeMatrix
-              heroCards={hero.holeCards}
-              initialPosition={hero.position}
-              initialFacingRaise={handState.currentBet > handState.bigBlind}
-              onClose={() => setShowMatrixModal(false)}
-            />
+        <StagePortal>
+          <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+            <div className="max-h-[92%] w-full max-w-2xl overflow-y-auto">
+              <PreflopRangeMatrix
+                heroCards={hero.holeCards}
+                initialPosition={hero.position}
+                initialFacingRaise={handState.currentBet > handState.bigBlind}
+                onClose={() => setShowMatrixModal(false)}
+              />
+            </div>
           </div>
-        </div>
+        </StagePortal>
       )}
 
       {/* 8-Second Outs Blind Test Modal */}
@@ -572,6 +505,6 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
       )}
 
       <TableEffects fx={tableFx} onComplete={clearTableFx} />
-    </div>
+    </GameStageShell>
   );
 };
