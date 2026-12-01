@@ -145,7 +145,7 @@ export const ChipStack: React.FC<ChipStackProps> = ({
       </div>
       <span
         className={`font-mono tabular-nums font-black tracking-tight text-amber-200 ${
-          compact ? 'text-[10px]' : 'text-xs'
+          compact ? 'text-xs' : 'text-sm'
         }`}
       >
         {displayText ?? amount.toLocaleString()}
@@ -183,8 +183,8 @@ export const ChipBalancePill: React.FC<ChipBalancePillProps> = ({
 
   return (
     <div
-      className={`relative inline-flex items-center gap-1.5 rounded-full border border-amber-400/45 bg-black/55 ${
-        compact ? 'px-2.5 py-1 text-xs' : 'px-3.5 py-1.5 text-sm'
+      className={`relative inline-flex items-center gap-2 rounded-full border border-amber-400/50 bg-black/60 ${
+        compact ? 'px-3 py-1 text-sm' : 'px-4 py-1.5 text-base'
       } shadow-[inset_0_1px_0_rgba(253,230,138,0.18)] backdrop-blur-sm ${className}`}
     >
       <motion.div
@@ -193,11 +193,11 @@ export const ChipBalancePill: React.FC<ChipBalancePillProps> = ({
         animate={{ rotate: 0, scale: 1 }}
         transition={{ type: 'spring', stiffness: 360, damping: 20 }}
       >
-        <ChipTokenSvg className={compact ? 'h-4 w-4' : 'h-5 w-5'} />
+        <ChipTokenSvg className={compact ? 'h-4.5 w-4.5' : 'h-5.5 w-5.5'} />
       </motion.div>
 
       <div className="flex items-baseline gap-1.5">
-        {label && <span className="text-[11px] font-bold text-amber-200/75">{label}</span>}
+        {label && <span className="text-xs font-bold text-amber-200/80">{label}</span>}
         <motion.span
           key={`bal-${chips}`}
           initial={{ scale: 1.12, color: '#fde047' }}

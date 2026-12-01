@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { STAGE_HEIGHT, STAGE_WIDTH } from '../stage/types';
+import { useStage } from '../stage/StageContext';
 
 export type FxKind =
   | 'BOMB'
@@ -52,44 +52,43 @@ function spawnParticles(kind: FxKind, w: number, h: number): Particle[] {
         : kind === 'ALL_IN' || kind === 'JACKPOT'
           ? ['#fbbf24', '#fde047', '#f59e0b', '#34d399']
           : ['#f59e0b', '#ef4444', '#fde047', '#fb923c'];
-    const count = kind === 'ROCKET' || kind === 'JACKPOT' ? 120 : 85;
+    const count = kind === 'ROCKET' || kind === 'JACKPOT' ? 110 : 80;
     for (let i = 0; i < count; i++) {
       const angle = Math.random() * Math.PI * 2;
-      const speed = 2.5 + Math.random() * 11;
+      const speed = 2.2 + Math.random() * 9.5;
       particles.push({
         x: cx,
         y: cy,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 1.2,
+        vy: Math.sin(angle) * speed - 1.0,
         size: 2.5 + Math.random() * 5,
         color: colors[i % colors.length],
         alpha: 1,
-        decay: 0.015 + Math.random() * 0.016,
+        decay: 0.016 + Math.random() * 0.015,
       });
     }
   } else if (kind === 'STRAIGHT' || kind === 'PAIR_STRAIGHT' || kind === 'AIRPLANE') {
     const colors = ['#fde047', '#34d399', '#fbbf24', '#fef08a'];
-    for (let i = 0; i < 65; i++) {
+    for (let i = 0; i < 60; i++) {
       particles.push({
         x: w * 0.12 + Math.random() * w * 0.2,
-        y: cy + (Math.random() - 0.5) * 90,
-        vx: 7 + Math.random() * 9,
+        y: cy + (Math.random() - 0.5) * 80,
+        vx: 6.5 + Math.random() * 8,
         vy: (Math.random() - 0.5) * 2.2,
-        size: 2 + Math.random() * 4,
+        size: 2.2 + Math.random() * 4,
         color: colors[i % colors.length],
         alpha: 1,
         decay: 0.018 + Math.random() * 0.012,
       });
     }
   } else {
-    // SPRING / ANTI_SPRING / VICTORY drifting petals
     const colors = ['#fbbf24', '#fb7185', '#fde047', '#f472b6'];
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 80; i++) {
       particles.push({
         x: Math.random() * w,
-        y: -20 - Math.random() * 180,
-        vx: (Math.random() - 0.5) * 2.4,
-        vy: 2.4 + Math.random() * 3.2,
+        y: -20 - Math.random() * 160,
+        vx: (Math.random() - 0.5) * 2.2,
+        vy: 2.2 + Math.random() * 3.0,
         size: 5 + Math.random() * 6,
         color: colors[i % colors.length],
         alpha: 0.95,
@@ -106,6 +105,7 @@ function spawnParticles(kind: FxKind, w: number, h: number): Particle[] {
 
 export const TableEffects: React.FC<TableEffectsProps> = ({ fx, onComplete }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { stageWidth, stageHeight } = useStage();
 
   useEffect(() => {
     if (!fx) return;
@@ -113,8 +113,8 @@ export const TableEffects: React.FC<TableEffectsProps> = ({ fx, onComplete }) =>
     if (!canvas) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = STAGE_WIDTH;
-    const h = STAGE_HEIGHT;
+    const w = stageWidth;
+    const h = stageHeight;
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     const ctx = canvas.getContext('2d');
@@ -132,7 +132,7 @@ export const TableEffects: React.FC<TableEffectsProps> = ({ fx, onComplete }) =>
 
       const elapsed = now - start;
       if ((fx.kind === 'ROCKET' || fx.kind === 'BOMB') && elapsed < 220) {
-        const flashAlpha = (1 - elapsed / 220) * (fx.kind === 'ROCKET' ? 0.35 : 0.24);
+        const flashAlpha = (1 - elapsed / 220) * (fx.kind === 'ROCKET' ? 0.34 : 0.24);
         ctx.fillStyle =
           fx.kind === 'ROCKET'
             ? `rgba(125,211,252,${flashAlpha})`
@@ -143,7 +143,7 @@ export const TableEffects: React.FC<TableEffectsProps> = ({ fx, onComplete }) =>
       if (fx.kind === 'ROCKET' && elapsed < 420) {
         ctx.save();
         ctx.strokeStyle = `rgba(186,230,253,${1 - elapsed / 420})`;
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 3.5;
         ctx.beginPath();
         ctx.moveTo(w * 0.2, 0);
         ctx.lineTo(w * 0.48, h * 0.36);
@@ -194,7 +194,7 @@ export const TableEffects: React.FC<TableEffectsProps> = ({ fx, onComplete }) =>
 
     animId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(animId);
-  }, [fx, onComplete]);
+  }, [fx, onComplete, stageHeight, stageWidth]);
 
   return (
     <div className="pointer-events-none absolute inset-0 z-40 overflow-hidden">
@@ -203,16 +203,16 @@ export const TableEffects: React.FC<TableEffectsProps> = ({ fx, onComplete }) =>
         {fx && (
           <motion.div
             key={fx.id}
-            initial={{ opacity: 0, scale: 0.55, y: 18 }}
+            initial={{ opacity: 0, scale: 0.6, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 1.15, y: -16 }}
+            exit={{ opacity: 0, scale: 1.12, y: -14 }}
             transition={{ type: 'spring', stiffness: 360, damping: 22 }}
-            className="absolute inset-x-0 top-[24%] flex justify-center px-4"
+            className="absolute inset-x-0 top-[22%] flex justify-center px-4"
           >
             <div
-              className={`rounded-2xl border-2 px-6 py-2.5 text-center shadow-[0_18px_48px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,255,255,0.28)] backdrop-blur-md ${
+              className={`rounded-2xl border-2 px-8 py-3 text-center shadow-[0_18px_48px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.28)] backdrop-blur-md ${
                 fx.kind === 'ROCKET'
-                  ? 'border-sky-300/80 bg-gradient-to-r from-rose-900/95 via-slate-900/95 to-sky-900/95 text-sky-100'
+                  ? 'border-sky-300/85 bg-gradient-to-r from-rose-900/95 via-slate-900/95 to-sky-900/95 text-sky-100'
                   : fx.kind === 'BOMB' ||
                       fx.kind === 'SPRING' ||
                       fx.kind === 'ANTI_SPRING' ||
@@ -220,14 +220,14 @@ export const TableEffects: React.FC<TableEffectsProps> = ({ fx, onComplete }) =>
                       fx.kind === 'JACKPOT' ||
                       fx.kind === 'VICTORY'
                     ? 'border-amber-300/90 bg-gradient-to-r from-amber-900/95 via-amber-700/95 to-amber-900/95 text-amber-100'
-                    : 'border-emerald-300/70 bg-emerald-950/90 text-amber-200'
+                    : 'border-emerald-300/75 bg-emerald-950/92 text-amber-200'
               }`}
             >
-              <div className="gold-foil-text text-2xl font-black tracking-wider">
+              <div className="gold-foil-text text-3xl font-black tracking-wider">
                 {fx.label}
               </div>
               {fx.subLabel && (
-                <div className="mt-0.5 text-xs font-bold text-amber-200/90">{fx.subLabel}</div>
+                <div className="mt-1 text-base font-black text-amber-200/95">{fx.subLabel}</div>
               )}
             </div>
           </motion.div>

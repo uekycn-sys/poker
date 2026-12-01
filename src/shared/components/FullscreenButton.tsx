@@ -113,19 +113,19 @@ export const FullscreenButton: React.FC<FullscreenButtonProps> = ({
       onClick={() => void toggleFullscreen()}
       title={isFullscreen ? '退出全屏' : '全屏沉浸模式'}
       aria-label={isFullscreen ? '退出全屏' : '全屏'}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-xl border transition cursor-pointer ${
+      className={`inline-flex items-center justify-center gap-1.5 rounded-xl border transition cursor-pointer whitespace-nowrap shrink-0 ${
         isFullscreen
           ? 'border-amber-300/70 bg-amber-400/20 text-amber-200 shadow-[0_0_12px_rgba(251,191,36,0.22)]'
-          : 'border-amber-400/35 bg-black/45 text-amber-100 hover:border-amber-300/70 hover:bg-amber-400/15'
-      } ${compact ? 'px-2.5 py-1.5 text-xs font-bold' : 'px-3 py-1.5 text-xs font-bold'} ${className}`}
+          : 'border-amber-400/35 bg-black/50 text-amber-100 hover:border-amber-300/70 hover:bg-amber-400/15'
+      } ${compact ? 'min-h-[40px] px-3 py-1.5 text-sm font-black' : 'min-h-[42px] px-3.5 py-2 text-base font-black'} ${className}`}
     >
       {isFullscreen ? (
-        <Minimize2 className="h-4 w-4 text-amber-300" />
+        <Minimize2 className="h-4.5 w-4.5 text-amber-300" />
       ) : (
-        <Maximize2 className="h-4 w-4 text-amber-300" />
+        <Maximize2 className="h-4.5 w-4.5 text-amber-300" />
       )}
       {showLabel ? (
-        <span>{isFullscreen ? '退出' : '全屏'}</span>
+        <span>{isFullscreen ? '退出全屏' : '全屏'}</span>
       ) : (
         !compact && <span className="hidden sm:inline">{isFullscreen ? '退出全屏' : '全屏'}</span>
       )}

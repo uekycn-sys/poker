@@ -111,7 +111,7 @@ export const OutsQuizModal: React.FC<OutsQuizModalProps> = ({
         {/* Cards Preview */}
         <div className="mt-4 flex flex-wrap items-center justify-center gap-4 rounded-2xl border border-white/10 bg-black/40 p-3.5">
           <div className="text-center">
-            <div className="mb-1.5 text-[10px] font-bold text-amber-200/75">你的手牌</div>
+            <div className="mb-1.5 text-sm font-black text-amber-200/90">你的手牌</div>
             <div className="flex gap-1.5">
               {heroCards.map((c) => (
                 <PlayingCard key={c.id} card={c} size="sm" />
@@ -120,7 +120,7 @@ export const OutsQuizModal: React.FC<OutsQuizModalProps> = ({
           </div>
           <div className="h-12 w-px bg-white/10" />
           <div className="text-center">
-            <div className="mb-1.5 text-[10px] font-bold text-emerald-200/75">公共牌</div>
+            <div className="mb-1.5 text-sm font-black text-emerald-200/90">公共牌</div>
             <div className="flex gap-1.5">
               {boardCards.map((c) => (
                 <PlayingCard key={c.id} card={c} size="sm" />
@@ -137,7 +137,7 @@ export const OutsQuizModal: React.FC<OutsQuizModalProps> = ({
                   key={num}
                   type="button"
                   onClick={() => handleConfirm(num)}
-                  className="rounded-xl border border-amber-300/35 bg-amber-400/15 px-3.5 py-2 font-mono text-sm font-black text-amber-200 transition hover:bg-amber-400/30 cursor-pointer"
+                  className="min-h-[44px] rounded-xl border border-amber-300/35 bg-amber-400/15 px-4 py-2 font-mono text-base font-black text-amber-200 transition hover:bg-amber-400/30 cursor-pointer"
                 >
                   {num} Outs
                 </button>
@@ -155,12 +155,12 @@ export const OutsQuizModal: React.FC<OutsQuizModalProps> = ({
                   if (e.key === 'Enter') handleConfirm();
                 }}
                 placeholder="或手动输入补牌数量..."
-                className="flex-1 rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 font-mono text-sm font-bold text-white outline-none focus:border-amber-300"
+                className="flex-1 rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 font-mono text-base font-bold text-white outline-none focus:border-amber-300"
               />
               <button
                 type="button"
                 onClick={() => handleConfirm()}
-                className="rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 px-5 py-2.5 text-sm font-black text-emerald-950 shadow cursor-pointer hover:brightness-105"
+                className="min-h-[46px] rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 px-5 py-2.5 text-base font-black text-emerald-950 shadow cursor-pointer hover:brightness-105"
               >
                 提交答案
               </button>

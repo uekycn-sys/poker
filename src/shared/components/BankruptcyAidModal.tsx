@@ -33,21 +33,21 @@ export const BankruptcyAidModal: React.FC = () => {
                 <Coins className="h-9 w-9" />
               </motion.div>
 
-              <div className="relative z-10 mt-2 inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-3 py-0.5 text-xs font-bold text-amber-300">
-                <Sparkles className="h-3.5 w-3.5" /> 破产补助已到账
+              <div className="relative z-10 mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 px-3.5 py-1 text-sm font-black text-amber-300">
+                <Sparkles className="h-4 w-4" /> 破产补助已到账
               </div>
-              <h3 className="relative z-10 mt-1.5 text-xl font-black text-amber-100">
+              <h3 className="relative z-10 mt-2 text-2xl font-black text-amber-100">
                 东山再起补给金
               </h3>
-              <p className="relative z-10 mt-1 text-xs text-emerald-200/80">
+              <p className="relative z-10 mt-1.5 text-sm font-bold text-emerald-200/85">
                 检测到您的通用筹码 / 欢乐豆不足 1,000，俱乐部已自动为您发放助战补给！
               </p>
 
-              <div className="relative z-10 my-3 rounded-2xl border border-amber-400/30 bg-black/35 py-2.5">
-                <div className="font-mono tabular-nums text-3xl font-black text-amber-300">
+              <div className="relative z-10 my-3.5 rounded-2xl border border-amber-400/30 bg-black/35 py-3">
+                <div className="font-mono tabular-nums text-4xl font-black text-amber-300">
                   +{lastAidGrant.toLocaleString()}
                 </div>
-                <div className="mt-0.5 tabular-nums text-xs text-emerald-200/80">
+                <div className="mt-1 tabular-nums text-sm font-bold text-emerald-200/85">
                   当前通用资产：{chips.toLocaleString()}
                 </div>
               </div>
@@ -55,9 +55,9 @@ export const BankruptcyAidModal: React.FC = () => {
               <button
                 type="button"
                 onClick={dismissAidAnimation}
-                className="game-btn-gold relative z-10 inline-flex w-full items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-black cursor-pointer"
+                className="game-btn-gold relative z-10 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl py-2.5 text-base font-black cursor-pointer"
               >
-                <CheckCircle2 className="h-4 w-4" /> 开心收下，继续征战
+                <CheckCircle2 className="h-5 w-5" /> 开心收下，继续征战
               </button>
             </motion.div>
           </div>

@@ -103,9 +103,13 @@ export const GameStageShell: React.FC<GameStageShellProps> = ({
           transformOrigin: 'center center',
           willChange: 'transform',
         }}
-        className={`relative overflow-hidden select-none ${shake ? 'table-shake' : ''} ${className}`}
+        className="relative overflow-hidden select-none"
       >
-        {children}
+        <div
+          className={`relative h-full w-full overflow-hidden ${className} ${shake ? 'table-shake' : ''}`}
+        >
+          {children}
+        </div>
 
         <div
           ref={handlePortalRef}

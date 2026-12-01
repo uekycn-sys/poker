@@ -23,7 +23,6 @@ function parseHashGameId(): string | null {
 export function App() {
   const sfxEnabled = usePlayerStore((s) => s.sfxEnabled);
   const voiceEnabled = usePlayerStore((s) => s.voiceEnabled);
-  const largeCardFont = usePlayerStore((s) => s.largeCardFont);
 
   const [activeGameId, setActiveGameId] = useState<string | null>(() => parseHashGameId());
   const [launchOptions, setLaunchOptions] = useState<GameLaunchOptions | undefined>(undefined);
@@ -34,13 +33,10 @@ export function App() {
   }, [sfxEnabled, voiceEnabled]);
 
   useEffect(() => {
-    if (typeof document === 'undefined') return;
-    if (largeCardFont) {
+    if (typeof document !== 'undefined') {
       document.documentElement.dataset.elderMode = 'true';
-    } else {
-      delete document.documentElement.dataset.elderMode;
     }
-  }, [largeCardFont]);
+  }, []);
 
   useEffect(() => {
     const onHashChange = () => {

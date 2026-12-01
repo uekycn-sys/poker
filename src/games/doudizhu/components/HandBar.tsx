@@ -8,7 +8,6 @@ import {
   resolveCardStripIndex,
   useStage,
 } from '../../../shared/stage';
-import { usePlayerStore } from '../../../shared/store/playerStore';
 import { useDoudizhuProfileStore } from '../store/doudizhuProfileStore';
 import { useDoudizhuGameStore } from '../store/doudizhuGameStore';
 
@@ -22,7 +21,6 @@ export const HandBar: React.FC = () => {
   const applySwipeSelection = useDoudizhuGameStore((s) => s.applySwipeSelection);
 
   const sortMode = useDoudizhuProfileStore((s) => s.sortMode);
-  const largeCardFont = usePlayerStore((s) => s.largeCardFont);
   const { stageElRef, scale, rotated, stageWidth, stageHeight } = useStage();
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -64,16 +62,16 @@ export const HandBar: React.FC = () => {
     [coachAdvice],
   );
 
-  // Dynamic virtual stage metrics matched to --card-lg-w (106px) across 100% stage width
+  // Dynamic virtual stage metrics matched to --card-lg-w (114px) across 100% stage width
   const cardWidth = STAGE_CARD_WIDTHS.lg;
-  const availableWidth = Math.max(300, (measuredWidth > 0 ? measuredWidth : stageWidth - 40) - 4);
+  const availableWidth = Math.max(300, (measuredWidth > 0 ? measuredWidth : stageWidth - 24) - 4);
   const count = Math.max(1, sortedHand.length);
-  const idealVisibleStep = 62;
+  const idealVisibleStep = 66;
   const maxStep = count > 1 ? Math.floor((availableWidth - cardWidth) / (count - 1)) : cardWidth;
-  const visibleStep = Math.max(34, Math.min(idealVisibleStep, maxStep));
+  const visibleStep = Math.max(38, Math.min(idealVisibleStep, maxStep));
   const overlapPx = Math.max(8, cardWidth - visibleStep);
-  const liftSelected = -26;
-  const liftPreview = -14;
+  const liftSelected = -22;
+  const liftPreview = -12;
 
   const resolveIndexFromClient = useCallback(
     (clientX: number, clientY: number): number | null => {
@@ -171,7 +169,7 @@ export const HandBar: React.FC = () => {
             initial={{ opacity: 0, y: 8, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6 }}
-            className="pointer-events-none absolute bottom-full mb-1 z-30 whitespace-nowrap rounded-full border border-amber-300/60 bg-amber-500/95 px-3.5 py-0.5 text-sm font-black text-emerald-950 shadow-lg"
+            className="pointer-events-none absolute bottom-full mb-1 z-30 whitespace-nowrap rounded-full border border-amber-300/70 bg-amber-400 px-4 py-1 text-base font-black text-emerald-950 shadow-xl"
           >
             {smartSelectionNotice}
           </motion.div>
@@ -180,7 +178,7 @@ export const HandBar: React.FC = () => {
 
       <div
         ref={stripRef}
-        className="flex max-w-full touch-none select-none items-end justify-center px-1 pt-6 pb-1"
+        className="flex max-w-full touch-none select-none items-end justify-center px-1 pt-5 pb-0.5"
       >
         {sortedHand.map((card: Card, index: number) => {
           const isSelected = selectedSet.has(card.id);
@@ -213,7 +211,6 @@ export const HandBar: React.FC = () => {
               <PlayingCard
                 card={card}
                 size="lg"
-                largeFont={largeCardFont}
                 selected={isSelected}
                 dragPreview={isDragPreview}
                 coachRecommended={isCoach}

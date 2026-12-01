@@ -45,15 +45,15 @@ export const CoachHudPanel: React.FC<CoachHudPanelProps> = ({
     <aside className="hud-glass flex h-full max-h-full w-[310px] shrink-0 flex-col gap-2 overflow-y-auto rounded-2xl p-3 shadow-2xl">
       <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-1.5">
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-amber-300/50 bg-amber-400/15">
-            <BrainCircuit className="h-4 w-4 text-amber-300" />
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-amber-300/50 bg-amber-400/15">
+            <BrainCircuit className="h-5 w-5 text-amber-300" />
           </div>
           <div>
-            <h2 className="text-base font-black text-amber-100">职业 GTO 教练 HUD</h2>
-            <p className="text-xs tabular-nums-strict text-emerald-200/75">
+            <h2 className="text-base font-black text-amber-100">GTO 教练</h2>
+            <p className="text-xs tabular-nums-strict text-emerald-200/80">
               {analysis
-                ? `蒙特卡洛计算 ${analysis.computeMs.toFixed(0)}ms`
-                : '实时胜率 · 底池赔率 · 剥削建议'}
+                ? `推演 ${analysis.computeMs.toFixed(0)}ms`
+                : '实时胜率与剥削建议'}
             </p>
           </div>
         </div>
@@ -62,18 +62,18 @@ export const CoachHudPanel: React.FC<CoachHudPanelProps> = ({
           <button
             type="button"
             onClick={onOpenMatrix}
-            className="inline-flex items-center gap-1 rounded-xl border border-amber-300/40 bg-amber-400/15 px-2.5 py-1 text-xs font-black text-amber-200 transition hover:bg-amber-400/25 cursor-pointer"
+            className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-amber-300/40 bg-amber-400/15 px-3 text-sm font-black text-amber-200 transition hover:bg-amber-400/25 cursor-pointer"
           >
-            <Grid3X3 className="h-3.5 w-3.5" /> 范围图
+            <Grid3X3 className="h-4 w-4" /> 范围图
           </button>
           {onClose && (
             <button
               type="button"
               onClick={onClose}
               aria-label="收起教练面板"
-              className="rounded-xl border border-white/15 bg-white/5 p-1.5 text-slate-300 hover:bg-white/15 cursor-pointer"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-slate-200 hover:bg-white/15 cursor-pointer"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-4 w-4" />
             </button>
           )}
         </div>
@@ -219,17 +219,17 @@ export const CoachHudPanel: React.FC<CoachHudPanelProps> = ({
             </p>
           </div>
 
-          {/* Implied Odds & Exploitative Note */}
-          <div className="space-y-2 text-xs">
-            <div className="rounded-xl border border-white/10 bg-black/35 p-2.5 text-emerald-100/85">
+              {/* Implied Odds & Exploitative Note */}
+          <div className="space-y-2 text-sm">
+            <div className="rounded-xl border border-white/10 bg-black/35 p-2.5 text-emerald-100/90">
               <div className="mb-0.5 flex items-center gap-1 font-bold text-emerald-300">
-                <Lightbulb className="h-3.5 w-3.5" /> 隐含赔率与控池提示
+                <Lightbulb className="h-4 w-4" /> 隐含赔率与控池提示
               </div>
               {analysis.impliedOddsZh}
             </div>
-            <div className="rounded-xl border border-rose-400/25 bg-rose-500/10 p-2.5 text-rose-100/90">
+            <div className="rounded-xl border border-rose-400/25 bg-rose-500/10 p-2.5 text-rose-100/95">
               <div className="mb-0.5 flex items-center gap-1 font-bold text-rose-300">
-                <ShieldAlert className="h-3.5 w-3.5" /> 针对当前对手风格剥削
+                <ShieldAlert className="h-4 w-4" /> 针对当前对手风格剥削
               </div>
               {analysis.exploitativeTipZh}
             </div>

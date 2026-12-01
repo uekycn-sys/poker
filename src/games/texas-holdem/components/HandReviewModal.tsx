@@ -110,10 +110,10 @@ export const HandReviewContent: React.FC<HandReviewContentProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-white/15 bg-white/5 p-2 text-slate-300 hover:bg-white/15 cursor-pointer"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-slate-200 hover:bg-white/15 cursor-pointer"
               aria-label="关闭复盘"
             >
-              <X className="h-4 w-4" />
+              <X className="h-5 w-5" />
             </button>
           )}
         </div>
@@ -258,7 +258,7 @@ export const HandReviewContent: React.FC<HandReviewContentProps> = ({
 
         {/* Branch & Replay From Any Played Street */}
         <div className="mt-3 border-t border-white/10 pt-3">
-          <div className="mb-2 text-xs font-bold text-emerald-200/80">
+          <div className="mb-2 text-sm font-bold text-emerald-200/90">
             点击任意已进行的街道，保留发牌牌序并从该节点重新推演打法：
           </div>
           <div className="flex flex-wrap gap-2">
@@ -278,9 +278,9 @@ export const HandReviewContent: React.FC<HandReviewContentProps> = ({
                   key={st}
                   type="button"
                   onClick={() => onBranchFromStreet(streetSnapshots, st, sourceHand)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300/45 bg-amber-400/15 px-4 py-2 text-sm font-black text-amber-200 transition hover:bg-amber-400/25 cursor-pointer"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-amber-300/45 bg-amber-400/15 px-4 text-base font-black text-amber-200 transition hover:bg-amber-400/25 cursor-pointer"
                 >
-                  <RotateCcw className="h-4 w-4" /> 从【{label}】重新开打
+                  <RotateCcw className="h-4.5 w-4.5" /> 从【{label}】重新开打
                 </button>
               );
             })}
@@ -346,7 +346,7 @@ export const HandReviewContent: React.FC<HandReviewContentProps> = ({
                       胜率 {item.heroEquityPct}% vs 赔率 {item.potOddsPct}%
                     </span>
                   </div>
-                  <p className="mt-1.5 text-xs leading-relaxed text-emerald-100/85">
+                  <p className="mt-1.5 text-sm leading-relaxed text-emerald-100/90">
                     {item.critiqueZh}
                   </p>
                 </div>
@@ -423,15 +423,15 @@ export const HoldemReplayScreen: React.FC<HoldemReplayScreenProps> = ({
               <button
                 type="button"
                 onClick={onBack}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-bold text-amber-100 hover:bg-white/15 cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 text-base font-black text-amber-100 hover:bg-white/15 cursor-pointer"
               >
-                <ArrowLeft className="h-4 w-4" /> 返回训练营
+                <ArrowLeft className="h-4.5 w-4.5" /> 返回训练营
               </button>
               <div>
-                <h1 className="text-lg font-black text-amber-100">
+                <h1 className="text-xl font-black text-amber-100">
                   德州扑克 · EV 牌局复盘中心
                 </h1>
-                <p className="text-xs text-emerald-200/75">
+                <p className="text-sm text-emerald-200/80">
                   回溯四条街底池与胜率曲线，修复 -EV 失误并从任意街道重新开打
                 </p>
               </div>

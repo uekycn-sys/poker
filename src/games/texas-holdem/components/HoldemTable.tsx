@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
@@ -7,10 +7,11 @@ import {
   Home,
   Megaphone,
   MicOff,
+  SlidersHorizontal,
   Sparkles,
   Volume2,
   VolumeX,
-  ZoomIn,
+  X,
 } from 'lucide-react';
 import { PlayingCard } from '../../../shared/cards/PlayingCard';
 import { ChipBalancePill, ChipStack, FullscreenButton } from '../../../shared/components';
@@ -40,19 +41,19 @@ const SEAT_POSITIONS: Record<
   { posClass: string; betAlign: 'top' | 'bottom' | 'bottom-right' | 'left' | 'right' }
 > = {
   0: { posClass: 'bottom-0 left-1/2 -translate-x-1/2 z-20', betAlign: 'top' },
-  1: { posClass: 'top-[37%] left-1 z-10', betAlign: 'right' },
-  2: { posClass: 'top-[1%] left-1 z-10', betAlign: 'right' },
+  1: { posClass: 'bottom-[44px] left-1 z-10', betAlign: 'right' },
+  2: { posClass: 'top-0 left-1 z-10', betAlign: 'right' },
   3: { posClass: 'top-0 left-1/2 -translate-x-1/2 z-20', betAlign: 'bottom-right' },
-  4: { posClass: 'top-[1%] right-1 z-10', betAlign: 'left' },
-  5: { posClass: 'top-[37%] right-1 z-10', betAlign: 'left' },
+  4: { posClass: 'top-0 right-1 z-10', betAlign: 'left' },
+  5: { posClass: 'bottom-[44px] right-1 z-10', betAlign: 'left' },
 };
 
 const STREET_TITLES: Record<string, string> = {
-  preflop: '翻前 Pre-Flop',
-  flop: '翻牌 Flop',
-  turn: '转牌 Turn',
-  river: '河牌 River',
-  showdown: '摊牌结算 Showdown',
+  preflop: '翻前',
+  flop: '翻牌',
+  turn: '转牌',
+  river: '河牌',
+  showdown: '摊牌结算',
 };
 
 export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
@@ -61,10 +62,8 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
   const humanAvatarId = usePlayerStore((s) => s.avatarId);
   const sfxEnabled = usePlayerStore((s) => s.sfxEnabled);
   const voiceEnabled = usePlayerStore((s) => s.voiceEnabled);
-  const largeCardFont = usePlayerStore((s) => s.largeCardFont);
   const toggleSfx = usePlayerStore((s) => s.toggleSfx);
   const toggleVoice = usePlayerStore((s) => s.toggleVoice);
-  const toggleLargeCardFont = usePlayerStore((s) => s.toggleLargeCardFont);
 
   const hudEnabled = useHoldemProfileStore((s) => s.hudEnabled);
   const outsQuizEnabled = useHoldemProfileStore((s) => s.outsQuizEnabled);
@@ -98,6 +97,8 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
   const setShowMatrixModal = useHoldemGameStore((s) => s.setShowMatrixModal);
   const clearTableFx = useHoldemGameStore((s) => s.clearTableFx);
   const branchFromStreet = useHoldemGameStore((s) => s.branchFromStreet);
+
+  const [toolsOpen, setToolsOpen] = useState(false);
 
   const livePots = useMemo(() => {
     if (!handState) return [];
@@ -147,48 +148,49 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
   const isShowdown = handState.street === 'showdown';
 
   return (
-    <GameStageShell theme="holdem" className="flex flex-col">
-      {/* All-in Dramatic Spotlight Overlay inside 1280x720 Stage */}
-      <AnimatePresence>
-        {allInSpotlight && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="pointer-events-none absolute inset-0 z-30 bg-[radial-gradient(circle_at_50%_45%,transparent_18%,rgba(0,0,0,0.82)_75%)]"
-          />
-        )}
-      </AnimatePresence>
+    <GameStageShell theme="holdem">
+      <div className="relative flex h-full w-full flex-col overflow-hidden">
+        {/* All-in Dramatic Spotlight Overlay */}
+        <AnimatePresence>
+          {allInSpotlight && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="pointer-events-none absolute inset-0 z-30 bg-[radial-gradient(circle_at_50%_45%,transparent_18%,rgba(0,0,0,0.82)_75%)]"
+            />
+          )}
+        </AnimatePresence>
 
-      {/* Top Floating Casino HUD Bar */}
-      <header className="relative z-20 flex h-[50px] w-full shrink-0 items-center justify-between gap-2 px-4 pt-1.5">
+        {/* Top Floating Casino HUD Bar (50px) */}
+        <header className="relative z-30 flex h-[50px] w-full shrink-0 items-center justify-between gap-2 px-3 pt-1.5">
         <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
           <button
             type="button"
             onClick={openHub}
-            className="hud-glass inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-sm font-bold text-amber-100 hover:border-amber-300/60 cursor-pointer"
+            className="hud-glass inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3 text-base font-black text-amber-100 hover:border-amber-300/60 cursor-pointer"
           >
-            <ArrowLeft className="h-4 w-4" />
-            <span>训练营</span>
+            <ArrowLeft className="h-4.5 w-4.5" />
+            <span>专区</span>
           </button>
           <button
             type="button"
             onClick={onExitToLobby}
-            className="hud-glass inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-sm font-bold text-emerald-100 hover:border-amber-300/60 cursor-pointer"
+            className="hud-glass inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3 text-base font-black text-emerald-100 hover:border-amber-300/60 cursor-pointer"
           >
-            <Home className="h-4 w-4" />
+            <Home className="h-4.5 w-4.5" />
             <span>大厅</span>
           </button>
 
-          <div className="flex items-center gap-1.5 text-xs">
-            <span className="rounded-xl border border-amber-300/40 bg-amber-400/15 px-2.5 py-1.5 font-mono tabular-nums-strict font-black text-amber-200">
-              6-Max · {handState.smallBlind}/{handState.bigBlind}
+          <div className="flex items-center gap-1.5">
+            <span className="rounded-xl border border-amber-300/40 bg-amber-400/15 px-2.5 py-1.5 font-mono tabular-nums-strict text-sm font-black text-amber-200">
+              {handState.smallBlind}/{handState.bigBlind}
             </span>
-            <span className="rounded-xl border border-white/10 bg-black/45 px-2.5 py-1.5 font-bold tabular-nums-strict text-emerald-200">
-              第 #{handState.handId} 手 · {STREET_TITLES[handState.street]}
+            <span className="rounded-xl border border-white/15 bg-black/50 px-2.5 py-1.5 text-sm font-black tabular-nums-strict text-emerald-200">
+              #{handState.handId} · {STREET_TITLES[handState.street]}
             </span>
             {isBranchedReplay && (
-              <span className="rounded-lg border border-sky-400/40 bg-sky-500/20 px-2.5 py-1 text-xs font-black text-sky-200">
+              <span className="rounded-lg border border-sky-400/40 bg-sky-500/20 px-2.5 py-1 text-sm font-black text-sky-200">
                 分支重演
               </span>
             )}
@@ -201,7 +203,7 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
           <button
             type="button"
             onClick={toggleDisplayInBb}
-            className={`inline-flex shrink-0 items-center gap-1 rounded-xl border px-2.5 py-1.5 text-sm font-black transition cursor-pointer ${
+            className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl border px-3 text-base font-black transition cursor-pointer ${
               displayInBb
                 ? 'border-amber-300/75 bg-amber-400/25 text-amber-200 shadow'
                 : 'hud-glass text-amber-100 hover:border-amber-300/50'
@@ -209,265 +211,288 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
             aria-label="切换筹码或 BB 显示"
             title="一键切换筹码数值 / 大盲倍数 (BB) 显示"
           >
-            <Coins className="h-4 w-4 text-amber-300" />
+            <Coins className="h-4.5 w-4.5 text-amber-300" />
             <span>{displayInBb ? 'BB' : '筹码'}</span>
           </button>
 
           <button
             type="button"
-            onClick={toggleOutsQuiz}
-            className={`inline-flex shrink-0 items-center gap-1 rounded-xl border px-2.5 py-1.5 text-sm font-black transition cursor-pointer ${
-              outsQuizEnabled
-                ? 'border-sky-300/75 bg-sky-500/25 text-sky-100 shadow'
-                : 'hud-glass text-slate-300 hover:border-amber-300/50'
-            }`}
-            title="开启后在翻牌/转牌听牌时弹窗进行 8 秒 Outs 盲测"
-          >
-            <Sparkles className="h-4 w-4" />
-            <span>Outs</span>
-            <span className="rounded bg-black/45 px-1.5 font-mono tabular-nums-strict text-xs text-amber-300">
-              {trainingPoints}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleHud}
-            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-1.5 text-sm font-black transition cursor-pointer ${
+            onClick={() => {
+              toggleHud();
+              setToolsOpen(false);
+            }}
+            aria-expanded={hudEnabled}
+            className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-base font-black transition cursor-pointer ${
               hudEnabled
                 ? 'game-btn-gold'
-                : 'hud-glass text-slate-300 hover:border-amber-300/50'
+                : 'hud-glass text-amber-100 hover:border-amber-300/50'
             }`}
           >
-            <BrainCircuit className="h-4 w-4" />
-            <span>GTO HUD</span>
+            <BrainCircuit className="h-4.5 w-4.5" />
+            <span>GTO 教练</span>
           </button>
 
           <button
             type="button"
-            onClick={toggleSfx}
-            className={`hud-glass inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-sm font-bold cursor-pointer ${
-              sfxEnabled ? 'text-emerald-200' : 'text-slate-400'
+            onClick={() => setToolsOpen((p) => !p)}
+            aria-expanded={toolsOpen}
+            className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-base font-black transition cursor-pointer ${
+              toolsOpen
+                ? 'game-btn-gold'
+                : 'hud-glass text-amber-100 hover:border-amber-300/50'
             }`}
-            aria-label="音效开关"
-            title="音效开关"
           >
-            {sfxEnabled ? (
-              <Volume2 className="h-4 w-4 text-emerald-300" />
-            ) : (
-              <VolumeX className="h-4 w-4 text-slate-400" />
-            )}
-            <span>音效</span>
+            <SlidersHorizontal className="h-4.5 w-4.5 text-amber-300" />
+            <span>工具</span>
           </button>
-          <button
-            type="button"
-            onClick={toggleVoice}
-            className={`hud-glass inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-sm font-bold cursor-pointer ${
-              voiceEnabled ? 'text-emerald-200' : 'text-slate-400'
-            }`}
-            aria-label="语音开关"
-            title="语音开关"
-          >
-            {voiceEnabled ? (
-              <Megaphone className="h-4 w-4 text-emerald-300" />
-            ) : (
-              <MicOff className="h-4 w-4 text-slate-400" />
-            )}
-            <span>语音</span>
-          </button>
-          <button
-            type="button"
-            onClick={toggleLargeCardFont}
-            className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-sm font-bold cursor-pointer ${
-              largeCardFont
-                ? 'border border-amber-300/70 bg-amber-400/20 text-amber-200'
-                : 'hud-glass text-amber-100'
-            }`}
-            aria-label="大字模式"
-            title="适老大字清晰模式"
-          >
-            <ZoomIn className="h-4 w-4 text-amber-300" />
-            <span>大字</span>
-          </button>
-          <FullscreenButton compact showLabel />
         </div>
       </header>
 
-      {/* Main Arena: Full-Width 3D Oval Table + Optional 310px Coach HUD */}
-      <div className="relative z-10 flex min-h-0 w-full flex-1 items-stretch gap-3 px-4 py-1.5">
-        {/* Left/Center Poker Table Column */}
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col items-center justify-between gap-1.5">
-          {/* Stadium Table Container — fills full dynamic stage width */}
-          <div className="relative flex min-h-0 w-full flex-1 items-center justify-center">
-            {/* Multi-Layer 3D Walnut -> Leather Armrest -> Brushed Brass -> Emerald Speed Cloth */}
-            <div className="holdem-rail-outer relative h-[68%] w-[78%] rounded-[999px] p-[6px]">
-              <div className="holdem-leather-rail relative h-full w-full rounded-[999px] p-[12px]">
-                {/* Stitched Leather Inner Seam */}
-                <div className="pointer-events-none absolute inset-[5px] rounded-[999px] border border-dashed border-amber-200/15" />
+      {/* Collapsible Secondary Tools Drawer */}
+      <AnimatePresence>
+        {toolsOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            className="hud-glass absolute right-3 top-[54px] z-40 w-[290px] space-y-3 rounded-2xl p-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-white/10 pb-2">
+              <span className="text-base font-black text-amber-200">牌桌工具与盲测</span>
+              <button
+                type="button"
+                onClick={() => setToolsOpen(false)}
+                aria-label="关闭工具栏"
+                className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-amber-100 hover:bg-white/20 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
 
-                <div className="holdem-brass-bezel relative h-full w-full rounded-[999px] p-[3px]">
-                  <div className="holdem-felt-surface relative flex h-full w-full flex-col items-center justify-center pt-3 rounded-[999px]">
-                    {/* Inner Gold Betting Line Oval */}
-                    <div className="pointer-events-none absolute inset-4 rounded-[999px] border border-amber-300/20" />
-                    <div className="pointer-events-none absolute inset-7 rounded-[999px] border border-dashed border-amber-200/10" />
+            <button
+              type="button"
+              onClick={toggleOutsQuiz}
+              className={`flex min-h-[44px] w-full items-center justify-between rounded-xl border px-3.5 text-base font-black transition cursor-pointer ${
+                outsQuizEnabled
+                  ? 'border-sky-300/75 bg-sky-500/25 text-sky-100'
+                  : 'border-white/15 bg-white/5 text-slate-300'
+              }`}
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <Sparkles className="h-4.5 w-4.5 text-sky-300" /> Outs 盲测
+              </span>
+              <span className="font-mono tabular-nums-strict text-sm text-amber-300">
+                {outsQuizEnabled ? '已开启' : '已关闭'} · {trainingPoints}分
+              </span>
+            </button>
 
-                    {/* Pot & Side Pots Breakdown */}
-                    <div className="relative z-10 mb-2 flex flex-col items-center gap-1">
-                      <div className="flex items-center gap-2">
-                        {handState.pot > 0 && (
-                          <ChipStack
-                            amount={handState.pot}
-                            displayText={formatChipsOrBb(
-                              handState.pot,
-                              handState.bigBlind,
-                              displayInBb,
-                            )}
-                            compact
-                          />
-                        )}
-                        <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/50 bg-black/75 px-4 py-1 shadow-lg backdrop-blur">
-                          <span className="text-sm font-bold text-amber-200/90">总底池</span>
-                          <span className="font-mono tabular-nums-strict text-lg font-black text-amber-300">
-                            {formatChipsOrBb(handState.pot, handState.bigBlind, displayInBb)}
-                          </span>
-                        </div>
-                      </div>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={toggleSfx}
+                className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border text-base font-black cursor-pointer ${
+                  sfxEnabled
+                    ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-100'
+                    : 'border-white/15 bg-white/5 text-slate-300'
+                }`}
+              >
+                {sfxEnabled ? <Volume2 className="h-4.5 w-4.5" /> : <VolumeX className="h-4.5 w-4.5" />}
+                <span>音效</span>
+              </button>
+              <button
+                type="button"
+                onClick={toggleVoice}
+                className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border text-base font-black cursor-pointer ${
+                  voiceEnabled
+                    ? 'border-emerald-400/50 bg-emerald-500/20 text-emerald-100'
+                    : 'border-white/15 bg-white/5 text-slate-300'
+                }`}
+              >
+                {voiceEnabled ? <Megaphone className="h-4.5 w-4.5" /> : <MicOff className="h-4.5 w-4.5" />}
+                <span>语音</span>
+              </button>
+            </div>
 
-                      {livePots.length > 1 && (
-                        <div className="flex flex-wrap justify-center gap-1.5">
-                          {livePots.map((pot) => (
-                            <span
-                              key={pot.id}
-                              className="rounded-full border border-white/15 bg-black/75 px-2.5 py-0.5 font-mono tabular-nums-strict text-xs font-bold text-emerald-200"
-                            >
-                              {pot.label}: {formatChipsOrBb(pot.amount, handState.bigBlind, displayInBb)}
-                            </span>
-                          ))}
-                        </div>
+            <FullscreenButton showLabel className="w-full justify-center" />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Main Arena: Full-Width 3D Oval Table + Overlay Coach HUD */}
+      <div className="relative z-10 flex min-h-0 w-full flex-1 flex-col items-center justify-between gap-1.5 px-3 py-1">
+        {/* Stadium Table Container */}
+        <div className="relative flex min-h-0 w-full flex-1 items-center justify-center">
+          {/* Multi-Layer 3D Walnut -> Leather Armrest -> Brushed Brass -> Emerald Speed Cloth */}
+          <div className="holdem-rail-outer absolute inset-x-[176px] top-[44px] bottom-[62px] rounded-[999px] p-[5px]">
+            <div className="holdem-leather-rail relative h-full w-full rounded-[999px] p-[10px]">
+              {/* Stitched Leather Inner Seam */}
+              <div className="pointer-events-none absolute inset-[4px] rounded-[999px] border border-dashed border-amber-200/15" />
+
+              <div className="holdem-brass-bezel relative h-full w-full rounded-[999px] p-[3px]">
+                <div className="holdem-felt-surface relative flex h-full w-full flex-col items-center justify-center rounded-[999px]">
+                  {/* Inner Gold Betting Line Oval */}
+                  <div className="pointer-events-none absolute inset-3.5 rounded-[999px] border border-amber-300/20" />
+                  <div className="pointer-events-none absolute inset-6 rounded-[999px] border border-dashed border-amber-200/10" />
+
+                  {/* Pot & Side Pots Breakdown */}
+                  <div className="relative z-10 mb-1 flex flex-col items-center gap-1">
+                    <div className="flex items-center gap-2">
+                      {handState.pot > 0 && (
+                        <ChipStack
+                          amount={handState.pot}
+                          displayText={formatChipsOrBb(
+                            handState.pot,
+                            handState.bigBlind,
+                            displayInBb,
+                          )}
+                          compact
+                        />
                       )}
+                      <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/50 bg-black/75 px-4 py-0.5 shadow-lg backdrop-blur">
+                        <span className="text-base font-black text-amber-200/95">总底池</span>
+                        <span className="font-mono tabular-nums-strict text-xl font-black text-amber-300">
+                          {formatChipsOrBb(handState.pot, handState.bigBlind, displayInBb)}
+                        </span>
+                      </div>
                     </div>
 
-                    {/* 5 Community Cards Recessed Wells */}
-                    <div className="relative z-10 flex items-center justify-center gap-2.5">
-                      {Array.from({ length: 5 }, (_, idx) => {
-                        const card = handState.communityCards[idx];
-                        if (!card) {
-                          return (
-                            <div
-                              key={`slot-${idx}`}
-                              className="h-[var(--card-md-h)] w-[var(--card-md-w)] rounded-[11px] border border-amber-200/18 bg-black/25 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)]"
-                            />
-                          );
-                        }
-                        const isWinCard = isShowdown && winningCardIdSet.has(card.id);
-                        return (
-                          <motion.div
-                            key={card.id}
-                            initial={{ opacity: 0, y: -10, rotateY: 75 }}
-                            animate={{ opacity: 1, y: 0, rotateY: 0 }}
-                            transition={{ duration: 0.25, delay: idx >= 3 ? 0.05 : idx * 0.06 }}
-                            className={
-                              isWinCard
-                                ? 'rounded-[11px] ring-2 ring-amber-300 shadow-[0_0_24px_rgba(251,191,36,0.95)] scale-105'
-                                : isShowdown && winningCardIdSet.size > 0
-                                  ? 'opacity-65'
-                                  : ''
-                            }
+                    {livePots.length > 1 && (
+                      <div className="flex flex-wrap justify-center gap-1.5">
+                        {livePots.map((pot) => (
+                          <span
+                            key={pot.id}
+                            className="rounded-full border border-white/15 bg-black/75 px-2.5 py-0.5 font-mono tabular-nums-strict text-sm font-black text-emerald-200"
                           >
-                            <PlayingCard card={card} size="md" selected={isWinCard} largeFont={largeCardFont} />
-                          </motion.div>
-                        );
-                      })}
-                    </div>
+                            {pot.label}: {formatChipsOrBb(pot.amount, handState.bigBlind, displayInBb)}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
 
-                    {/* Subtle Gold Club Felt Crest */}
-                    <div className="pointer-events-none mt-1.5 text-xs font-black tracking-[0.28em] text-amber-200/20 uppercase select-none">
-                      ROYAL TEXAS HOLD’EM · 6-MAX
-                    </div>
+                  {/* 5 Community Cards Recessed Wells */}
+                  <div className="relative z-10 flex items-center justify-center gap-2">
+                    {Array.from({ length: 5 }, (_, idx) => {
+                      const card = handState.communityCards[idx];
+                      if (!card) {
+                        return (
+                          <div
+                            key={`slot-${idx}`}
+                            className="h-[var(--card-md-h)] w-[var(--card-md-w)] rounded-[11px] border border-amber-200/18 bg-black/25 shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)]"
+                          />
+                        );
+                      }
+                      const isWinCard = isShowdown && winningCardIdSet.has(card.id);
+                      return (
+                        <motion.div
+                          key={card.id}
+                          initial={{ opacity: 0, y: -10, rotateY: 75 }}
+                          animate={{ opacity: 1, y: 0, rotateY: 0 }}
+                          transition={{ duration: 0.25, delay: idx >= 3 ? 0.05 : idx * 0.06 }}
+                          className={
+                            isWinCard
+                              ? 'rounded-[11px] ring-2 ring-amber-300 shadow-[0_0_24px_rgba(251,191,36,0.95)] scale-105'
+                              : isShowdown && winningCardIdSet.size > 0
+                                ? 'opacity-65'
+                                : ''
+                          }
+                        >
+                          <PlayingCard card={card} size="md" selected={isWinCard} />
+                        </motion.div>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
             </div>
-
-            {/* 6 Player Seats Positioned Around the Rail */}
-            {handState.players.map((p) => {
-              const persona = AI_PERSONAS_BY_SEAT[p.seat];
-              const isWinner = handState.showdown?.winnerSeats.includes(p.seat) ?? false;
-              const wonAmount = handState.showdown?.totalWonBySeat[p.seat] ?? 0;
-              const evalLabel = handState.showdown?.evalsBySeat[p.seat]?.description;
-              const seatPos = SEAT_POSITIONS[p.seat] ?? SEAT_POSITIONS[0];
-              return (
-                <div key={p.seat} className={`absolute ${seatPos.posClass}`}>
-                  <PlayerSeatNode
-                    player={p}
-                    bigBlind={handState.bigBlind}
-                    displayInBb={displayInBb}
-                    isDealer={handState.dealerSeat === p.seat}
-                    isActive={!handState.isHandOver && handState.activeSeat === p.seat}
-                    isShowdown={isShowdown}
-                    isWinner={isWinner}
-                    wonAmount={wonAmount}
-                    winningCardIds={winningCardIdSet}
-                    persona={persona}
-                    hudStat={hudStats[p.seat]}
-                    humanAvatarId={humanAvatarId}
-                    handEvalLabel={evalLabel}
-                    betAlign={seatPos.betAlign}
-                    compactTopLayout={p.seat === 3}
-                    largeFont={largeCardFont}
-                  />
-                </div>
-              );
-            })}
-
-            {/* Collapsible Real-time Action Ticker (bottom-left below Seat 1) */}
-            <div className="pointer-events-none absolute bottom-1 left-1 z-25">
-              <ActionTicker
-                handState={handState}
-                displayInBb={displayInBb}
-                defaultOpen={true}
-              />
-            </div>
           </div>
 
-          {/* Bottom Casino Action Control Dock */}
-          <div className="w-full shrink-0">
-            <ActionControlBar
+          {/* 6 Player Seats Positioned Around the Rail */}
+          {handState.players.map((p) => {
+            const persona = AI_PERSONAS_BY_SEAT[p.seat];
+            const isWinner = handState.showdown?.winnerSeats.includes(p.seat) ?? false;
+            const wonAmount = handState.showdown?.totalWonBySeat[p.seat] ?? 0;
+            const evalLabel = handState.showdown?.evalsBySeat[p.seat]?.description;
+            const seatPos = SEAT_POSITIONS[p.seat] ?? SEAT_POSITIONS[0];
+            return (
+              <div key={p.seat} className={`absolute ${seatPos.posClass}`}>
+                <PlayerSeatNode
+                  player={p}
+                  bigBlind={handState.bigBlind}
+                  displayInBb={displayInBb}
+                  isDealer={handState.dealerSeat === p.seat}
+                  isActive={!handState.isHandOver && handState.activeSeat === p.seat}
+                  isShowdown={isShowdown}
+                  isWinner={isWinner}
+                  wonAmount={wonAmount}
+                  winningCardIds={winningCardIdSet}
+                  persona={persona}
+                  hudStat={hudStats[p.seat]}
+                  humanAvatarId={humanAvatarId}
+                  handEvalLabel={evalLabel}
+                  betAlign={seatPos.betAlign}
+                  compactTopLayout={p.seat === 3}
+                />
+              </div>
+            );
+          })}
+
+          {/* Collapsible Real-time Action Ticker (collapsed by default on mobile stage) */}
+          <div className="pointer-events-none absolute bottom-0 left-1 z-25">
+            <ActionTicker
               handState={handState}
-              isHeroTurn={isHeroTurn}
               displayInBb={displayInBb}
-              shortcutsDisabled={
-                showMatrixModal || showReviewModal || Boolean(outsQuiz && outsQuiz.active)
-              }
-              onAction={submitHeroAction}
-              onNextHand={startNextHand}
-              onOpenReview={openReviewModal}
-              onFastForward={fastForwardHand}
-              isFastForwarding={isFastForwarding}
+              defaultOpen={false}
             />
           </div>
+
+          {/* Floating Overlay GTO Coach HUD Drawer (strictly inside upper table arena, never blocks ActionControlBar) */}
+          <AnimatePresence>
+            {hudEnabled && (
+              <motion.div
+                initial={{ opacity: 0, x: 24 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 24 }}
+                className="absolute right-1 top-1 bottom-1 z-35"
+              >
+                <CoachHudPanel
+                  hudEnabled={hudEnabled}
+                  outsQuizLocked={Boolean(outsQuiz && !outsQuiz.result)}
+                  loading={coachLoading}
+                  analysis={coachAnalysis}
+                  heroCards={hero.holeCards}
+                  heroPosition={hero.position}
+                  isPreflop={handState.street === 'preflop'}
+                  bigBlind={handState.bigBlind}
+                  displayInBb={displayInBb}
+                  onOpenMatrix={() => setShowMatrixModal(true)}
+                  onClose={toggleHud}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
-        {/* Inline GTO Coach HUD */}
-        {hudEnabled && (
-          <div className="h-full w-[310px] shrink-0">
-            <CoachHudPanel
-              hudEnabled={hudEnabled}
-              outsQuizLocked={Boolean(outsQuiz && !outsQuiz.result)}
-              loading={coachLoading}
-              analysis={coachAnalysis}
-              heroCards={hero.holeCards}
-              heroPosition={hero.position}
-              isPreflop={handState.street === 'preflop'}
-              bigBlind={handState.bigBlind}
-              displayInBb={displayInBb}
-              onOpenMatrix={() => setShowMatrixModal(true)}
-            />
-          </div>
-        )}
+        {/* Bottom Casino Action Control Dock */}
+        <div className="w-full shrink-0">
+          <ActionControlBar
+            handState={handState}
+            isHeroTurn={isHeroTurn}
+            displayInBb={displayInBb}
+            shortcutsDisabled={
+              showMatrixModal || showReviewModal || Boolean(outsQuiz && outsQuiz.active)
+            }
+            onAction={submitHeroAction}
+            onNextHand={startNextHand}
+            onOpenReview={openReviewModal}
+            onFastForward={fastForwardHand}
+            isFastForwarding={isFastForwarding}
+          />
+        </div>
+      </div>
       </div>
 
-      {/* 13x13 GTO Range Matrix Modal (Portaled into 1280x720 Stage) */}
+      {/* 13x13 GTO Range Matrix Modal */}
       {showMatrixModal && (
         <StagePortal>
           <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">

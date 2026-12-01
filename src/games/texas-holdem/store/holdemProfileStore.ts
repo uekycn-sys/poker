@@ -41,7 +41,7 @@ export const useHoldemProfileStore = create<HoldemProfileState>()(
   persist(
     (set, get) => ({
       selectedStake: 100,
-      hudEnabled: true,
+      hudEnabled: false,
       outsQuizEnabled: false,
       displayInBb: false,
       trainingPoints: 0,

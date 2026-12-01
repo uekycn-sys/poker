@@ -87,51 +87,50 @@ describe('Virtual Stage Engine coordinates & metrics', () => {
 
   describe('clientToStagePoint / stageToClientPoint inverse transform', () => {
     it.each([
-      { scale: 0.35, rotated: false, w: 1260, h: 620 },
+      { scale: 0.35, rotated: false, w: 1260, h: 540 },
       { scale: 1, rotated: false, w: STAGE_WIDTH, h: STAGE_HEIGHT },
-      { scale: 1.4, rotated: false, w: 1470, h: 620 },
-      { scale: 0.55, rotated: true, w: 1240, h: 620 },
+      { scale: 1.4, rotated: false, w: 1470, h: 540 },
+      { scale: 0.55, rotated: true, w: 1120, h: 540 },
       { scale: 0.9, rotated: true, w: STAGE_WIDTH, h: STAGE_HEIGHT },
     ])(
       'round-trips logical stage coordinates when scale=$scale rotated=$rotated size=$w x $h',
       ({ scale, rotated, w, h }) => {
-        const stageRect = {
-          left: 120,
-          top: 60,
-          width: (rotated ? h : w) * scale,
-          height: (rotated ? w : h) * scale,
-        };
+      const stageRect = {
+        left: 120,
+        top: 60,
+        width: (rotated ? h : w) * scale,
+        height: (rotated ? w : h) * scale,
+      };
 
-        const samples = [
-          { x: 0, y: 0 },
-          { x: w / 2, y: h / 2 },
-          { x: 180, y: 540 },
-          { x: w - 120, y: 90 },
-          { x: w, y: h },
-        ];
+      const samples = [
+        { x: 0, y: 0 },
+        { x: w / 2, y: h / 2 },
+        { x: 180, y: 460 },
+        { x: w - 120, y: 90 },
+        { x: w, y: h },
+      ];
 
-        for (const pt of samples) {
-          const client = stageToClientPoint(pt.x, pt.y, stageRect, scale, rotated, w, h);
-          const restored = clientToStagePoint(client.x, client.y, stageRect, scale, rotated, w, h);
-          expect(restored.x).toBeCloseTo(pt.x, 5);
-          expect(restored.y).toBeCloseTo(pt.y, 5);
-        }
-      },
-    );
+      for (const pt of samples) {
+        const client = stageToClientPoint(pt.x, pt.y, stageRect, scale, rotated, w, h);
+        const restored = clientToStagePoint(client.x, client.y, stageRect, scale, rotated, w, h);
+        expect(restored.x).toBeCloseTo(pt.x, 5);
+        expect(restored.y).toBeCloseTo(pt.y, 5);
+      }
+    });
   });
 
   describe('resolveCardStripIndex', () => {
     it('handles empty and single-card strips', () => {
-      expect(resolveCardStripIndex(640, 640, 0, 106, 62)).toBeNull();
-      expect(resolveCardStripIndex(200, 640, 1, 106, 62)).toBe(0);
+      expect(resolveCardStripIndex(480, 480, 0, 114, 66)).toBeNull();
+      expect(resolveCardStripIndex(200, 480, 1, 114, 66)).toBe(0);
     });
 
     it('respects right-over-left card overlap priority and boundary clamping', () => {
-      expect(resolveCardStripIndex(400, 640, 3, 106, 62)).toBe(0);
-      expect(resolveCardStripIndex(560, 640, 3, 106, 62)).toBe(0);
-      expect(resolveCardStripIndex(610, 640, 3, 106, 62)).toBe(1);
-      expect(resolveCardStripIndex(670, 640, 3, 106, 62)).toBe(2);
-      expect(resolveCardStripIndex(900, 640, 3, 106, 62)).toBe(2);
+      expect(resolveCardStripIndex(300, 480, 3, 114, 66)).toBe(0);
+      expect(resolveCardStripIndex(380, 480, 3, 114, 66)).toBe(0);
+      expect(resolveCardStripIndex(450, 480, 3, 114, 66)).toBe(1);
+      expect(resolveCardStripIndex(530, 480, 3, 114, 66)).toBe(2);
+      expect(resolveCardStripIndex(760, 480, 3, 114, 66)).toBe(2);
     });
   });
 });

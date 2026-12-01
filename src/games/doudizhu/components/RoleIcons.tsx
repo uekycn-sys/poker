@@ -1,17 +1,94 @@
-import React, { useId } from 'react';
+import React, { useId, useState } from 'react';
+import landlordPortraitImg from '../../../assets/images/ddz_landlord_portrait_1796086206228.jpg';
+import farmerPortraitImg from '../../../assets/images/ddz_farmer_portrait_1796086207596.jpg';
+import challengerPortraitImg from '../../../assets/images/ddz_challenger_portrait_1796086207693.jpg';
 
 export type DoudizhuRole = 'landlord' | 'farmer' | 'pending';
 
 interface RolePortraitSvgProps {
   role: DoudizhuRole;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
   className?: string;
 }
 
 const PORTRAIT_SIZES: Record<NonNullable<RolePortraitSvgProps['size']>, string> = {
-  sm: 'h-9 w-9',
-  md: 'h-12 w-12',
-  lg: 'h-14 w-14',
+  sm: 'h-10 w-10',
+  md: 'h-14 w-14',
+  lg: 'h-16 w-16',
+  xl: 'h-24 w-24',
+};
+
+const ROLE_IMAGES: Record<DoudizhuRole, string> = {
+  landlord: landlordPortraitImg,
+  farmer: farmerPortraitImg,
+  pending: challengerPortraitImg,
+};
+
+const ROLE_ALT: Record<DoudizhuRole, string> = {
+  landlord: '地主角色国风手绘半身立绘',
+  farmer: '农民角色国风手绘半身立绘',
+  pending: '对局牌手国风手绘半身立绘',
+};
+
+interface BackgroundRoleCharacterProps {
+  role: DoudizhuRole;
+  align: 'left' | 'right';
+  isCurrentTurn: boolean;
+  isAlarm?: boolean;
+}
+
+/**
+ * Large animated hand-painted character illustration anchored on the table background flank.
+ * Pointer-events-none and edge-feathered so it enriches atmosphere & role clarity without blocking cards.
+ */
+export const BackgroundRoleCharacter: React.FC<BackgroundRoleCharacterProps> = ({
+  role,
+  align,
+  isCurrentTurn,
+  isAlarm = false,
+}) => {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  const glowColor = isAlarm
+    ? 'bg-rose-500/25'
+    : isCurrentTurn
+      ? 'bg-amber-400/28'
+      : role === 'landlord'
+        ? 'bg-rose-600/12'
+        : role === 'farmer'
+          ? 'bg-emerald-400/12'
+          : 'bg-amber-200/8';
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none select-none absolute bottom-[12px] z-0 flex items-end justify-center transition-all duration-500 ${
+        align === 'left' ? 'left-0' : 'right-0'
+      } ${isCurrentTurn ? 'opacity-95 scale-[1.04]' : 'opacity-72 scale-100'}`}
+      style={{ width: 176, height: 226 }}
+    >
+      {/* Subtle Turn / Role Ambient Aura */}
+      <div
+        className={`absolute inset-x-3 bottom-4 top-6 rounded-full blur-2xl transition-colors duration-500 ${glowColor}`}
+      />
+
+      <div className="character-breathe relative flex h-full w-full items-end justify-center">
+        {!imgFailed ? (
+          <img
+            src={ROLE_IMAGES[role]}
+            alt={ROLE_ALT[role]}
+            referrerPolicy="no-referrer"
+            onError={() => setImgFailed(true)}
+            className="portrait-vignette-mask h-full w-full object-cover object-top"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center opacity-85">
+            <RolePortraitSvg role={role} size="xl" />
+          </div>
+        )}
+      </div>
+    </div>
+  );
 };
 
 /**
@@ -73,11 +150,9 @@ export const RolePortraitSvg: React.FC<RolePortraitSvgProps> = ({
           </radialGradient>
         </defs>
 
-        {/* Bold Red-Gold Medallion Frame */}
         <circle cx="36" cy="36" r="32.5" fill={`url(#ll-bg-${uid})`} stroke={`url(#ll-ring-${uid})`} strokeWidth="3.2" />
         <circle cx="36" cy="36" r="28" fill="none" stroke="#fef08a" strokeOpacity="0.32" strokeWidth="1" />
 
-        {/* Crimson Silk Robe + Gold Collar */}
         <path
           d="M14 60 C17 45, 55 45, 58 60 Z"
           fill="#7f1d1d"
@@ -92,34 +167,27 @@ export const RolePortraitSvg: React.FC<RolePortraitSvgProps> = ({
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        {/* Gold Ingot Collar Clasp */}
         <ellipse cx="36" cy="54" rx="4.2" ry="2.2" fill="#facc15" stroke="#78350f" strokeWidth="0.9" />
 
-        {/* Face */}
         <circle cx="36" cy="35" r="12" fill="#fde68a" stroke="#b45309" strokeWidth="1.1" />
-        {/* Cheerful Eyes & Brows */}
         <circle cx="31.5" cy="33.5" r="1.6" fill="#1e293b" />
         <circle cx="40.5" cy="33.5" r="1.6" fill="#1e293b" />
         <path d="M29 30.2 Q31.5 28.5 34 30.2" fill="none" stroke="#1e293b" strokeWidth="1.5" strokeLinecap="round" />
         <path d="M38 30.2 Q40.5 28.5 43 30.2" fill="none" stroke="#1e293b" strokeWidth="1.5" strokeLinecap="round" />
 
-        {/* Classic Landlord Upturned Mustache */}
         <path
           d="M36 37.5 C33 36.2, 29 38.2, 26.5 37 C28.5 40.5, 33 40.2, 36 39 C39 40.2, 43.5 40.5, 45.5 37 C43 38.2, 39 36.2, 36 37.5 Z"
           fill="#1e293b"
         />
         <path d="M32.5 41.8 Q36 44 39.5 41.8" fill="none" stroke="#92400e" strokeWidth="1.4" strokeLinecap="round" />
 
-        {/* Iconic Black-Gold Embroidered Landlord Melon Cap (瓜皮帽) */}
         <path
           d="M20 26 C21 13, 51 13, 52 26 Z"
           fill="#111827"
           stroke="#facc15"
           strokeWidth="1.8"
         />
-        {/* Gold Cap Band */}
         <rect x="19" y="23.5" width="34" height="4.8" rx="2.4" fill="#d97706" stroke="#fef08a" strokeWidth="1" />
-        {/* Big Ruby Top Button & Forehead Jade/Gold Medallion */}
         <circle cx="36" cy="13.5" r="4.2" fill="#ef4444" stroke="#fef08a" strokeWidth="1.5" />
         <circle cx="36" cy="25.9" r="3.2" fill="#facc15" stroke="#78350f" strokeWidth="1" />
         <circle cx="36" cy="25.9" r="1.4" fill="#e11d48" />
@@ -127,7 +195,6 @@ export const RolePortraitSvg: React.FC<RolePortraitSvgProps> = ({
     );
   }
 
-  // FARMER: Fresh Emerald-Teal Background + Oversized Golden Woven Straw Hat + White Shoulder Towel + Wheat
   return (
     <svg
       viewBox="0 0 72 72"
@@ -148,11 +215,9 @@ export const RolePortraitSvg: React.FC<RolePortraitSvgProps> = ({
         </radialGradient>
       </defs>
 
-      {/* Fresh Emerald Medallion Frame */}
       <circle cx="36" cy="36" r="32.5" fill={`url(#fm-bg-${uid})`} stroke={`url(#fm-ring-${uid})`} strokeWidth="3.2" />
       <circle cx="36" cy="36" r="28" fill="none" stroke="#a7f3d0" strokeOpacity="0.3" strokeWidth="1" />
 
-      {/* Blue-Teal Farmer Tunic + Classic White Towel Draped Over Shoulder */}
       <path
         d="M14 60 C17 45, 55 45, 58 60 Z"
         fill="#0369a1"
@@ -165,12 +230,10 @@ export const RolePortraitSvg: React.FC<RolePortraitSvgProps> = ({
         stroke="#cbd5e1"
         strokeWidth="0.9"
       />
-      {/* Wheat Ear Accent on Right */}
       <path d="M51 56 L55 44" stroke="#fde047" strokeWidth="1.5" strokeLinecap="round" />
       <ellipse cx="52.5" cy="49" rx="1.6" ry="2.8" transform="rotate(-25 52.5 49)" fill="#facc15" />
       <ellipse cx="54.2" cy="45.5" rx="1.5" ry="2.5" transform="rotate(-25 54.2 45.5)" fill="#fde047" />
 
-      {/* Sun-tanned Smiling Face */}
       <circle cx="36" cy="36" r="11.2" fill="#fed7aa" stroke="#c2410c" strokeOpacity="0.4" strokeWidth="1" />
       <circle cx="32" cy="35" r="1.5" fill="#1e293b" />
       <circle cx="40" cy="35" r="1.5" fill="#1e293b" />
@@ -178,7 +241,6 @@ export const RolePortraitSvg: React.FC<RolePortraitSvgProps> = ({
       <path d="M37.5 32 Q40 30.5 42.5 32" fill="none" stroke="#7c2d12" strokeWidth="1.3" strokeLinecap="round" />
       <path d="M31.8 39.5 Q36 43.2 40.2 39.5" fill="none" stroke="#9a3412" strokeWidth="1.7" strokeLinecap="round" />
 
-      {/* Iconic Oversized Conical Straw Hat / Bamboo Hat (大草帽/斗笠) */}
       <ellipse cx="36" cy="25.5" rx="25" ry="5.5" fill="#fde047" stroke="#b45309" strokeWidth="1.4" />
       <path
         d="M15 24.5 L36 10 L57 24.5 Z"
@@ -187,9 +249,7 @@ export const RolePortraitSvg: React.FC<RolePortraitSvgProps> = ({
         strokeWidth="1.4"
         strokeLinejoin="round"
       />
-      {/* Woven Hat Texture Ribs */}
       <path d="M24 23.5 L36 12 L48 23.5" fill="none" stroke="#fef08a" strokeOpacity="0.65" strokeWidth="1.1" />
-      {/* Bright Red Hat Ribbon */}
       <path d="M22.5 22.8 Q36 25.5 49.5 22.8" fill="none" stroke="#dc2626" strokeWidth="2.6" strokeLinecap="round" />
     </svg>
   );
@@ -245,11 +305,11 @@ export const RoleEmblemIcon: React.FC<RoleEmblemIconProps> = ({
 
 interface RoleBadgeProps {
   role: DoudizhuRole;
-  size?: 'sm' | 'md';
+  size?: 'sm' | 'md' | 'lg';
   className?: string;
 }
 
-export const RoleBadge: React.FC<RoleBadgeProps> = ({ role, size = 'sm', className = '' }) => {
+export const RoleBadge: React.FC<RoleBadgeProps> = ({ role, size = 'md', className = '' }) => {
   const isLandlord = role === 'landlord';
   const isFarmer = role === 'farmer';
 
@@ -260,11 +320,13 @@ export const RoleBadge: React.FC<RoleBadgeProps> = ({ role, size = 'sm', classNa
       : 'border-slate-400/50 bg-slate-800/90 text-slate-200';
 
   const sizeClass =
-    size === 'md'
-      ? 'gap-1.5 px-2.5 py-1 text-sm'
-      : 'gap-1 px-2 py-0.5 text-xs';
+    size === 'lg'
+      ? 'gap-2 px-3.5 py-1 text-base'
+      : size === 'md'
+        ? 'gap-1.5 px-3 py-1 text-base'
+        : 'gap-1.5 px-2.5 py-0.5 text-sm';
 
-  const iconSize = size === 'md' ? 'h-4 w-4' : 'h-3.5 w-3.5';
+  const iconSize = size === 'sm' ? 'h-4 w-4' : 'h-5 w-5';
 
   return (
     <span

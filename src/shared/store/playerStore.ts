@@ -148,7 +148,6 @@ export interface PlayerStoreState {
   unlockedAchievements: string[];
   sfxEnabled: boolean;
   voiceEnabled: boolean;
-  largeCardFont: boolean;
 
   setNickname: (nickname: string) => void;
   setAvatarId: (avatarId: AvatarStyleId) => void;
@@ -159,7 +158,6 @@ export interface PlayerStoreState {
   unlockAchievement: (id: string) => void;
   toggleSfx: () => void;
   toggleVoice: () => void;
-  toggleLargeCardFont: () => void;
 }
 
 const STORAGE_KEY = 'poker-master-player-v1';
@@ -224,7 +222,6 @@ function readLegacySeed(): Partial<PlayerStoreState> {
       unlockedAchievements: unlocked,
       sfxEnabled: s.sfxEnabled ?? true,
       voiceEnabled: s.voiceEnabled ?? true,
-      largeCardFont: s.largeCardFont ?? false,
     };
   } catch {
     return {};
@@ -257,7 +254,6 @@ export const usePlayerStore = create<PlayerStoreState>()(
       unlockedAchievements: legacySeed.unlockedAchievements ?? [],
       sfxEnabled: legacySeed.sfxEnabled ?? true,
       voiceEnabled: legacySeed.voiceEnabled ?? true,
-      largeCardFont: legacySeed.largeCardFont ?? true,
 
       setNickname: (nickname) => set({ nickname: nickname.trim() || '欢乐牌手' }),
 
@@ -366,8 +362,6 @@ export const usePlayerStore = create<PlayerStoreState>()(
           speechEngine.setEnabled(next);
           return { voiceEnabled: next };
         }),
-
-      toggleLargeCardFont: () => set((prev) => ({ largeCardFont: !prev.largeCardFont })),
     }),
     {
       name: STORAGE_KEY,

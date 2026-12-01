@@ -1,12 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import {
-  ChevronDown,
-  ChevronUp,
   ClipboardList,
   Eye,
-  EyeOff,
   HelpCircle,
   ShieldAlert,
+  X,
 } from 'lucide-react';
 import { RANK_LABELS, Rank, computeExternalRemainingCounts } from '../engine';
 import { CardCounterMode, useDoudizhuProfileStore } from '../store/doudizhuProfileStore';
@@ -43,12 +41,16 @@ const HIGH_RANKS_DESC: Rank[] = [
 
 const MODES: Array<{ id: CardCounterMode; label: string }> = [
   { id: 'assist', label: '全记牌' },
-  { id: 'advanced', label: '大牌' },
-  { id: 'blind', label: '盲记' },
+  { id: 'advanced', label: '记大牌' },
+  { id: 'blind', label: '盲记测' },
   { id: 'off', label: '关闭' },
 ];
 
-export const CardCounterBar: React.FC = () => {
+interface CardCounterBarProps {
+  onClose?: () => void;
+}
+
+export const CardCounterBar: React.FC<CardCounterBarProps> = ({ onClose }) => {
   const hand = useDoudizhuGameStore((s) => s.gameState.hands[0]);
   const moveHistory = useDoudizhuGameStore((s) => s.gameState.moveHistory);
   const phase = useDoudizhuGameStore((s) => s.gameState.phase);
@@ -56,8 +58,6 @@ export const CardCounterBar: React.FC = () => {
 
   const mode = useDoudizhuProfileStore((s) => s.cardCounterMode);
   const setMode = useDoudizhuProfileStore((s) => s.setCardCounterMode);
-
-  const [collapsed, setCollapsed] = useState(false);
 
   const counts = useMemo(
     () => computeExternalRemainingCounts(hand, moveHistory),
@@ -68,114 +68,94 @@ export const CardCounterBar: React.FC = () => {
   const jokerAlert = counts[Rank.BIG_JOKER] === 1 && counts[Rank.SMALL_JOKER] === 1;
 
   return (
-    <div className="relative inline-flex flex-col items-center">
-      {/* Compact single-row mode switcher docked inside the top HUD */}
-      <div className="hud-glass inline-flex items-center gap-1 rounded-2xl px-2.5 py-1 shadow-xl whitespace-nowrap">
-        <span className="inline-flex items-center gap-1 text-xs font-black text-amber-200/90 pr-0.5">
-          <ClipboardList className="h-3.5 w-3.5 text-amber-300" />
-          <span>记牌</span>
+    <div className="hud-glass flex flex-col items-center gap-2 rounded-2xl border-2 border-amber-300/60 px-4 py-3 shadow-2xl">
+      {/* Mode Switcher + Close */}
+      <div className="flex w-full items-center justify-between gap-3 whitespace-nowrap">
+        <span className="inline-flex items-center gap-1.5 text-base font-black text-amber-200">
+          <ClipboardList className="h-5 w-5 text-amber-300" />
+          <span>记牌器</span>
         </span>
 
-        {MODES.map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            onClick={() => {
-              setMode(m.id);
-              setCollapsed(false);
-            }}
-            className={`rounded-lg px-2 py-0.5 text-xs font-black transition cursor-pointer ${
-              mode === m.id
-                ? 'bg-amber-400 text-emerald-950 shadow'
-                : 'bg-white/5 text-emerald-100/85 hover:bg-white/10'
-            }`}
-          >
-            {m.label}
-          </button>
-        ))}
+        <div className="flex items-center gap-1.5">
+          {MODES.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => setMode(m.id)}
+              className={`min-h-[38px] rounded-xl px-3 py-1 text-sm font-black transition cursor-pointer ${
+                mode === m.id
+                  ? 'bg-amber-400 text-emerald-950 shadow'
+                  : 'bg-white/10 text-emerald-100 hover:bg-white/20'
+              }`}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
 
-        {jokerAlert && collapsed && (
-          <span className="inline-flex items-center gap-0.5 rounded bg-rose-600/55 px-1.5 py-0.5 text-xs font-black text-rose-100">
-            <ShieldAlert className="h-3 w-3" /> 王炸
-          </span>
-        )}
-
-        {mode !== 'off' && (
+        {onClose && (
           <button
             type="button"
-            onClick={() => setCollapsed((c) => !c)}
-            className="ml-0.5 inline-flex items-center gap-0.5 rounded-md border border-white/15 bg-white/10 px-1.5 py-0.5 text-xs font-bold text-amber-200 hover:bg-white/20 cursor-pointer"
-            title={collapsed ? '展开记牌器' : '收起记牌器'}
+            onClick={onClose}
+            aria-label="收起记牌器"
+            className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-xl border border-white/15 bg-white/10 text-amber-100 hover:bg-white/20 cursor-pointer"
           >
-            {collapsed ? (
-              <>
-                <span>展开</span>
-                <ChevronDown className="h-3.5 w-3.5" />
-              </>
-            ) : (
-              <ChevronUp className="h-3.5 w-3.5" />
-            )}
+            <X className="h-5 w-5" />
           </button>
         )}
       </div>
 
-      {/* Expanded Rank Strip anchored centered in the open gap between opponents */}
-      {!collapsed && mode !== 'off' && (
-        <div className="hud-glass mt-1 z-30 flex items-center justify-center gap-0.5 rounded-2xl px-2 py-1 shadow-2xl whitespace-nowrap">
-          {mode === 'blind' && (
-            <div className="flex items-center gap-2 text-xs font-bold">
-              <span className="inline-flex items-center gap-1 text-amber-200">
-                <Eye className="h-4 w-4 text-amber-300" />
-                盲记抽测 (+500金币)
-              </span>
-              {phase === 'PLAYING' && (
-                <button
-                  type="button"
-                  onClick={triggerManualBlindQuiz}
-                  className="inline-flex items-center gap-1 rounded-md border border-amber-400/45 bg-amber-500/20 px-2.5 py-0.5 font-bold text-amber-200 hover:bg-amber-500/30 cursor-pointer"
-                >
-                  <HelpCircle className="h-3.5 w-3.5" /> 自测
-                </button>
-              )}
-            </div>
-          )}
-
-          {(mode === 'assist' || mode === 'advanced') && (
-            <>
-              {visibleRanks.map((r) => {
-                const count = counts[r];
-                const isBombThreat = r <= Rank.TWO && count === 4;
-                const shortLabel =
-                  r === Rank.BIG_JOKER ? '大' : r === Rank.SMALL_JOKER ? '小' : RANK_LABELS[r];
-                return (
-                  <div
-                    key={r}
-                    className={`flex min-w-[24px] flex-col items-center rounded-md border px-0.5 py-0.5 leading-tight ${
-                      count === 0
-                        ? 'border-white/5 bg-white/5 opacity-35'
-                        : isBombThreat
-                          ? 'border-rose-400/70 bg-rose-500/25 text-rose-100'
-                          : 'border-amber-400/30 bg-emerald-950/85 text-amber-100'
-                    }`}
-                  >
-                    <span className="text-[11px] font-bold">{shortLabel}</span>
-                    <span className="font-mono tabular-nums text-xs font-black">{count}</span>
-                  </div>
-                );
-              })}
-              {jokerAlert && (
-                <span className="ml-0.5 inline-flex items-center gap-0.5 rounded bg-rose-600/50 px-1.5 py-0.5 text-xs font-black text-rose-100">
-                  <ShieldAlert className="h-3.5 w-3.5" /> 王炸
-                </span>
-              )}
-            </>
+      {/* Large Readable Rank Strip */}
+      {mode === 'off' ? (
+        <div className="py-1 text-base font-bold text-slate-300">
+          记牌器已关闭，点击上方模式即可开启
+        </div>
+      ) : mode === 'blind' ? (
+        <div className="flex items-center gap-3 py-1 text-base font-bold">
+          <span className="inline-flex items-center gap-1.5 text-amber-200">
+            <Eye className="h-5 w-5 text-amber-300" />
+            盲记抽测（答对 +500 金币）
+          </span>
+          {phase === 'PLAYING' && (
+            <button
+              type="button"
+              onClick={triggerManualBlindQuiz}
+              className="game-btn-gold inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-4 py-1.5 text-base font-black cursor-pointer"
+            >
+              <HelpCircle className="h-4.5 w-4.5" /> 立即自测
+            </button>
           )}
         </div>
-      )}
-
-      {!collapsed && mode === 'off' && (
-        <div className="sr-only">
-          <EyeOff /> 记牌器已关闭
+      ) : (
+        <div className="flex flex-wrap items-center justify-center gap-1.5">
+          {visibleRanks.map((r) => {
+            const count = counts[r];
+            const isBombThreat = r <= Rank.TWO && count === 4;
+            const shortLabel =
+              r === Rank.BIG_JOKER ? '大' : r === Rank.SMALL_JOKER ? '小' : RANK_LABELS[r];
+            return (
+              <div
+                key={r}
+                className={`flex min-w-[36px] flex-col items-center rounded-xl border px-1.5 py-1 leading-tight ${
+                  count === 0
+                    ? 'border-white/10 bg-white/5 opacity-35'
+                    : isBombThreat
+                      ? 'border-rose-400 bg-rose-500/30 text-rose-100'
+                      : 'border-amber-400/40 bg-emerald-950/90 text-amber-100'
+                }`}
+              >
+                <span className="text-sm font-black">{shortLabel}</span>
+                <span className="font-mono tabular-nums text-base font-black text-amber-300">
+                  {count}
+                </span>
+              </div>
+            );
+          })}
+          {jokerAlert && (
+            <span className="ml-1 inline-flex items-center gap-1 rounded-xl bg-rose-600 px-2.5 py-1.5 text-sm font-black text-white shadow">
+              <ShieldAlert className="h-4 w-4" /> 外有王炸
+            </span>
+          )}
         </div>
       )}
     </div>

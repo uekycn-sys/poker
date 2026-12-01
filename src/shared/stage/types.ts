@@ -1,5 +1,5 @@
-export const MIN_STAGE_WIDTH = 1140;
-export const BASE_STAGE_HEIGHT = 620;
+export const MIN_STAGE_WIDTH = 960;
+export const BASE_STAGE_HEIGHT = 540;
 
 export const STAGE_WIDTH = MIN_STAGE_WIDTH;
 export const STAGE_HEIGHT = BASE_STAGE_HEIGHT;

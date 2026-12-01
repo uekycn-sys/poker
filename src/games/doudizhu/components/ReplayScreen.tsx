@@ -240,31 +240,31 @@ export const ReplayScreen: React.FC<ReplayScreenProps> = ({ onExitToLobby }) => 
       <div className="h-full w-full overflow-y-auto overflow-x-hidden px-5 py-3">
         <div className="w-full space-y-3.5">
           <header className="flex items-center justify-between gap-3 rounded-2xl border border-amber-400/30 bg-black/35 px-4 py-2.5 backdrop-blur-md">
-            <div className="flex items-center gap-2.5 whitespace-nowrap">
+            <div className="flex items-center gap-2 whitespace-nowrap">
               <button
                 type="button"
                 onClick={onExitToLobby}
-                className="flex items-center gap-1.5 rounded-xl border border-amber-400/30 bg-amber-500/10 px-3.5 py-2 text-sm font-bold text-amber-200 hover:bg-amber-500/20 cursor-pointer"
+                className="flex min-h-[42px] items-center gap-1.5 rounded-xl border border-amber-400/30 bg-amber-500/10 px-3.5 text-base font-black text-amber-200 hover:bg-amber-500/20 cursor-pointer"
               >
-                <Home className="h-4 w-4" /> 大厅
+                <Home className="h-4.5 w-4.5" /> 大厅
               </button>
               <button
                 type="button"
                 onClick={returnToHub}
-                className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-sm font-bold text-amber-100 hover:bg-white/10 cursor-pointer"
+                className="flex min-h-[42px] items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 text-base font-black text-amber-100 hover:bg-white/10 cursor-pointer"
               >
-                <ArrowLeft className="h-4 w-4" /> 斗地主专区
+                <ArrowLeft className="h-4.5 w-4.5" /> 专区
               </button>
-              <h1 className="flex items-center gap-2 text-lg font-black text-amber-50">
-                <History className="h-5 w-5 text-amber-300" /> 上帝视角牌谱复盘
+              <h1 className="flex items-center gap-2 text-xl font-black text-amber-50">
+                <History className="h-5 w-5 text-amber-300" /> 上帝视角复盘
               </h1>
             </div>
 
-            <div className="flex items-center gap-2.5 whitespace-nowrap">
+            <div className="flex items-center gap-2 whitespace-nowrap">
               <select
                 value={activeRecord.id}
                 onChange={(e) => setSelectedMatchId(e.target.value)}
-                className="rounded-xl border border-amber-400/30 bg-emerald-950 px-3.5 py-2 text-sm font-bold text-amber-100"
+                className="min-h-[42px] rounded-xl border border-amber-400/30 bg-emerald-950 px-3 text-sm font-black text-amber-100"
               >
                 {recentMatches.map((m, i) => {
                   const delta = m.settlement.beanDeltas[0];
@@ -281,9 +281,9 @@ export const ReplayScreen: React.FC<ReplayScreenProps> = ({ onExitToLobby }) => 
                 <button
                   type="button"
                   onClick={() => resumeFromReplaySnapshot(activeRecord, resumeIndex)}
-                  className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 px-4 py-2 text-sm font-black text-emerald-950 shadow hover:brightness-105 cursor-pointer"
+                  className="flex min-h-[42px] items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 px-4 text-base font-black text-emerald-950 shadow hover:brightness-105 cursor-pointer"
                 >
-                  <RotateCcw className="h-4 w-4" /> 从此处重新开打
+                  <RotateCcw className="h-4.5 w-4.5" /> 从此重打
                 </button>
               )}
             </div>

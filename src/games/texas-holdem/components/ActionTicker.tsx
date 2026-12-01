@@ -142,7 +142,7 @@ export const ActionTicker: React.FC<ActionTickerProps> = ({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="hud-glass inline-flex max-w-[260px] items-center gap-1.5 rounded-xl border border-amber-300/30 bg-black/75 px-3 py-1.5 text-xs font-bold text-amber-100 shadow-lg hover:border-amber-300/60 cursor-pointer"
+          className="hud-glass inline-flex min-h-[38px] max-w-[270px] items-center gap-1.5 rounded-xl border border-amber-300/30 bg-black/75 px-3 py-1.5 text-sm font-black text-amber-100 shadow-lg hover:border-amber-300/60 cursor-pointer"
           title="展开本手牌行动流水"
         >
           <ScrollText className="h-4 w-4 shrink-0 text-amber-300" />
@@ -150,13 +150,13 @@ export const ActionTicker: React.FC<ActionTickerProps> = ({
             流水({totalActions})
           </span>
           {latestItem ? (
-            <span className="truncate tabular-nums-strict text-emerald-100/85">
-              {latestItem.position} {latestItem.playerName} {latestItem.actionText}
+            <span className="truncate tabular-nums-strict text-emerald-100/90">
+              {latestItem.position} {latestItem.actionText}
             </span>
           ) : (
-            <span className="text-slate-400">盲注已下</span>
+            <span className="text-slate-300">盲注已下</span>
           )}
-          <ChevronUp className="h-3.5 w-3.5 shrink-0 text-amber-200/80" />
+          <ChevronUp className="h-4 w-4 shrink-0 text-amber-200/80" />
         </button>
       ) : (
         <div className="hud-glass w-[256px] rounded-2xl border border-amber-300/30 bg-black/80 shadow-2xl backdrop-blur-md">

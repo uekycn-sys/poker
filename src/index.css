@@ -9,18 +9,18 @@
   /* Virtual Stage defaults */
   --stage-scale: 1;
   --stage-rotated: 0;
-  --stage-w: 1280px;
-  --stage-h: 720px;
+  --stage-w: 960px;
+  --stage-h: 540px;
 
-  /* PlayingCard dimensions (calibrated for landscape stage & clear legibility) */
-  --card-xs-w: 44px;
-  --card-xs-h: 62px;
-  --card-sm-w: 58px;
-  --card-sm-h: 82px;
-  --card-md-w: 78px;
-  --card-md-h: 110px;
-  --card-lg-w: 106px;
-  --card-lg-h: 150px;
+  /* PlayingCard dimensions (calibrated for 960x540 senior-friendly landscape stage) */
+  --card-xs-w: 48px;
+  --card-xs-h: 66px;
+  --card-sm-w: 64px;
+  --card-sm-h: 88px;
+  --card-md-w: 86px;
+  --card-md-h: 118px;
+  --card-lg-w: 114px;
+  --card-lg-h: 158px;
 
   /* Safe-area insets */
   --sat: env(safe-area-inset-top, 0px);
@@ -34,14 +34,14 @@
 
 /* Lock card dimensions inside the Landscape Virtual Stage */
 [data-stage-shell="true"] {
-  --card-xs-w: 44px;
-  --card-xs-h: 62px;
-  --card-sm-w: 58px;
-  --card-sm-h: 82px;
-  --card-md-w: 78px;
-  --card-md-h: 110px;
-  --card-lg-w: 106px;
-  --card-lg-h: 150px;
+  --card-xs-w: 48px;
+  --card-xs-h: 66px;
+  --card-sm-w: 64px;
+  --card-sm-h: 88px;
+  --card-md-w: 86px;
+  --card-md-h: 118px;
+  --card-lg-w: 114px;
+  --card-lg-h: 158px;
 }
 
 html,
@@ -86,16 +86,16 @@ body,
   font-variant-numeric: tabular-nums;
 }
 
-/* Elder-friendly high contrast & legibility boost inside logical stage */
-:root[data-elder-mode="true"] .game-btn-gold,
-:root[data-elder-mode="true"] .game-btn-emerald,
-:root[data-elder-mode="true"] .game-btn-sky,
-:root[data-elder-mode="true"] .game-btn-crimson,
-:root[data-elder-mode="true"] .game-btn-slate {
+/* Permanent elder-friendly high contrast & legibility inside logical stage */
+.game-btn-gold,
+.game-btn-emerald,
+.game-btn-sky,
+.game-btn-crimson,
+.game-btn-slate {
   letter-spacing: 0.02em;
 }
 
-:root[data-elder-mode="true"] [data-stage-shell="true"] .hud-glass {
+[data-stage-shell="true"] .hud-glass {
   border-color: rgba(251, 191, 36, 0.52);
 }
 
@@ -377,15 +377,38 @@ body,
 
 @keyframes tableShake {
   0%, 100% { transform: translate3d(0, 0, 0); }
-  15% { transform: translate3d(-6px, 4px, 0); }
-  30% { transform: translate3d(6px, -4px, 0); }
-  45% { transform: translate3d(-5px, -3px, 0); }
+  15% { transform: translate3d(-5px, 4px, 0); }
+  30% { transform: translate3d(5px, -4px, 0); }
+  45% { transform: translate3d(-4px, -3px, 0); }
   60% { transform: translate3d(4px, 3px, 0); }
   75% { transform: translate3d(-2px, 1px, 0); }
 }
 
 .table-shake {
   animation: tableShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes characterBreathe {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, -4px, 0) scale(1.018); }
+}
+
+.character-breathe {
+  animation: characterBreathe 3.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.portrait-vignette-mask {
+  -webkit-mask-image: radial-gradient(ellipse 72% 76% at 50% 44%, #000 50%, rgba(0, 0, 0, 0.55) 75%, transparent 98%);
+  mask-image: radial-gradient(ellipse 72% 76% at 50% 44%, #000 50%, rgba(0, 0, 0, 0.55) 75%, transparent 98%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .table-shake,
+  .character-breathe,
+  .siren-pulse {
+    animation: none !important;
+  }
 }
 
 @keyframes sirenPulse {

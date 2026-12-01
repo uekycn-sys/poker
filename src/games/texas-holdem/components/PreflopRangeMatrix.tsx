@@ -53,34 +53,34 @@ export const PreflopRangeMatrix: React.FC<PreflopRangeMatrixProps> = ({
   }, [matrix]);
 
   return (
-    <div className="rounded-2xl border border-amber-400/35 bg-[#061812]/95 p-3 shadow-2xl backdrop-blur-md">
+    <div className="rounded-2xl border border-amber-400/35 bg-[#061812]/95 p-3.5 shadow-2xl backdrop-blur-md">
       {/* Header & Controls */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="text-sm font-black text-amber-200">
+            <h3 className="text-base font-black text-amber-200">
               GTO 翻前范围矩阵 (13×13)
             </h3>
             {heroKey && (
-              <span className="rounded-full border border-amber-300/60 bg-amber-400/20 px-2 py-0.5 font-mono text-[11px] font-black text-amber-200">
+              <span className="rounded-full border border-amber-300/60 bg-amber-400/20 px-2.5 py-0.5 font-mono text-sm font-black text-amber-200">
                 你的手牌: {heroKey}
               </span>
             )}
           </div>
-          <p className="mt-0.5 text-[11px] tabular-nums-strict text-emerald-200/70">
+          <p className="mt-0.5 text-xs tabular-nums-strict text-emerald-200/80">
             加注 {stats.raisePct}% · 跟注 {stats.callPct}% · 右上同花(s) / 左下非同花(o)
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-xl border border-white/10 bg-black/40 p-0.5 text-[11px]">
+          <div className="inline-flex rounded-xl border border-white/10 bg-black/40 p-0.5 text-sm">
             <button
               type="button"
               onClick={() => setFacingRaise(false)}
-              className={`rounded-lg px-2.5 py-1 font-bold transition cursor-pointer ${
+              className={`min-h-[34px] rounded-lg px-3 font-black transition cursor-pointer ${
                 !facingRaise
                   ? 'bg-amber-400 text-emerald-950'
-                  : 'text-emerald-200/75 hover:text-white'
+                  : 'text-emerald-200/80 hover:text-white'
               }`}
             >
               率先开池
@@ -88,10 +88,10 @@ export const PreflopRangeMatrix: React.FC<PreflopRangeMatrixProps> = ({
             <button
               type="button"
               onClick={() => setFacingRaise(true)}
-              className={`rounded-lg px-2.5 py-1 font-bold transition cursor-pointer ${
+              className={`min-h-[34px] rounded-lg px-3 font-black transition cursor-pointer ${
                 facingRaise
                   ? 'bg-rose-500 text-white'
-                  : 'text-emerald-200/75 hover:text-white'
+                  : 'text-emerald-200/80 hover:text-white'
               }`}
             >
               面对加注
@@ -102,26 +102,26 @@ export const PreflopRangeMatrix: React.FC<PreflopRangeMatrixProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-white/15 bg-white/5 p-1.5 text-slate-300 hover:bg-white/15 cursor-pointer"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-slate-200 hover:bg-white/15 cursor-pointer"
               aria-label="关闭矩阵"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4.5 w-4.5" />
             </button>
           )}
         </div>
       </div>
 
       {/* Position Tabs */}
-      <div className="mt-2 grid grid-cols-6 gap-1">
+      <div className="mt-2 grid grid-cols-6 gap-1.5">
         {POSITIONS.map((pos) => (
           <button
             key={pos}
             type="button"
             onClick={() => setPosition(pos)}
-            className={`rounded-lg border py-0.5 text-[11px] font-black transition cursor-pointer ${
+            className={`min-h-[32px] rounded-lg border text-sm font-black transition cursor-pointer ${
               position === pos
                 ? 'border-amber-300 bg-amber-400/25 text-amber-200 shadow'
-                : 'border-white/10 bg-black/35 text-emerald-200/70 hover:bg-white/10'
+                : 'border-white/10 bg-black/35 text-emerald-200/75 hover:bg-white/10'
             }`}
           >
             {pos}
@@ -130,15 +130,15 @@ export const PreflopRangeMatrix: React.FC<PreflopRangeMatrixProps> = ({
       </div>
 
       {/* Legend */}
-      <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[10px] font-bold">
+      <div className="mt-2 flex flex-wrap items-center gap-3 text-xs font-bold">
         <span className="inline-flex items-center gap-1 text-rose-300">
-          <span className="h-2.5 w-2.5 rounded-sm bg-rose-500" /> 加注 (Raise / 3-Bet)
+          <span className="h-3 w-3 rounded-sm bg-rose-500" /> 加注 (Raise / 3-Bet)
         </span>
         <span className="inline-flex items-center gap-1 text-emerald-300">
-          <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" /> 跟注 (Call / Defend)
+          <span className="h-3 w-3 rounded-sm bg-emerald-500" /> 跟注 (Call / Defend)
         </span>
-        <span className="inline-flex items-center gap-1 text-slate-400">
-          <span className="h-2.5 w-2.5 rounded-sm bg-slate-700" /> 弃牌 (Fold)
+        <span className="inline-flex items-center gap-1 text-slate-300">
+          <span className="h-3 w-3 rounded-sm bg-slate-700" /> 弃牌 (Fold)
         </span>
       </div>
 
@@ -180,18 +180,18 @@ export const PreflopRangeMatrix: React.FC<PreflopRangeMatrixProps> = ({
       </div>
 
       {/* Active Cell Explanation */}
-      <div className="mt-2.5 rounded-xl border border-white/10 bg-black/45 px-3 py-2 text-xs">
+      <div className="mt-2.5 rounded-xl border border-white/10 bg-black/45 px-3.5 py-2.5 text-sm">
         <div className="flex items-center justify-between gap-2">
           <span className="font-mono font-black text-amber-200">
             {activeCell.handKey} · {position} 位
           </span>
           <span
-            className={`rounded-full px-2 py-0.5 text-[10px] font-black ${
+            className={`rounded-full px-2.5 py-0.5 text-xs font-black ${
               activeCell.action === 'raise'
                 ? 'bg-rose-500/25 text-rose-300'
                 : activeCell.action === 'call'
                   ? 'bg-emerald-500/25 text-emerald-300'
-                  : 'bg-slate-600/30 text-slate-300'
+                  : 'bg-slate-600/30 text-slate-200'
             }`}
           >
             {activeCell.action === 'raise'
@@ -201,7 +201,7 @@ export const PreflopRangeMatrix: React.FC<PreflopRangeMatrixProps> = ({
                 : '建议弃牌'}
           </span>
         </div>
-        <p className="mt-1 text-[11px] leading-relaxed text-emerald-100/80">
+        <p className="mt-1 text-sm leading-relaxed text-emerald-100/90">
           {activeCell.reasonZh}
         </p>
       </div>
