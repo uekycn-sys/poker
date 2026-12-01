@@ -399,8 +399,8 @@ body,
 }
 
 .portrait-vignette-mask {
-  -webkit-mask-image: radial-gradient(ellipse 72% 76% at 50% 44%, #000 50%, rgba(0, 0, 0, 0.55) 75%, transparent 98%);
-  mask-image: radial-gradient(ellipse 72% 76% at 50% 44%, #000 50%, rgba(0, 0, 0, 0.55) 75%, transparent 98%);
+  -webkit-mask-image: radial-gradient(ellipse 48% 49% at 50% 47%, #000 50%, rgba(0, 0, 0, 0.45) 78%, transparent 98%);
+  mask-image: radial-gradient(ellipse 48% 49% at 50% 47%, #000 50%, rgba(0, 0, 0, 0.45) 78%, transparent 98%);
 }
 
 @media (prefers-reduced-motion: reduce) {

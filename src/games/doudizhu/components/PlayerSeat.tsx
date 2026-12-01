@@ -2,7 +2,7 @@ import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Card, GamePhase, Seat, sortCardsByRank } from '../engine';
 import { PlayingCard } from '../../../shared/cards/PlayingCard';
-import { DoudizhuRole, RoleBadge, RolePortraitSvg } from './RoleIcons';
+import { BackgroundRoleCharacter, DoudizhuRole, RoleEmblemIcon } from './RoleIcons';
 
 interface PlayerSeatProps {
   seat: Seat;
@@ -18,33 +18,8 @@ interface PlayerSeatProps {
   doubleChoice: number | null;
 }
 
-function MiniCardStack({ count, isAlarm }: { count: number; isAlarm: boolean }) {
-  return (
-    <div className="relative flex shrink-0 items-center justify-center">
-      <div className="relative h-12 w-10">
-        <div className="absolute -left-0.5 -top-0.5 h-full w-full rounded-lg border border-amber-300/50 bg-emerald-900 shadow" />
-        <div
-          className={`relative flex h-full w-full items-center justify-center rounded-lg border-2 shadow-md ${
-            isAlarm
-              ? 'border-rose-300 bg-gradient-to-br from-rose-700 via-rose-900 to-black'
-              : 'border-amber-300/90 bg-gradient-to-br from-emerald-800 via-emerald-950 to-black'
-          }`}
-        >
-          <span
-            className={`font-mono tabular-nums text-2xl font-black drop-shadow ${
-              isAlarm ? 'text-rose-100' : 'text-amber-200'
-            }`}
-          >
-            {count}
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export const PlayerSeat: React.FC<PlayerSeatProps> = ({
-  seat: _seat,
+  seat,
   name,
   align,
   role,
@@ -59,77 +34,104 @@ export const PlayerSeat: React.FC<PlayerSeatProps> = ({
   const cardCount = cards.length;
   const isAlarm = phase === 'PLAYING' && (cardCount === 1 || cardCount === 2);
 
-  const cardTone = isCurrentTurn
-    ? 'border-amber-300 bg-emerald-950/90 shadow-[0_0_24px_rgba(251,191,36,0.48)] ring-2 ring-amber-300/85'
+  const tagTone = isCurrentTurn
+    ? 'border-amber-300/85 bg-amber-950/55 shadow-[0_0_16px_rgba(251,191,36,0.38)] ring-1 ring-amber-300/60'
     : role === 'landlord'
-      ? 'border-amber-400/70 bg-gradient-to-br from-rose-950/85 via-red-950/80 to-black/85 shadow-xl'
+      ? 'border-amber-400/45 bg-rose-950/42 shadow-lg'
       : role === 'farmer'
-        ? 'border-emerald-400/60 bg-gradient-to-br from-emerald-950/85 via-teal-950/75 to-black/85 shadow-xl'
-        : 'border-amber-400/35 bg-black/70 shadow-xl';
+        ? 'border-emerald-300/38 bg-emerald-950/42 shadow-lg'
+        : 'border-white/20 bg-black/38 shadow-lg';
+
+  const roleText = role === 'landlord' ? '地主' : role === 'farmer' ? '农民' : '叫分';
+  const roleColor =
+    role === 'landlord'
+      ? 'text-amber-300'
+      : role === 'farmer'
+        ? 'text-emerald-300'
+        : 'text-slate-200';
 
   const mingpaiSorted = isMingpai ? sortCardsByRank(cards) : [];
 
   return (
     <div
-      className={`relative flex min-w-0 flex-col ${align === 'left' ? 'items-start' : 'items-end'}`}
+      className={`pointer-events-none relative flex shrink-0 flex-col ${
+        align === 'left' ? 'items-start' : 'items-end'
+      }`}
     >
-      <div className="relative flex items-center">
-        <div
-          className={`relative flex min-w-0 items-center gap-2.5 rounded-2xl border-2 px-3 py-2 backdrop-blur-md transition-all ${cardTone} ${
-            align === 'right' ? 'flex-row-reverse text-right' : 'flex-row text-left'
-          }`}
-        >
-          {/* Compact Portrait Emblem + Turn Ring + Siren */}
-          <div className="relative shrink-0">
-            {isCurrentTurn && (
-              <span className="pointer-events-none absolute -inset-1 rounded-full border-2 border-amber-300 animate-pulse" />
-            )}
-            <RolePortraitSvg role={role} size="sm" />
-            {isAlarm && (
-              <span
-                className="siren-pulse absolute -right-2 -top-2 flex h-6 items-center rounded-full border border-rose-200 bg-rose-600 px-2 text-sm font-black text-white shadow-lg"
-                title="报牌警报"
-              >
-                {cardCount === 1 ? '报单' : '报双'}
-              </span>
-            )}
-          </div>
+      {/* Portrait + Non-Blocking Semi-Transparent Label Tag Docked Below Chest */}
+      <div className={`relative flex flex-col ${align === 'left' ? 'items-start' : 'items-end'}`}>
+        <div className="relative">
+          <BackgroundRoleCharacter
+            seat={seat}
+            role={role}
+            align={align}
+            isCurrentTurn={isCurrentTurn}
+            isAlarm={isAlarm}
+            width={118}
+            height={146}
+          />
 
-          {/* Name + Role + Thinking */}
-          <div className="min-w-0 max-w-[146px]">
-            <div className={`flex items-center gap-1 ${align === 'right' ? 'justify-end' : ''}`}>
-              <span className="truncate text-base font-black text-amber-50">{name}</span>
-            </div>
-
-            <div
-              className={`mt-1 flex items-center gap-1.5 ${align === 'right' ? 'justify-end' : ''}`}
+          {/* Compact Alarm Pill Above Shoulder (Never Covering Face) */}
+          {isAlarm && (
+            <span
+              className={`siren-pulse absolute bottom-5 z-20 flex h-5 items-center rounded-full border border-rose-200/85 bg-rose-600/90 px-2 text-xs font-black text-white shadow-lg backdrop-blur-sm ${
+                align === 'left' ? 'right-0' : 'left-0'
+              }`}
+              title="报牌警报"
             >
-              <RoleBadge role={role} size="sm" />
-              {doubleChoice && doubleChoice > 1 && (
-                <span className="shrink-0 rounded-md bg-rose-500/45 px-1.5 py-0.5 font-mono tabular-nums text-sm font-black text-rose-100">
-                  ×{doubleChoice}
-                </span>
-              )}
-              {isThinking && (
-                <span className="inline-flex shrink-0 items-center gap-1 text-sm font-black text-amber-300 animate-pulse">
-                  <span>思考中</span>
-                </span>
-              )}
-            </div>
-          </div>
-
-          <MiniCardStack count={cardCount} isAlarm={isAlarm} />
+              {cardCount === 1 ? '报单' : '报双'}
+            </span>
+          )}
         </div>
 
-        {/* Giant High-Contrast Speech Callout Bubble */}
+        {/* Semi-Transparent Compact Nameplate Tag Anchored Below Portrait Face */}
+        <div
+          className={`relative z-20 -mt-4 inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border px-2.5 py-1 backdrop-blur-md transition-all ${tagTone} ${
+            align === 'right' ? 'flex-row-reverse' : 'flex-row'
+          }`}
+        >
+          <span className="text-sm font-black tracking-tight text-amber-50">{name}</span>
+
+          <span className="h-3 w-px bg-white/20" aria-hidden="true" />
+
+          <span className={`inline-flex items-center gap-1 text-xs font-black ${roleColor}`}>
+            <RoleEmblemIcon role={role} className="h-3.5 w-3.5" />
+            <span>{roleText}</span>
+          </span>
+
+          {doubleChoice && doubleChoice > 1 && (
+            <span className="rounded-md bg-rose-500/45 px-1.5 py-0.5 font-mono tabular-nums text-xs font-black text-rose-100">
+              ×{doubleChoice}
+            </span>
+          )}
+
+          <span
+            className={`inline-flex min-w-[26px] items-center justify-center rounded-lg border px-1.5 py-0.5 font-mono tabular-nums text-sm font-black leading-none ${
+              isAlarm
+                ? 'border-rose-300/80 bg-rose-600/85 text-white'
+                : 'border-amber-300/45 bg-black/45 text-amber-200'
+            }`}
+            title={`剩余 ${cardCount} 张`}
+          >
+            {cardCount}
+          </span>
+        </div>
+
+        {isThinking && (
+          <div className="mt-0.5 px-1 text-xs font-black text-amber-300/95 drop-shadow animate-pulse">
+            思考中…
+          </div>
+        )}
+
+        {/* Speech Callout Bubble Positioned Beside Portrait, Clear of Face */}
         <AnimatePresence>
           {bubble && (
             <motion.div
               initial={{ opacity: 0, scale: 0.78, x: align === 'left' ? -8 : 8 }}
               animate={{ opacity: 1, scale: 1, x: 0 }}
               exit={{ opacity: 0, scale: 0.8 }}
-              className={`pointer-events-none absolute top-1/2 -translate-y-1/2 z-30 whitespace-nowrap rounded-2xl border-2 border-amber-100 bg-gradient-to-b from-amber-300 to-amber-500 px-4 py-1.5 text-xl font-black text-emerald-950 shadow-2xl ${
-                align === 'left' ? 'left-full ml-3' : 'right-full mr-3'
+              className={`pointer-events-none absolute top-11 z-30 whitespace-nowrap rounded-2xl border-2 border-amber-100 bg-gradient-to-b from-amber-300 to-amber-500 px-3.5 py-1 text-lg font-black text-emerald-950 shadow-2xl ${
+                align === 'left' ? 'left-[122px]' : 'right-[122px]'
               }`}
             >
               {bubble}
@@ -138,17 +140,17 @@ export const PlayerSeat: React.FC<PlayerSeatProps> = ({
         </AnimatePresence>
       </div>
 
-      {/* Mingpai Open Hand */}
+      {/* Mingpai Open Hand Docked to Inner Side Upper Felt, Never Overlapping Portrait */}
       {isMingpai && mingpaiSorted.length > 0 && (
         <div
-          className={`pointer-events-none absolute top-full mt-1.5 z-20 flex max-w-[270px] flex-wrap gap-y-1 rounded-xl border border-amber-400/45 bg-black/80 px-2 py-1.5 backdrop-blur-sm shadow-xl ${
-            align === 'left' ? 'left-0' : 'right-0 justify-end'
+          className={`pointer-events-none absolute top-0.5 z-20 flex max-w-[232px] flex-wrap gap-y-1 rounded-xl border border-amber-400/35 bg-black/55 px-2 py-1 backdrop-blur-md shadow-xl ${
+            align === 'left' ? 'left-[128px]' : 'right-[128px] justify-end'
           }`}
         >
           {mingpaiSorted.map((c, idx) => (
             <div
               key={c.id}
-              style={{ marginLeft: idx % 8 === 0 ? 0 : -18 }}
+              style={{ marginLeft: idx % 8 === 0 ? 0 : -19 }}
               className="shrink-0"
             >
               <PlayingCard card={c} size="xs" />

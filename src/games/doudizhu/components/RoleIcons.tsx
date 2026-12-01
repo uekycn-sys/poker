@@ -1,7 +1,8 @@
 import React, { useId, useState } from 'react';
-import landlordPortraitImg from '../../../assets/images/ddz_landlord_portrait_1796086206228.jpg';
-import farmerPortraitImg from '../../../assets/images/ddz_farmer_portrait_1796086207596.jpg';
-import challengerPortraitImg from '../../../assets/images/ddz_challenger_portrait_1796086207693.jpg';
+import youngLandlordImg from '../../../assets/images/ddz_young_landlord_1796089446825.jpg';
+import youngFarmerGirlImg from '../../../assets/images/ddz_young_farmer_girl_1796089447085.jpg';
+import youngFarmerBoyImg from '../../../assets/images/ddz_young_farmer_boy_1796089447512.jpg';
+import youngHeroImg from '../../../assets/images/ddz_young_hero_1796089447549.jpg';
 
 export type DoudizhuRole = 'landlord' | 'farmer' | 'pending';
 
@@ -18,64 +19,73 @@ const PORTRAIT_SIZES: Record<NonNullable<RolePortraitSvgProps['size']>, string> 
   xl: 'h-24 w-24',
 };
 
-const ROLE_IMAGES: Record<DoudizhuRole, string> = {
-  landlord: landlordPortraitImg,
-  farmer: farmerPortraitImg,
-  pending: challengerPortraitImg,
+const ROLE_ALT: Record<DoudizhuRole, string> = {
+  landlord: '地主角色青春国风立绘',
+  farmer: '农民角色青春国风立绘',
+  pending: '牌手角色青春国风立绘',
 };
 
-const ROLE_ALT: Record<DoudizhuRole, string> = {
-  landlord: '地主角色国风手绘半身立绘',
-  farmer: '农民角色国风手绘半身立绘',
-  pending: '对局牌手国风手绘半身立绘',
-};
+export function getSeatPortraitSrc(seat: 0 | 1 | 2, role: DoudizhuRole): string {
+  if (seat === 0) return youngHeroImg;
+  if (role === 'landlord') return youngLandlordImg;
+  return seat === 2 ? youngFarmerGirlImg : youngFarmerBoyImg;
+}
 
 interface BackgroundRoleCharacterProps {
+  seat?: 0 | 1 | 2;
   role: DoudizhuRole;
   align: 'left' | 'right';
   isCurrentTurn: boolean;
   isAlarm?: boolean;
+  width?: number;
+  height?: number;
+  className?: string;
 }
 
 /**
- * Large animated hand-painted character illustration anchored on the table background flank.
- * Pointer-events-none and edge-feathered so it enriches atmosphere & role clarity without blocking cards.
+ * Hand-painted youthful character illustration anchored in the upper flank.
+ * Pointer-events-none and edge-feathered so faces remain 100% clear above compact tags.
  */
 export const BackgroundRoleCharacter: React.FC<BackgroundRoleCharacterProps> = ({
+  seat,
   role,
   align,
   isCurrentTurn,
   isAlarm = false,
+  width = 120,
+  height = 152,
+  className = '',
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
+  const resolvedSeat: 0 | 1 | 2 = seat ?? (align === 'left' ? 2 : 1);
+  const portraitSrc = getSeatPortraitSrc(resolvedSeat, role);
 
   const glowColor = isAlarm
-    ? 'bg-rose-500/25'
+    ? 'bg-rose-500/30'
     : isCurrentTurn
-      ? 'bg-amber-400/28'
+      ? 'bg-amber-400/32'
       : role === 'landlord'
-        ? 'bg-rose-600/12'
+        ? 'bg-rose-500/16'
         : role === 'farmer'
-          ? 'bg-emerald-400/12'
-          : 'bg-amber-200/8';
+          ? 'bg-emerald-400/16'
+          : 'bg-amber-200/10';
 
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none select-none absolute bottom-[12px] z-0 flex items-end justify-center transition-all duration-500 ${
-        align === 'left' ? 'left-0' : 'right-0'
-      } ${isCurrentTurn ? 'opacity-95 scale-[1.04]' : 'opacity-72 scale-100'}`}
-      style={{ width: 176, height: 226 }}
+      className={`pointer-events-none select-none relative flex items-end justify-center transition-all duration-500 ${
+        isCurrentTurn ? 'opacity-100 scale-[1.03]' : 'opacity-88 scale-100'
+      } ${className}`}
+      style={{ width, height }}
     >
-      {/* Subtle Turn / Role Ambient Aura */}
       <div
-        className={`absolute inset-x-3 bottom-4 top-6 rounded-full blur-2xl transition-colors duration-500 ${glowColor}`}
+        className={`absolute inset-x-2 bottom-3 top-4 rounded-full blur-xl transition-colors duration-500 ${glowColor}`}
       />
 
       <div className="character-breathe relative flex h-full w-full items-end justify-center">
         {!imgFailed ? (
           <img
-            src={ROLE_IMAGES[role]}
+            src={portraitSrc}
             alt={ROLE_ALT[role]}
             referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}
@@ -84,6 +94,64 @@ export const BackgroundRoleCharacter: React.FC<BackgroundRoleCharacterProps> = (
         ) : (
           <div className="flex h-full w-full items-center justify-center opacity-85">
             <RolePortraitSvg role={role} size="xl" />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+interface HeroRoleCharacterProps {
+  role: DoudizhuRole;
+  isCurrentTurn: boolean;
+  isAlarm?: boolean;
+  className?: string;
+}
+
+/**
+ * Dedicated youthful protagonist portrait for the human player (Seat 0) in the bottom-left flank.
+ */
+export const HeroRoleCharacter: React.FC<HeroRoleCharacterProps> = ({
+  role,
+  isCurrentTurn,
+  isAlarm = false,
+  className = '',
+}) => {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  const glowColor = isAlarm
+    ? 'bg-rose-500/32'
+    : isCurrentTurn
+      ? 'bg-amber-400/34'
+      : role === 'landlord'
+        ? 'bg-rose-500/20'
+        : role === 'farmer'
+          ? 'bg-emerald-400/18'
+          : 'bg-amber-300/14';
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none select-none relative flex items-end justify-center transition-all duration-500 ${
+        isCurrentTurn ? 'opacity-100 scale-[1.04]' : 'opacity-92 scale-100'
+      } ${className}`}
+      style={{ width: 98, height: 122 }}
+    >
+      <div
+        className={`absolute inset-x-1.5 bottom-2 top-3 rounded-full blur-xl transition-colors duration-500 ${glowColor}`}
+      />
+      <div className="character-breathe relative flex h-full w-full items-end justify-center">
+        {!imgFailed ? (
+          <img
+            src={youngHeroImg}
+            alt="玩家本人青春国风立绘"
+            referrerPolicy="no-referrer"
+            onError={() => setImgFailed(true)}
+            className="portrait-vignette-mask h-full w-full object-cover object-top"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center opacity-90">
+            <RolePortraitSvg role={role} size="lg" />
           </div>
         )}
       </div>

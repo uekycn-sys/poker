@@ -43,11 +43,10 @@ import { CardCounterBar } from './CardCounterBar';
 import { BlindQuizModal } from './BlindQuizModal';
 import { PlayerSeat } from './PlayerSeat';
 import {
-  BackgroundRoleCharacter,
   DoudizhuRole,
+  HeroRoleCharacter,
   RoleBadge,
   RoleEmblemIcon,
-  RolePortraitSvg,
 } from './RoleIcons';
 import { SettlementModal } from './SettlementModal';
 
@@ -373,8 +372,11 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
             <button
               type="button"
               onClick={() => {
+                if (!coachPanelOpen) {
+                  setCounterOpen(false);
+                  setToolsOpen(false);
+                }
                 toggleCoachPanel();
-                setToolsOpen(false);
               }}
               aria-expanded={coachPanelOpen}
               title="AI 教练出牌分析"
@@ -513,24 +515,10 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
           </div>
         )}
 
-        {/* Main Arena: Animated Background Portraits + Top Opponents + Center Played Cards */}
+        {/* Main Arena: Upper-Flank Youthful Portraits + Non-Blocking Tags + Center Played Cards */}
         <div className="relative z-10 flex min-h-0 flex-1 flex-col px-3">
-          {/* Large Hand-Painted Animated Character Illustrations in Background Flanks */}
-          <BackgroundRoleCharacter
-            role={getSeatRole(2)}
-            align="left"
-            isCurrentTurn={gameState.currentTurn === 2 && gameState.phase !== 'FINISHED'}
-            isAlarm={gameState.phase === 'PLAYING' && gameState.hands[2].length <= 2}
-          />
-          <BackgroundRoleCharacter
-            role={getSeatRole(1)}
-            align="right"
-            isCurrentTurn={gameState.currentTurn === 1 && gameState.phase !== 'FINISHED'}
-            isAlarm={gameState.phase === 'PLAYING' && gameState.hands[1].length <= 2}
-          />
-
-          {/* Opponents Row Anchored Above Background Portraits */}
-          <div className="relative z-20 flex w-full min-w-0 shrink-0 items-start justify-between gap-2 pt-1">
+          {/* Opponents Anchored Cleanly in Upper Left / Upper Right Flanks */}
+          <div className="pointer-events-none absolute inset-x-3 top-0.5 z-20 flex items-start justify-between">
             <PlayerSeat
               seat={2}
               name="上家"
@@ -560,9 +548,13 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
             />
           </div>
 
-          {/* Middle Played Cards Felt Stage — padded away from background portraits */}
-          <div className="relative z-10 flex min-h-0 flex-1 items-center overflow-hidden">
-            <div className="relative flex min-h-0 min-w-0 flex-1 items-center justify-between gap-3 px-[142px]">
+          {/* Middle Played Cards Felt Stage — padded away from flank portraits & shifted down when Coach is open */}
+          <div
+            className={`relative z-10 flex min-h-0 flex-1 overflow-visible transition-all duration-200 ${
+              coachPanelOpen ? 'items-end pb-1 pt-[94px]' : 'items-center'
+            }`}
+          >
+            <div className="relative flex min-h-0 min-w-0 flex-1 items-center justify-between gap-3 px-[138px]">
               {([2, 0, 1] as const).map((seat) => {
                 const play = tablePlays[seat];
                 const alignClass =
@@ -631,72 +623,78 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
               })}
             </div>
 
-            {/* Floating AI Coach Drawer */}
+            {/* Translucent Non-Blocking AI Coach Card Docked in Upper-Center Felt */}
             <AnimatePresence>
               {coachPanelOpen && (
                 <motion.div
-                  initial={{ opacity: 0, x: 24 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 24 }}
-                  className="hud-glass absolute right-1 top-1 z-30 max-h-[92%] w-80 overflow-y-auto rounded-2xl p-4 shadow-2xl"
+                  initial={{ opacity: 0, y: -12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -12 }}
+                  className="absolute left-1/2 top-1 z-30 max-h-[112px] w-[476px] max-w-[calc(100%-296px)] -translate-x-1/2 overflow-y-auto rounded-2xl border border-amber-300/35 bg-[#041c14]/52 px-3.5 py-2 shadow-xl backdrop-blur-md transition-colors hover:bg-[#041c14]/78"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 text-base font-black text-amber-300">
-                      <Brain className="h-5 w-5" /> AI 大师教练
-                    </div>
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
                     <div className="flex items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1 text-sm font-black text-amber-300">
+                        <Brain className="h-4 w-4" /> AI 教练
+                      </span>
+                      {coachAdvice && (
+                        <>
+                          <span className="font-mono tabular-nums text-xs font-black text-emerald-300/95">
+                            胜率 {Math.round(coachAdvice.projectedWinRate)}%
+                          </span>
+                          <div className="flex flex-wrap items-center gap-1">
+                            {coachAdvice.tags.slice(0, 2).map((tag) => (
+                              <span
+                                key={tag}
+                                className="rounded-md bg-emerald-500/20 px-1.5 py-0.5 text-xs font-black text-emerald-200"
+                              >
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        </>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-1">
+                      {coachAdvice && !coachAdvice.isPass && isHumanTurn && gameState.phase === 'PLAYING' && (
+                        <button
+                          type="button"
+                          onClick={selectCoachCards}
+                          className="game-btn-emerald min-h-[28px] rounded-lg px-2.5 text-xs font-black cursor-pointer"
+                        >
+                          选中推荐牌
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={requestLiveCoach}
-                        className="inline-flex min-h-[34px] items-center gap-1 rounded-lg bg-amber-400/20 px-2.5 text-sm font-black text-amber-200 hover:bg-amber-400/30 cursor-pointer"
+                        className="inline-flex min-h-[28px] items-center gap-1 rounded-lg bg-amber-400/20 px-2 text-xs font-black text-amber-200 hover:bg-amber-400/30 cursor-pointer"
+                        title="重新分析当前局面"
                       >
-                        <RotateCcw className="h-3.5 w-3.5" /> 重新分析
+                        <RotateCcw className="h-3 w-3" /> 重析
                       </button>
                       <button
                         type="button"
                         onClick={toggleCoachPanel}
                         aria-label="收起教练"
-                        className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10 hover:text-white cursor-pointer"
+                        className="rounded-lg p-1 text-slate-300 hover:bg-white/10 hover:text-white cursor-pointer"
                       >
-                        <X className="h-4.5 w-4.5" />
+                        <X className="h-4 w-4" />
                       </button>
                     </div>
                   </div>
 
                   {coachLoading ? (
-                    <div className="mt-2.5 text-base text-emerald-200/85 animate-pulse">
+                    <div className="mt-1.5 text-xs text-emerald-200/90 animate-pulse">
                       正在推演最佳配合与残局算杀路径…
                     </div>
                   ) : coachAdvice ? (
-                    <div className="mt-2.5 space-y-2.5 text-base">
-                      <div className="flex flex-wrap gap-1.5">
-                        {coachAdvice.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="rounded-md bg-emerald-500/20 px-2.5 py-0.5 text-sm font-black text-emerald-300"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                      <p className="text-sm leading-relaxed text-amber-50">{coachAdvice.reason}</p>
-                      <div className="flex items-center justify-between text-sm font-bold text-emerald-200/90">
-                        <span className="tabular-nums">
-                          预估胜率：{Math.round(coachAdvice.projectedWinRate)}%
-                        </span>
-                        {!coachAdvice.isPass && isHumanTurn && gameState.phase === 'PLAYING' && (
-                          <button
-                            type="button"
-                            onClick={selectCoachCards}
-                            className="game-btn-emerald min-h-[36px] rounded-xl px-3.5 text-sm font-black cursor-pointer"
-                          >
-                            选中推荐牌
-                          </button>
-                        )}
-                      </div>
-                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-amber-50/95">
+                      {coachAdvice.reason}
+                    </p>
                   ) : (
-                    <div className="mt-2.5 text-sm text-emerald-200/80">
+                    <div className="mt-1 text-xs text-emerald-200/85">
                       轮到您出牌时将自动生成实时战术建议。
                     </div>
                   )}
@@ -706,7 +704,7 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
           </div>
         </div>
 
-        {/* Bottom Area: Flanked Action Row ([Hero Info] [GIANT Actions] [Sort]) + Full-Width HandBar */}
+        {/* Bottom Area: Flanked Action Row ([Hero Portrait + Tag] [GIANT Actions] [Sort]) + Full-Width HandBar */}
         <div className="relative z-20 flex w-full min-w-0 shrink-0 flex-col items-center gap-1 px-3 pb-1.5">
           <AnimatePresence>
             {seatBubbles[0] && (
@@ -723,16 +721,38 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
 
           {/* Flanked Action Controls Row */}
           <div className="grid h-[54px] w-full shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
-            {/* Left Flank: Hero Identity & Chips */}
-            <div className="hud-glass flex shrink-0 items-center gap-2 rounded-2xl px-2.5 py-1 whitespace-nowrap">
-              <RolePortraitSvg role={heroRole} size="sm" />
-              <RoleBadge role={heroRole} size="sm" />
-              <ChipBalancePill chips={chips} lastDelta={lastChipDelta} compact />
-              {gameState.phase === 'PLAYING' && gameState.hands[0].length <= 2 && (
-                <span className="siren-pulse rounded-full bg-rose-600 px-2.5 py-0.5 text-sm font-black text-white">
-                  {gameState.hands[0].length === 1 ? '报单' : '报双'}
-                </span>
-              )}
+            {/* Left Flank: Hero Youthful Portrait + Non-Blocking Semi-Transparent Tag */}
+            <div className="relative flex shrink-0 items-end">
+              <div className="pointer-events-none absolute -left-1 bottom-0 z-10">
+                <HeroRoleCharacter
+                  role={heroRole}
+                  isCurrentTurn={isHumanTurn && gameState.phase !== 'FINISHED'}
+                  isAlarm={gameState.phase === 'PLAYING' && gameState.hands[0].length <= 2}
+                />
+              </div>
+
+              <div className="ml-[88px] relative z-20 flex flex-col gap-0.5 rounded-xl border border-amber-300/30 bg-black/42 px-2.5 py-1 backdrop-blur-md whitespace-nowrap shadow-lg">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-xs font-black text-amber-50">我</span>
+                  <RoleBadge role={heroRole} size="sm" className="!px-2 !py-0 !text-xs" />
+                  {personalDouble > 1 && (
+                    <span className="rounded bg-rose-500/45 px-1 font-mono tabular-nums text-xs font-black text-rose-100">
+                      ×{personalDouble}
+                    </span>
+                  )}
+                  {gameState.phase === 'PLAYING' && gameState.hands[0].length <= 2 && (
+                    <span className="siren-pulse rounded-full bg-rose-600 px-1.5 py-0 text-xs font-black text-white">
+                      {gameState.hands[0].length === 1 ? '报单' : '报双'}
+                    </span>
+                  )}
+                </div>
+                <ChipBalancePill
+                  chips={chips}
+                  lastDelta={lastChipDelta}
+                  compact
+                  className="!border-amber-400/25 !bg-black/35 !px-2 !py-0.5 !text-xs"
+                />
+              </div>
             </div>
 
             {/* Center: Giant Elderly-Friendly Turn Controls */}
