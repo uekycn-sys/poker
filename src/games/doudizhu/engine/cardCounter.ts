@@ -133,3 +133,36 @@ export function isBossPattern(
       return !getExternalBombRanks(ext).some((r) => r > pattern.mainRank);
   }
 }
+
+export function hasOpponentBombOrRocketThreat(
+  ext: ExternalCardCounts,
+  maxOpponentCards: number,
+): boolean {
+  return (
+    (maxOpponentCards >= 4 && getExternalBombRanks(ext).length > 0) ||
+    (maxOpponentCards >= 2 && hasExternalRocket(ext))
+  );
+}
+
+export function isEffectiveBossPattern(
+  pattern: HandPattern,
+  ext: ExternalCardCounts,
+  maxOpponentCards: number,
+): boolean {
+  if (pattern.type === 'INVALID') return false;
+  if (pattern.type === 'ROCKET') return true;
+
+  if (pattern.type === 'BOMB') {
+    if (maxOpponentCards >= 2 && hasExternalRocket(ext)) return false;
+    if (maxOpponentCards >= 4 && getExternalBombRanks(ext).some((r) => r > pattern.mainRank)) {
+      return false;
+    }
+    return true;
+  }
+
+  if (hasOpponentBombOrRocketThreat(ext, maxOpponentCards)) {
+    return false;
+  }
+
+  return isBossPattern(pattern, ext, false);
+}

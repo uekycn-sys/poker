@@ -30,6 +30,17 @@ function createUniformWeights(): Record<Rank, number> {
   return weights;
 }
 
+function discountRange(
+  w: Record<Rank, number>,
+  fromRank: number,
+  toRank: number,
+  factor: number,
+): void {
+  for (let r = fromRank; r <= toRank; r++) {
+    w[r as Rank] *= factor;
+  }
+}
+
 /**
  * Infer per-seat rank probability weights strictly from public game observations
  * (`bidHistory`, `doubleChoices`, `moveHistory`) without inspecting hidden hands.
@@ -80,7 +91,7 @@ export function computeSeatRankWeights(
     }
   }
 
-  // 3. Play / Pass history negative & positive inference
+  // 3. Public play / pass inference (uses only public move metadata and public card counts)
   for (const move of state.moveHistory) {
     const s = move.seat;
     if (!isUnknown(s)) continue;
@@ -95,39 +106,57 @@ export function computeSeatRankWeights(
       // Farmer passing on teammate is often intentional yielding, not lack of cards
       if (!isOpponent) continue;
 
-      if (prev.type === 'SINGLE') {
-        if (prev.mainRank >= Rank.JACK) {
-          const factor = prev.mainRank >= Rank.KING ? 0.22 : 0.45;
-          for (let r = prev.mainRank + 1; r <= Rank.TWO; r++) {
-            w[r as Rank] *= factor;
+      const cardsBeforeMove = move.handsSnapshot[s].length;
+
+      switch (prev.type) {
+        case 'SINGLE': {
+          // If seat had 1 card left and passed on single R, holding > R is practically impossible
+          if (cardsBeforeMove === 1) {
+            discountRange(w, prev.mainRank + 1, Rank.BIG_JOKER, 0.01);
+          } else if (prev.mainRank === Rank.SMALL_JOKER) {
+            w[Rank.BIG_JOKER] *= 0.15;
+          } else if (prev.mainRank >= Rank.JACK) {
+            const factor = prev.mainRank >= Rank.KING ? 0.22 : 0.45;
+            discountRange(w, prev.mainRank + 1, Rank.TWO, factor);
+            if (prev.mainRank >= Rank.TWO) {
+              w[Rank.SMALL_JOKER] *= 0.2;
+              w[Rank.BIG_JOKER] *= 0.2;
+            } else if (prev.mainRank >= Rank.ACE) {
+              w[Rank.SMALL_JOKER] *= 0.32;
+              w[Rank.BIG_JOKER] *= 0.32;
+            }
           }
-          if (prev.mainRank >= Rank.TWO) {
-            w[Rank.SMALL_JOKER] *= 0.2;
-            w[Rank.BIG_JOKER] *= 0.2;
-          } else if (prev.mainRank >= Rank.ACE) {
-            w[Rank.SMALL_JOKER] *= 0.32;
-            w[Rank.BIG_JOKER] *= 0.32;
+          break;
+        }
+        case 'PAIR': {
+          if (cardsBeforeMove === 2) {
+            discountRange(w, prev.mainRank + 1, Rank.TWO, 0.04);
+          } else if (prev.mainRank >= Rank.NINE) {
+            const factor = prev.mainRank >= Rank.QUEEN ? 0.32 : 0.52;
+            discountRange(w, prev.mainRank + 1, Rank.TWO, factor);
           }
-        } else if (prev.mainRank === Rank.SMALL_JOKER) {
-          w[Rank.BIG_JOKER] *= 0.15;
+          break;
         }
-      } else if (prev.type === 'PAIR' && prev.mainRank >= Rank.NINE) {
-        const factor = prev.mainRank >= Rank.QUEEN ? 0.32 : 0.52;
-        for (let r = prev.mainRank + 1; r <= Rank.TWO; r++) {
-          w[r as Rank] *= factor;
+        case 'TRIPLE':
+        case 'TRIPLE_WITH_SINGLE':
+        case 'TRIPLE_WITH_PAIR': {
+          if (prev.mainRank >= Rank.TEN) {
+            discountRange(w, prev.mainRank + 1, Rank.TWO, 0.55);
+          }
+          break;
         }
-      } else if (
-        (prev.type === 'TRIPLE' ||
-          prev.type === 'TRIPLE_WITH_SINGLE' ||
-          prev.type === 'TRIPLE_WITH_PAIR') &&
-        prev.mainRank >= Rank.TEN
-      ) {
-        for (let r = prev.mainRank + 1; r <= Rank.TWO; r++) {
-          w[r as Rank] *= 0.55;
+        case 'STRAIGHT':
+        case 'PAIR_STRAIGHT': {
+          const factor = prev.type === 'PAIR_STRAIGHT' ? 0.72 : 0.8;
+          discountRange(w, Math.min(Rank.ACE, prev.mainRank + 1), Rank.ACE, factor);
+          break;
         }
-      } else if (prev.type === 'BOMB') {
-        w[Rank.SMALL_JOKER] *= 0.25;
-        w[Rank.BIG_JOKER] *= 0.25;
+        case 'BOMB': {
+          discountRange(w, prev.mainRank + 1, Rank.TWO, 0.55);
+          w[Rank.SMALL_JOKER] *= 0.25;
+          w[Rank.BIG_JOKER] *= 0.25;
+          break;
+        }
       }
     } else if (!move.isPass && move.pattern) {
       // Playing a low/medium pure single often signals no pair/triple of that rank in hand
@@ -137,10 +166,10 @@ export function computeSeatRankWeights(
     }
   }
 
-  // Clamp weights to prevent zeroing out feasible distributions
+  // Clamp weights so hard constraints stay strongly suppressed while feasible worlds never collapse
   for (const s of [0, 1, 2] as Seat[]) {
     for (const r of ALL_RANKS) {
-      weights[s][r] = Math.max(0.05, Math.min(4.0, weights[s][r]));
+      weights[s][r] = Math.max(0.005, Math.min(4.0, weights[s][r]));
     }
   }
 

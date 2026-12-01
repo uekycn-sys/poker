@@ -523,3 +523,178 @@ describe('Fairness, Determinizer & Master vs Intermediate Benchmark', () => {
     expect(masterWins).toBeGreaterThanOrEqual(0);
   });
 });
+
+describe('Kicker Valuation, Bomb-Risk Awareness & Tactical Optimizations', () => {
+  it('midgame follow TRIPLE_WITH_PAIR refuses AAA + 22 when only 22 is available as kicker', () => {
+    const prev = analyzeHand(parseCards('8 8 8 3 3'));
+    const state1 = makePlayingState(
+      [
+        parseCards('3 4 5 6 7 9 J Q'), // landlord (8 cards)
+        parseCards('A A A 2 2 5 8 J'), // farmer 1
+        parseCards('4 6 9 10 K Q 7'),
+      ],
+      0,
+      1,
+      { seat: 0, pattern: prev },
+    );
+    const move1 = chooseBestMove(state1, 1, 'intermediate');
+    expect(move1.isPass).toBe(true);
+
+    const state2 = makePlayingState(
+      [
+        parseCards('3 4 5 6 7 9 J Q'),
+        parseCards('A A A 2 2 7 7 8 8 9 9'),
+        parseCards('4 6 10 K Q J 5'),
+      ],
+      0,
+      1,
+      { seat: 0, pattern: prev },
+    );
+    const move2 = chooseBestMove(state2, 1, 'intermediate');
+    // Either passes or uses a non-2 kicker (e.g., AAA + 77), never wasting 22
+    expect(move2.cards.some((c) => c.rank === Rank.TWO)).toBe(false);
+  });
+
+  it('free lead avoids AAA + 22 under external bomb threat and leads clean straight instead', () => {
+    const state = makePlayingState(
+      [
+        parseCards('A A A 2 2 5 6 7 8 9'),
+        parseCards('3 3 3 3 4 4 4 4'),
+        parseCards('J J Q Q K K 10 10'),
+      ],
+      0,
+      0,
+    );
+    const move = chooseBestMove(state, 0, 'intermediate');
+    expect(move.isPass).toBe(false);
+    expect(move.pattern?.type).toBe('STRAIGHT');
+    expect(move.pattern?.mainRank).toBe(Rank.FIVE);
+  });
+
+  it('free lead avoids AAA + 22 with A A A 2 2 BJ or A A A 2 2 6 when opponents may hold bombs', () => {
+    const stateWithBJ = makePlayingState(
+      [
+        parseCards('A A A 2 2 BJ'),
+        parseCards('4 4 4 4 7 8'),
+        parseCards('5 5 6 9 J Q'),
+      ],
+      0,
+      0,
+    );
+    const moveBJ = chooseBestMove(stateWithBJ, 0, 'intermediate');
+    expect(moveBJ.isPass).toBe(false);
+    expect(moveBJ.pattern?.type).not.toBe('TRIPLE_WITH_PAIR');
+
+    const stateWith6 = makePlayingState(
+      [
+        parseCards('A A A 2 2 6'),
+        parseCards('4 4 4 4 7 8'),
+        parseCards('5 5 9 10 J Q'),
+      ],
+      0,
+      0,
+    );
+    const move6 = chooseBestMove(stateWith6, 0, 'intermediate');
+    expect(move6.isPass).toBe(false);
+    expect(move6.pattern?.type).not.toBe('TRIPLE_WITH_PAIR');
+  });
+
+  it('still plays AAA + 22 for an instant 1-turn win', () => {
+    const state = makePlayingState(
+      [
+        parseCards('A A A 2 2'),
+        parseCards('4 4 4 4 7 8'),
+        parseCards('5 5 6 9 J Q'),
+      ],
+      0,
+      0,
+    );
+    const move = chooseBestMove(state, 0, 'intermediate');
+    expect(move.isPass).toBe(false);
+    expect(move.pattern?.type).toBe('TRIPLE_WITH_PAIR');
+    expect(move.cards).toHaveLength(5);
+  });
+
+  it('still plays AAA + 22 as emergency block when opponent has <= 2 cards left', () => {
+    const prev = analyzeHand(parseCards('8 8 8 3 3'));
+    const state = makePlayingState(
+      [
+        parseCards('7 7'), // landlord has only 2 cards left
+        parseCards('A A A 2 2 5'),
+        parseCards('4 6 9 10 J Q'),
+      ],
+      0,
+      1,
+      { seat: 0, pattern: prev },
+    );
+    const move = chooseBestMove(state, 1, 'intermediate');
+    expect(move.isPass).toBe(false);
+    expect(move.pattern?.type).toBe('TRIPLE_WITH_PAIR');
+    expect(move.pattern?.mainRank).toBe(Rank.ACE);
+  });
+
+  it('does not break a bomb into FOUR_WITH_TWO_SINGLES on a free lead', () => {
+    const state = makePlayingState(
+      [
+        parseCards('4 5 7 9 10 J Q K A 2'), // landlord (10 cards)
+        parseCards('3 7 8 9 10 J Q'),
+        parseCards('6 6 6 6 3 4 5 8'), // landlord_up
+      ],
+      0,
+      2,
+    );
+    const move = chooseBestMove(state, 2, 'intermediate');
+    expect(move.isPass).toBe(false);
+    expect(move.pattern?.type).not.toBe('FOUR_WITH_TWO_SINGLES');
+  });
+
+  it('plays highest single (2) when opponent has 1 card left (报单顶大)', () => {
+    const state = makePlayingState(
+      [
+        parseCards('3 4 K A 2'),
+        parseCards('Q'),
+        parseCards('5 6 7 8 9 10'),
+      ],
+      0,
+      0,
+    );
+    const move = chooseBestMove(state, 0, 'intermediate');
+    expect(move.isPass).toBe(false);
+    expect(move.pattern?.type).toBe('SINGLE');
+    expect(move.pattern?.mainRank).toBe(Rank.TWO);
+  });
+
+  it('landlord_up does not split AAA into AA just to lead a guard single', () => {
+    const state = makePlayingState(
+      [
+        parseCards('3 4 5 6 7 8 9 10 J Q'), // landlord (10 cards)
+        parseCards('6 7 8 9 10 J'),
+        parseCards('A A A 4 5'), // landlord_up
+      ],
+      0,
+      2,
+    );
+    const move = chooseBestMove(state, 2, 'intermediate');
+    expect(move.isPass).toBe(false);
+    expect(move.pattern?.type).toBe('TRIPLE_WITH_SINGLE');
+    expect(move.pattern?.mainRank).toBe(Rank.ACE);
+  });
+
+  it('determinizer discounts BIG_JOKER weight when opponent passes on SMALL_JOKER', () => {
+    const state = makePlayingState(
+      [
+        parseCards('SJ 3 4 5 6 7 8 9 10 J Q K A 2'),
+        parseCards('3 4 5 6 7 8 9 10 J Q K A 2'),
+        parseCards('3 4 5 6 7 8 9 10 J Q K A BJ'),
+      ],
+      0,
+      0,
+    );
+    const sjCard = state.hands[0].find((c) => c.rank === Rank.SMALL_JOKER)!;
+    const afterSJ = applyPlayCards(state, 0, [sjCard]);
+    const afterPass1 = applyPassTurn(afterSJ, 1);
+
+    const weights = computeSeatRankWeights(afterPass1, 0);
+    expect(weights[1][Rank.BIG_JOKER]).toBeLessThan(0.25);
+  });
+});
