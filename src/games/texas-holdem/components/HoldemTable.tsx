@@ -163,7 +163,13 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
         </AnimatePresence>
 
         {/* Top Floating Casino HUD Bar (50px) */}
-        <header className="relative z-30 flex h-[50px] w-full shrink-0 items-center justify-between gap-2 px-3 pt-1.5">
+        <header
+          style={{
+            paddingLeft: 'max(12px, min(var(--stage-safe-left, 0px), 44px))',
+            paddingRight: 'max(12px, min(var(--stage-safe-right, 0px), 44px))',
+          }}
+          className="relative z-30 flex h-[50px] w-full shrink-0 items-center justify-between gap-2 pt-1.5"
+        >
         <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
           <button
             type="button"
@@ -319,7 +325,13 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
       </AnimatePresence>
 
       {/* Main Arena: Full-Width 3D Oval Table + Overlay Coach HUD */}
-      <div className="relative z-10 flex min-h-0 w-full flex-1 flex-col items-center justify-between gap-1.5 px-3 py-1">
+      <div
+        style={{
+          paddingLeft: 'max(12px, min(var(--stage-safe-left, 0px), 44px))',
+          paddingRight: 'max(12px, min(var(--stage-safe-right, 0px), 44px))',
+        }}
+        className="relative z-10 flex min-h-0 w-full flex-1 flex-col items-center justify-between gap-1.5 py-1"
+      >
         {/* Stadium Table Container */}
         <div className="relative flex min-h-0 w-full flex-1 items-center justify-center">
           {/* Multi-Layer 3D Walnut -> Leather Armrest -> Brushed Brass -> Emerald Speed Cloth */}

@@ -72,8 +72,8 @@ function selectSearchPool(
   profile: SearchProfile,
 ): ScoredCandidate[] {
   const topScore = candidates[0].score;
-  const window = isEndgame ? Math.max(profile.scoreWindow, 64) : profile.scoreWindow;
-  const divWindow = isEndgame ? Math.max(profile.diversityWindow, 80) : profile.diversityWindow;
+  const window = isEndgame ? Math.max(profile.scoreWindow, 44) : profile.scoreWindow;
+  const divWindow = isEndgame ? Math.max(profile.diversityWindow, 44) : profile.diversityWindow;
 
   const pool: ScoredCandidate[] = [];
   const added = new Set<ScoredCandidate>();

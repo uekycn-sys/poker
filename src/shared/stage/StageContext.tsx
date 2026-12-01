@@ -152,6 +152,13 @@ export const StageProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     measure();
 
+    const pendingTimers: number[] = [];
+    const scheduleSettleMeasure = () => {
+      measure();
+      pendingTimers.push(window.setTimeout(measure, 100));
+      pendingTimers.push(window.setTimeout(measure, 280));
+    };
+
     let ro: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined' && typeof document !== 'undefined') {
       ro = new ResizeObserver(() => measure());
@@ -159,15 +166,20 @@ export const StageProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
 
     const vv = window.visualViewport;
-    window.addEventListener('resize', measure);
-    window.addEventListener('orientationchange', measure);
+    window.addEventListener('resize', scheduleSettleMeasure);
+    window.addEventListener('orientationchange', scheduleSettleMeasure);
+    window.addEventListener('pageshow', scheduleSettleMeasure);
     vv?.addEventListener('resize', measure);
     vv?.addEventListener('scroll', measure);
 
     return () => {
       ro?.disconnect();
-      window.removeEventListener('resize', measure);
-      window.removeEventListener('orientationchange', measure);
+      for (const id of pendingTimers) {
+        window.clearTimeout(id);
+      }
+      window.removeEventListener('resize', scheduleSettleMeasure);
+      window.removeEventListener('orientationchange', scheduleSettleMeasure);
+      window.removeEventListener('pageshow', scheduleSettleMeasure);
       vv?.removeEventListener('resize', measure);
       vv?.removeEventListener('scroll', measure);
     };
@@ -199,12 +211,25 @@ export const StageProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     style.setProperty('--stage-rotated', metrics.rotated ? '1' : '0');
     style.setProperty('--stage-w', `${metrics.stageWidth}px`);
     style.setProperty('--stage-h', `${metrics.stageHeight}px`);
+    style.setProperty('--stage-safe-top', `${metrics.stageSafeInsets.top}px`);
+    style.setProperty('--stage-safe-right', `${metrics.stageSafeInsets.right}px`);
+    style.setProperty('--stage-safe-bottom', `${metrics.stageSafeInsets.bottom}px`);
+    style.setProperty('--stage-safe-left', `${metrics.stageSafeInsets.left}px`);
     if (metrics.rotated) {
       dataset.stageRotated = 'true';
     } else {
       delete dataset.stageRotated;
     }
-  }, [metrics.scale, metrics.rotated, metrics.stageWidth, metrics.stageHeight]);
+  }, [
+    metrics.scale,
+    metrics.rotated,
+    metrics.stageWidth,
+    metrics.stageHeight,
+    metrics.stageSafeInsets.top,
+    metrics.stageSafeInsets.right,
+    metrics.stageSafeInsets.bottom,
+    metrics.stageSafeInsets.left,
+  ]);
 
   const contextValue = useMemo<StageContextValue>(
     () => ({

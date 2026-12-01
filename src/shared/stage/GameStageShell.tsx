@@ -42,6 +42,7 @@ export const GameStageShell: React.FC<GameStageShellProps> = ({
     viewportWidth,
     viewportHeight,
     safeInsets,
+    stageSafeInsets,
     simulation,
     showWireframe,
     isDebugLayoutEnabled,
@@ -102,7 +103,11 @@ export const GameStageShell: React.FC<GameStageShellProps> = ({
           transform: stageTransform,
           transformOrigin: 'center center',
           willChange: 'transform',
-        }}
+          '--stage-safe-top': `${stageSafeInsets.top}px`,
+          '--stage-safe-right': `${stageSafeInsets.right}px`,
+          '--stage-safe-bottom': `${stageSafeInsets.bottom}px`,
+          '--stage-safe-left': `${stageSafeInsets.left}px`,
+        } as React.CSSProperties}
         className="relative overflow-hidden select-none"
       >
         <div

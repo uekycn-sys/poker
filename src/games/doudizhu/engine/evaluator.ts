@@ -436,14 +436,16 @@ function scoreResourcePreservation(ctx: PlayScoringContext): number {
 
   if (pattern.type === 'BOMB') {
     if (prevPattern === null) return s - 42;
-    if (minOpponentCards > 4 && afterDecomp.effectiveTurns > 2) return s - 26;
+    if (minOpponentCards > 4 && afterDecomp.effectiveTurns >= 3) return s - 44;
+    if (minOpponentCards > 4 && afterDecomp.effectiveTurns > 2) return s - 36;
     if (minOpponentCards <= 2 && prevSeat !== teammateSeat) return s + 24;
     return s;
   }
 
   if (pattern.type === 'ROCKET') {
     if (prevPattern === null) return s - 48;
-    if (minOpponentCards > 3 && afterDecomp.effectiveTurns > 2) return s - 30;
+    if (minOpponentCards > 3 && afterDecomp.effectiveTurns >= 3) return s - 54;
+    if (minOpponentCards > 3 && afterDecomp.effectiveTurns > 2) return s - 44;
     if (minOpponentCards <= 2 && prevSeat !== teammateSeat) return s + 26;
     return s;
   }

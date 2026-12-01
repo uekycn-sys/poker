@@ -28,6 +28,7 @@ export interface StageMetrics {
   availWidth: number;
   availHeight: number;
   safeInsets: SafeAreaInsets;
+  stageSafeInsets: SafeAreaInsets;
   scale: number;
   rotated: boolean;
   isPortraitViewport: boolean;

@@ -250,7 +250,14 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
         <TableEffects fx={activeFx} onComplete={clearActiveFx} />
 
         {/* Top Floating HUD Row (42px) */}
-        <header className="relative z-30 flex h-[42px] shrink-0 items-start justify-between gap-2 px-3 pt-1">
+        <header
+          style={{
+            paddingLeft: 'max(12px, min(var(--stage-safe-left, 0px), 34px))',
+            paddingRight: 'max(12px, min(var(--stage-safe-right, 0px), 34px))',
+            paddingTop: 'max(4px, var(--stage-safe-top, 0px))',
+          }}
+          className="relative z-30 flex h-[42px] shrink-0 items-start justify-between gap-2"
+        >
           {/* Left Navigation & Card Counter Toggle */}
           <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
             <button
@@ -528,10 +535,10 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
             />
           </div>
 
-          {/* Layer 3 (z-15): Wide 2.5D Elliptical Table (81% width, bottom extending gently past viewport bottom, occluding opponents below waist) */}
+          {/* Layer 3 (z-15): Wide 2.5D Elliptical Table spanning full stage width and flush to bottom */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-[9.5%] right-[9.5%] top-[28%] bottom-[-4px] z-15"
+            className="pointer-events-none absolute left-[5.5%] right-[5.5%] top-[27%] bottom-[-14px] z-15"
           >
             {/* Grounded Ambient Shadow Under Table */}
             <div className="ddz-table-oval pointer-events-none absolute inset-x-[4%] -bottom-[10px] h-[30px] bg-slate-950/55 blur-[10px]" />
@@ -903,12 +910,21 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
           </div>
 
           {/* Hero HandBar Centered Inside Lower Blue Felt With Visible Caramel Wood Rim Underneath */}
-          <div className="absolute bottom-[20px] left-1/2 z-22 flex w-[min(640px,calc(100%-344px))] -translate-x-1/2 justify-center">
+          <div
+            style={{ bottom: 'max(14px, min(var(--stage-safe-bottom, 0px), 20px))' }}
+            className="absolute left-1/2 z-22 flex w-[min(700px,calc(100%-300px))] -translate-x-1/2 justify-center"
+          >
             <HandBar />
           </div>
 
           {/* Compact Hero Info Strip Docked Over Hero Lower-Chest / Bottom-Left Corner */}
-          <div className="ddz-hud-glass pointer-events-none absolute left-[8px] bottom-[8px] z-30 flex h-[32px] items-center gap-1.5 rounded-xl px-2 whitespace-nowrap">
+          <div
+            style={{
+              left: 'max(10px, min(var(--stage-safe-left, 0px), 28px))',
+              bottom: 'max(8px, min(var(--stage-safe-bottom, 0px), 14px))',
+            }}
+            className="ddz-hud-glass pointer-events-none absolute z-30 flex h-[32px] items-center gap-1.5 rounded-xl px-2 whitespace-nowrap"
+          >
             <RoleBadge role={heroRole} size="sm" />
             <span className="text-xs font-black text-white">我</span>
             <span className="font-mono tabular-nums text-xs font-black text-amber-200">
@@ -928,7 +944,13 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
           </div>
 
           {/* Compact Bottom-Right Multiplier & Sort Controls Dock */}
-          <div className="ddz-hud-glass absolute right-[10px] bottom-[8px] z-30 flex h-[32px] items-center gap-2 rounded-xl px-2.5 whitespace-nowrap">
+          <div
+            style={{
+              right: 'max(10px, min(var(--stage-safe-right, 0px), 28px))',
+              bottom: 'max(8px, min(var(--stage-safe-bottom, 0px), 14px))',
+            }}
+            className="ddz-hud-glass absolute z-30 flex h-[32px] items-center gap-2 rounded-xl px-2.5 whitespace-nowrap"
+          >
             <motion.div
               key={displayMultiplier}
               initial={{ scale: 1.15 }}

@@ -37,6 +37,7 @@ describe('Virtual Stage Engine coordinates & metrics', () => {
       const forced = computeStageMetrics({
         viewportWidth: 402,
         viewportHeight: 874,
+        safeInsets: { top: 59, right: 0, bottom: 34, left: 0 },
         isCoarsePointer: true,
         forceLandscape: true,
       });
@@ -49,9 +50,15 @@ describe('Virtual Stage Engine coordinates & metrics', () => {
         Math.min(874 / MIN_STAGE_WIDTH, 402 / BASE_STAGE_HEIGHT),
         6,
       );
+      expect(forced.stageSafeInsets).toEqual({
+        top: 0,
+        right: Math.round(59 / forced.scale),
+        bottom: 0,
+        left: Math.round(34 / forced.scale),
+      });
     });
 
-    it('fills 100% of safe width on notched iPhone 17e landscape with zero wasted side margins', () => {
+    it('fills 100% of full viewport on notched iPhone 17e landscape with zero blank side/bottom margins', () => {
       const m = computeStageMetrics({
         viewportWidth: 874,
         viewportHeight: 402,
@@ -60,12 +67,20 @@ describe('Virtual Stage Engine coordinates & metrics', () => {
       });
       expect(m.rotated).toBe(false);
       expect(m.isPortraitBlocked).toBe(false);
-      expect(m.availWidth).toBe(874 - 59 - 59);
-      expect(m.availHeight).toBe(402 - 21);
-      expect(m.stageWidth * m.scale).toBeCloseTo(m.availWidth, 0);
-      expect(m.stageHeight * m.scale).toBeCloseTo(m.availHeight, 0);
+      expect(m.availWidth).toBe(874);
+      expect(m.availHeight).toBe(402);
+      expect(m.centerOffsetX).toBe(0);
+      expect(m.centerOffsetY).toBe(0);
+      expect(m.stageWidth * m.scale).toBeCloseTo(874, 0);
+      expect(m.stageHeight * m.scale).toBeCloseTo(402, 0);
       expect(m.stageWidth).toBeGreaterThanOrEqual(MIN_STAGE_WIDTH);
       expect(m.stageHeight).toBeGreaterThanOrEqual(BASE_STAGE_HEIGHT);
+      expect(m.stageSafeInsets).toEqual({
+        top: 0,
+        right: Math.round(59 / m.scale),
+        bottom: Math.round(21 / m.scale),
+        left: Math.round(59 / m.scale),
+      });
     });
 
     it('fills iPad 4:3 (1024x768) cleanly without vertical letterbox voids', () => {

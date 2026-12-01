@@ -52,7 +52,8 @@ export function shouldRotateStage(
 
 /**
  * Computes full-viewport-fill stage width/height, scale, optional 90deg fallback rotation,
- * and safe-area offsets so there are zero wasted side margins on any landscape screen.
+ * and logical safe-area insets so the stage spans 100% edge-to-edge without blank margins
+ * while HUD elements can still clear notches/home indicators via `stageSafeInsets`.
  */
 export function computeStageMetrics(input: ComputeStageMetricsInput): StageMetrics {
   const viewportWidth = Math.max(1, input.viewportWidth);
@@ -73,24 +74,34 @@ export function computeStageMetrics(input: ComputeStageMetricsInput): StageMetri
   const isPortraitBlocked = isPortraitViewport && !forceLandscape;
   const rotated = isPortraitViewport && forceLandscape;
 
-  const safeViewportW = Math.max(1, viewportWidth - safeInsets.left - safeInsets.right);
-  const safeViewportH = Math.max(1, viewportHeight - safeInsets.top - safeInsets.bottom);
-
-  const availWidth = rotated ? safeViewportH : safeViewportW;
-  const availHeight = rotated ? safeViewportW : safeViewportH;
+  const availWidth = rotated ? viewportHeight : viewportWidth;
+  const availHeight = rotated ? viewportWidth : viewportHeight;
 
   const scale = Math.max(
     0.1,
     Math.min(availWidth / MIN_STAGE_WIDTH, availHeight / BASE_STAGE_HEIGHT),
   );
 
-  // Dynamically expand logical width/height to fill 100% of safe viewport (zero side voids)
+  // Dynamically expand logical width/height to fill 100% of full viewport edge-to-edge
   const stageWidth = Math.max(MIN_STAGE_WIDTH, Math.round(availWidth / scale));
   const stageHeight = Math.max(BASE_STAGE_HEIGHT, Math.round(availHeight / scale));
 
-  // Shift center inside the safe-area rectangle so asymmetric notches/home bars never clip the stage
-  const centerOffsetX = (safeInsets.left - safeInsets.right) / 2;
-  const centerOffsetY = (safeInsets.top - safeInsets.bottom) / 2;
+  const stageSafeInsets: SafeAreaInsets = rotated
+    ? {
+        top: Math.round(safeInsets.left / scale),
+        right: Math.round(safeInsets.top / scale),
+        bottom: Math.round(safeInsets.right / scale),
+        left: Math.round(safeInsets.bottom / scale),
+      }
+    : {
+        top: Math.round(safeInsets.top / scale),
+        right: Math.round(safeInsets.right / scale),
+        bottom: Math.round(safeInsets.bottom / scale),
+        left: Math.round(safeInsets.left / scale),
+      };
+
+  const centerOffsetX = 0;
+  const centerOffsetY = 0;
 
   return {
     stageWidth,
@@ -100,6 +111,7 @@ export function computeStageMetrics(input: ComputeStageMetricsInput): StageMetri
     availWidth,
     availHeight,
     safeInsets,
+    stageSafeInsets,
     scale,
     rotated,
     isPortraitViewport,
