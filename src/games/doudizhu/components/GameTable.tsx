@@ -507,10 +507,10 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
           </div>
         )}
 
-        {/* Main Layered Stage Arena */}
-        <div className="relative z-10 min-h-0 flex-1">
-          {/* Layer 1 (z-10): Half-Body Opponents Seated Behind the Wide Oval Table Shoulders */}
-          <div className="pointer-events-none absolute left-[12%] top-[16px] z-10 h-[202px] w-[152px]">
+        {/* Main Layered Stage Arena (Full height down to viewport bottom for immersive 2.5D perspective) */}
+        <div className="relative z-10 min-h-0 flex-1 overflow-hidden">
+          {/* Layer 2 (z-14): Waist-Up Opponents Seated Behind 10-o'clock & 2-o'clock Arch of the Table */}
+          <div className="pointer-events-none absolute left-[22%] bottom-[52%] z-14 h-[44%] aspect-[3/4] -translate-x-1/2">
             <OpponentTableFigure
               seat={2}
               role={getSeatRole(2)}
@@ -519,7 +519,7 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
             />
           </div>
 
-          <div className="pointer-events-none absolute right-[12%] top-[16px] z-10 h-[202px] w-[152px]">
+          <div className="pointer-events-none absolute left-[78%] bottom-[52%] z-14 h-[44%] aspect-[3/4] -translate-x-1/2">
             <OpponentTableFigure
               seat={1}
               role={getSeatRole(1)}
@@ -528,18 +528,21 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
             />
           </div>
 
-          {/* Layer 2 (z-15): Complete Full-Perimeter Honey-Oak & Royal-Blue Stadium-Oval Card Table */}
+          {/* Layer 3 (z-15): Wide 2.5D Elliptical Table (81% width, bottom extending gently past viewport bottom, occluding opponents below waist) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-[6%] top-[146px] bottom-[8px] z-15"
+            className="pointer-events-none absolute left-[9.5%] right-[9.5%] top-[28%] bottom-[-4px] z-15"
           >
-            <div className="ddz-table-wood h-full w-full rounded-[172px] p-[7px]">
-              <div className="ddz-table-leather h-full w-full rounded-[165px] p-[3px]">
-                <div className="ddz-table-brass h-full w-full rounded-[162px] p-[2px]">
-                  <div className="ddz-table-felt relative flex h-full w-full flex-col items-center overflow-hidden rounded-[160px] pt-1.5">
-                    <div className="pointer-events-none absolute inset-2.5 rounded-[150px] border border-sky-100/18" />
+            {/* Grounded Ambient Shadow Under Table */}
+            <div className="ddz-table-oval pointer-events-none absolute inset-x-[4%] -bottom-[10px] h-[30px] bg-slate-950/55 blur-[10px]" />
+
+            <div className="ddz-table-wood ddz-table-oval relative h-full w-full p-[12px]">
+              <div className="ddz-table-leather h-full w-full rounded-[inherit] p-[3px]">
+                <div className="ddz-table-brass h-full w-full rounded-[inherit] p-[2px]">
+                  <div className="ddz-table-felt relative flex h-full w-full flex-col items-center overflow-hidden rounded-[inherit] pt-2.5">
+                    <div className="pointer-events-none absolute inset-[14px] rounded-[inherit] border border-sky-100/22" />
                     <span
-                      className={`relative z-10 text-[11px] font-bold tracking-widest text-sky-100/45 transition-opacity ${
+                      className={`relative z-10 text-[11px] font-bold tracking-widest text-sky-50/45 transition-opacity ${
                         tablePlays[0] ? 'opacity-0' : 'opacity-100'
                       }`}
                     >
@@ -551,7 +554,7 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
             </div>
           </div>
 
-          {/* Layer 3 (z-25): Opponent Nameplates, Rail Card Counts, Clocks & Callouts */}
+          {/* Layer 4 (z-26 / z-30): Opponent Nameplates, Rim Card Counts, Clocks & Callouts */}
           <PlayerSeat
             seat={2}
             name="上家"
@@ -582,8 +585,8 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
             difficultyLabel={DIFFICULTY_LABELS[difficulty]}
           />
 
-          {/* Layer 4 (z-20): Played Cards Zone Inside Upper-Center of Full Oval Felt */}
-          <div className="pointer-events-none absolute inset-x-[19%] top-[174px] z-20 flex h-[84px] items-center justify-between gap-2">
+          {/* Layer 4 (z-20): Played Cards Zone Inside Upper-Center of Oval Felt */}
+          <div className="pointer-events-none absolute inset-x-[23%] top-[33%] z-20 flex h-[86px] items-center justify-between gap-2">
             {([2, 0, 1] as const).map((seat) => {
               const play = tablePlays[seat];
               const alignClass =
@@ -735,7 +738,7 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
                 initial={{ opacity: 0, y: 8, scale: 0.85 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.85 }}
-                className="pointer-events-none absolute left-1/2 bottom-[216px] -translate-x-1/2 z-30 whitespace-nowrap text-3xl font-black tracking-wide ddz-callout-text"
+                className="pointer-events-none absolute left-1/2 top-[43%] -translate-x-1/2 z-30 whitespace-nowrap text-3xl font-black tracking-wide ddz-callout-text"
               >
                 {seatBubbles[0]}
               </motion.div>
@@ -743,7 +746,7 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
           </AnimatePresence>
 
           {/* Hero Turn Action Controls Row Floating Above HandBar Inside Oval Table */}
-          <div className="pointer-events-none absolute left-[162px] right-[104px] bottom-[164px] z-30 flex h-[40px] items-center justify-center [&>*]:pointer-events-auto">
+          <div className="pointer-events-none absolute inset-x-[18%] bottom-[154px] z-30 flex h-[42px] items-center justify-center [&>*]:pointer-events-auto">
             {gameState.phase === 'BIDDING' && isHumanTurn ? (
               <div className="flex items-center justify-center gap-2.5 whitespace-nowrap">
                 <GoldenAlarmClock seconds={turnSecondsLeft} urgent={turnSecondsLeft <= 5} size="sm" />
@@ -773,7 +776,7 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
                   </button>
                 )}
               </div>
-            ) : gameState.phase === 'DOUBLING' && gameState.doubleChoices[0] === null ? (
+            ) : gameState.phase === 'DOUBLING' && isHumanTurn && gameState.doubleChoices[0] === null ? (
               <div className="flex items-center justify-center gap-2.5 whitespace-nowrap">
                 <GoldenAlarmClock seconds={turnSecondsLeft} urgent={turnSecondsLeft <= 5} size="sm" />
                 <button
@@ -884,36 +887,35 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
             )}
           </div>
 
-          {/* Bottom-Left Protagonist Half-Body Character */}
-          <div className="pointer-events-none absolute left-1 bottom-[2px] z-25">
+          {/* Bottom-Left Half-Body Protagonist Flush With Screen Bottom & Overlapping Front-Left Table Rim */}
+          <div className="pointer-events-none absolute left-[10.5%] bottom-0 z-25 h-[44%] aspect-[3/4] -translate-x-1/2">
             <HeroTableFigure
               role={heroRole}
               isCurrentTurn={isHumanTurn && gameState.phase !== 'FINISHED'}
               isAlarm={gameState.phase === 'PLAYING' && gameState.hands[0].length <= 2}
-              className="h-[220px] w-[156px]"
             />
 
             {gameState.phase === 'PLAYING' && gameState.hands[0].length <= 2 && (
-              <span className="siren-pulse absolute right-1 top-8 z-30 rounded-full bg-rose-600 px-2 py-0.5 text-xs font-black text-white shadow-lg">
+              <span className="siren-pulse absolute right-2 top-8 z-30 rounded-full bg-rose-600 px-2 py-0.5 text-xs font-black text-white shadow-lg">
                 {gameState.hands[0].length === 1 ? '报单' : '报双'}
               </span>
             )}
           </div>
 
-          {/* Hero Playing Hand Framed Inside the Lower Oval Table */}
-          <div className="absolute bottom-[22px] left-[162px] right-[104px] z-20 flex min-w-0 justify-center">
+          {/* Hero HandBar Centered Inside Lower Blue Felt With Visible Caramel Wood Rim Underneath */}
+          <div className="absolute bottom-[20px] left-1/2 z-22 flex w-[min(640px,calc(100%-344px))] -translate-x-1/2 justify-center">
             <HandBar />
           </div>
-        </div>
 
-        {/* Bottom Sleek Translucent Info Footer Strip (32px) */}
-        <footer className="relative z-30 flex h-[32px] shrink-0 items-center justify-between gap-3 border-t border-white/15 bg-slate-950/75 px-3 backdrop-blur-md">
-          {/* Left: Hero Role Badge + Name + Coins */}
-          <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
+          {/* Compact Hero Info Strip Docked Over Hero Lower-Chest / Bottom-Left Corner */}
+          <div className="ddz-hud-glass pointer-events-none absolute left-[8px] bottom-[8px] z-30 flex h-[32px] items-center gap-1.5 rounded-xl px-2 whitespace-nowrap">
             <RoleBadge role={heroRole} size="sm" />
-            <span className="text-sm font-black text-white">我</span>
+            <span className="text-xs font-black text-white">我</span>
+            <span className="font-mono tabular-nums text-xs font-black text-amber-200">
+              {gameState.hands[0].length}张
+            </span>
             {personalDouble > 1 && (
-              <span className="rounded bg-rose-500/80 px-1.5 py-0.5 font-mono tabular-nums text-xs font-black text-white">
+              <span className="rounded bg-rose-500/85 px-1 py-0.5 font-mono tabular-nums text-[11px] font-black leading-none text-white">
                 ×{personalDouble}
               </span>
             )}
@@ -921,37 +923,22 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
               chips={chips}
               lastDelta={lastChipDelta}
               compact
-              className="!border-amber-300/35 !bg-black/35 !px-2 !py-0.5 !text-xs"
+              className="!border-amber-300/35 !bg-black/35 !px-1.5 !py-0.5 !text-[11px]"
             />
           </div>
 
-          {/* Center: Quiet Win-Rate / Hand Count Summary */}
-          <div className="hidden sm:flex items-center gap-3 text-xs font-bold text-sky-100/85 whitespace-nowrap">
-            <span>
-              手牌 <strong className="font-mono tabular-nums text-amber-300">{gameState.hands[0].length}</strong> 张
-            </span>
-            {bottomRevealed && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono tabular-nums">
-                  地主胜率 <strong className="text-amber-300">{Math.round(liveWinRate.landlordWinRate)}%</strong>
-                </span>
-              </>
-            )}
-          </div>
-
-          {/* Right: Multiplier Badge + Sort Toggle */}
-          <div className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
+          {/* Compact Bottom-Right Multiplier & Sort Controls Dock */}
+          <div className="ddz-hud-glass absolute right-[10px] bottom-[8px] z-30 flex h-[32px] items-center gap-2 rounded-xl px-2.5 whitespace-nowrap">
             <motion.div
               key={displayMultiplier}
               initial={{ scale: 1.15 }}
               animate={{ scale: 1 }}
-              className="flex items-center gap-1.5"
+              className="flex items-center gap-1"
             >
-              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-b from-amber-300 to-amber-500 text-[11px] font-black text-amber-950 shadow">
+              <span className="inline-flex h-4.5 w-4.5 items-center justify-center rounded-full bg-gradient-to-b from-amber-300 to-amber-500 text-[10px] font-black text-amber-950 shadow">
                 倍
               </span>
-              <span className="font-mono tabular-nums text-base font-black text-amber-200">
+              <span className="font-mono tabular-nums text-sm font-black text-amber-200">
                 ×{displayMultiplier}
               </span>
             </motion.div>
@@ -960,13 +947,13 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
               type="button"
               onClick={toggleSortMode}
               title="切换手牌排序方式"
-              className="flex h-[26px] items-center gap-1 rounded-lg border border-sky-200/35 bg-white/10 px-2.5 text-xs font-black text-sky-50 hover:bg-white/20 cursor-pointer whitespace-nowrap"
+              className="flex h-[24px] items-center gap-1 rounded-lg border border-sky-200/35 bg-white/10 px-2 text-xs font-black text-sky-50 hover:bg-white/20 cursor-pointer whitespace-nowrap"
             >
-              <ArrowUpDown className="h-3.5 w-3.5 text-amber-300" />
+              <ArrowUpDown className="h-3 w-3 text-amber-300" />
               <span>{sortMode === 'rank' ? '按点数' : '按牌型'}</span>
             </button>
           </div>
-        </footer>
+        </div>
 
         {/* Modals rendered cleanly inside StagePortal */}
         <BlindQuizModal />

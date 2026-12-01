@@ -163,18 +163,22 @@ export function useChromaKeyImage(src: string): {
   isProcessed: boolean;
 } {
   const [resolvedSrc, setResolvedSrc] = useState<string>(() => processedCache.get(src) ?? src);
+  const [isReady, setIsReady] = useState<boolean>(() => processedCache.has(src));
 
   useEffect(() => {
     const cached = processedCache.get(src);
     if (cached) {
       setResolvedSrc(cached);
+      setIsReady(true);
       return;
     }
 
+    setIsReady(false);
     let cancelled = false;
     processChromaKeyUrl(src).then((out) => {
       if (!cancelled) {
         setResolvedSrc(out);
+        setIsReady(true);
       }
     });
 
@@ -185,6 +189,6 @@ export function useChromaKeyImage(src: string): {
 
   return {
     resolvedSrc,
-    isProcessed: processedCache.has(src),
+    isProcessed: isReady,
   };
 }

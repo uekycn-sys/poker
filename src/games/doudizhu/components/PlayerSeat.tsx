@@ -48,88 +48,70 @@ export const PlayerSeat: React.FC<PlayerSeatProps> = ({
 
   return (
     <>
-      {/* Outer Flank Edge-Anchored Nameplate Ribbon + Mingpai Open Hand */}
+      {/* Compact Chest-Bottom / Table-Rim Nameplate Centered Under Opponent */}
       <div
-        className={`pointer-events-none absolute top-[102px] z-25 flex flex-col ${
-          isLeft ? 'left-0 items-start' : 'right-0 items-end'
+        className={`pointer-events-none absolute top-[38.5%] z-26 -translate-x-1/2 ${
+          isLeft ? 'left-[22%]' : 'left-[78%]'
         }`}
       >
         <div
-          className={`flex flex-col gap-0.5 py-1.5 backdrop-blur-sm transition-all ${
-            isLeft
-              ? 'items-start rounded-r-full pl-3 pr-7'
-              : 'items-end rounded-l-full pr-3 pl-7'
-          } ${
+          className={`flex flex-col items-center gap-0.5 rounded-lg border px-2.5 py-1 backdrop-blur-md transition-all shadow-lg ${
             isLandlord
-              ? isLeft
-                ? 'border-y border-r border-amber-300/65 bg-gradient-to-r from-amber-950/88 via-amber-900/70 to-amber-950/15'
-                : 'border-y border-l border-amber-300/65 bg-gradient-to-l from-amber-950/88 via-amber-900/70 to-amber-950/15'
+              ? 'border-amber-300/85 bg-amber-950/88 shadow-[0_4px_16px_rgba(251,191,36,0.4)]'
               : isCurrentTurn
-                ? isLeft
-                  ? 'border-y border-r border-amber-200/70 bg-gradient-to-r from-slate-950/85 via-slate-900/68 to-slate-950/15'
-                  : 'border-y border-l border-amber-200/70 bg-gradient-to-l from-slate-950/85 via-slate-900/68 to-slate-950/15'
-                : isLeft
-                  ? 'border-y border-r border-white/15 bg-gradient-to-r from-slate-950/76 via-slate-950/52 to-transparent'
-                  : 'border-y border-l border-white/15 bg-gradient-to-l from-slate-950/76 via-slate-950/52 to-transparent'
+                ? 'border-amber-200/75 bg-slate-950/86 shadow-[0_4px_14px_rgba(15,23,42,0.5)]'
+                : 'border-white/20 bg-slate-950/76'
           }`}
         >
-          <div
-            className={`flex items-center gap-1.5 whitespace-nowrap ${
-              isLeft ? 'flex-row' : 'flex-row-reverse'
-            }`}
-          >
-            <span className="text-sm font-black tracking-wide text-white drop-shadow">{name}</span>
-
+          <div className="flex items-center gap-1.5 whitespace-nowrap">
             <span
-              className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 border text-xs font-black leading-none ${roleBadgeCls}`}
+              className={`inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 border text-[11px] font-black leading-none ${roleBadgeCls}`}
             >
-              <RoleEmblemIcon role={role} className="h-3.5 w-3.5" />
+              <RoleEmblemIcon role={role} className="h-3 w-3" />
               <span>{roleText}</span>
             </span>
 
+            <span className="text-xs font-black tracking-wide text-white drop-shadow">{name}</span>
+
             {doubleChoice && doubleChoice > 1 && (
-              <span className="rounded bg-rose-500/85 px-1.5 py-0.5 font-mono tabular-nums text-xs font-black text-white">
+              <span className="rounded bg-rose-500/85 px-1 py-0.5 font-mono tabular-nums text-[11px] font-black leading-none text-white">
                 ×{doubleChoice}
               </span>
             )}
           </div>
 
-          <div
-            className={`flex items-center gap-2 text-xs font-bold text-amber-100/90 whitespace-nowrap ${
-              isLeft ? 'flex-row' : 'flex-row-reverse'
-            }`}
-          >
+          <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-100/85 whitespace-nowrap leading-none">
             <span>{difficultyLabel ?? 'AI 牌手'}</span>
             {isThinking && (
               <span className="text-amber-300 font-black animate-pulse">思考中…</span>
             )}
           </div>
         </div>
-
-        {/* Mingpai Open Hand Docked Below Outer Nameplate */}
-        {isMingpai && mingpaiSorted.length > 0 && (
-          <div
-            className={`pointer-events-none mt-1.5 mx-2 flex max-w-[144px] flex-wrap gap-y-1 rounded-xl border border-sky-200/35 bg-slate-950/72 px-1.5 py-1 backdrop-blur-md shadow-xl ${
-              isLeft ? 'justify-start' : 'justify-end'
-            }`}
-          >
-            {mingpaiSorted.map((c, idx) => (
-              <div
-                key={c.id}
-                style={{ marginLeft: idx % 5 === 0 ? 0 : -24 }}
-                className="shrink-0"
-              >
-                <PlayingCard card={c} size="xs" />
-              </div>
-            ))}
-          </div>
-        )}
       </div>
 
-      {/* Table-Rail Miniature Blue Card-Back Counter Anchored Beside Opponent's Elbow */}
+      {/* Mingpai Open Hand Docked In Upper Open Area Beside Opponent */}
+      {isMingpai && mingpaiSorted.length > 0 && (
+        <div
+          className={`pointer-events-none absolute top-[2%] z-26 flex max-w-[152px] flex-wrap gap-y-1 rounded-xl border border-sky-200/35 bg-slate-950/72 px-1.5 py-1 backdrop-blur-md shadow-xl ${
+            isLeft ? 'left-[29.5%] justify-start' : 'right-[29.5%] justify-end'
+          }`}
+        >
+          {mingpaiSorted.map((c, idx) => (
+            <div
+              key={c.id}
+              style={{ marginLeft: idx % 5 === 0 ? 0 : -24 }}
+              className="shrink-0"
+            >
+              <PlayingCard card={c} size="xs" />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Table-Rim Miniature Blue Card-Back Counter Hugging Inner Side of Opponent */}
       <div
-        className={`pointer-events-none absolute top-[136px] z-30 flex flex-col items-center gap-0.5 ${
-          isLeft ? 'left-[calc(12%+134px)]' : 'right-[calc(12%+134px)]'
+        className={`pointer-events-none absolute top-[32%] z-30 flex flex-col items-center gap-0.5 ${
+          isLeft ? 'left-[30%]' : 'right-[30%]'
         }`}
       >
         <div
@@ -160,8 +142,8 @@ export const PlayerSeat: React.FC<PlayerSeatProps> = ({
             initial={{ opacity: 0, scale: 0.75 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.75 }}
-            className={`pointer-events-none absolute top-[44px] z-30 ${
-              isLeft ? 'left-[calc(12%+140px)]' : 'right-[calc(12%+140px)]'
+            className={`pointer-events-none absolute top-[18%] z-30 ${
+              isLeft ? 'left-[29.5%]' : 'right-[29.5%]'
             }`}
           >
             <GoldenAlarmClock size="sm" />
@@ -176,8 +158,8 @@ export const PlayerSeat: React.FC<PlayerSeatProps> = ({
             initial={{ opacity: 0, scale: 0.8, y: 6 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.85 }}
-            className={`pointer-events-none absolute top-[88px] z-30 whitespace-nowrap text-2xl font-black tracking-wide ddz-callout-text ${
-              isLeft ? 'left-[calc(12%+146px)]' : 'right-[calc(12%+146px)]'
+            className={`pointer-events-none absolute top-[22%] z-30 whitespace-nowrap text-2xl font-black tracking-wide ddz-callout-text ${
+              isLeft ? 'left-[33.5%]' : 'right-[33.5%]'
             }`}
           >
             {bubble}

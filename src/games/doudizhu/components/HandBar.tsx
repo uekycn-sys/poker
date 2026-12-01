@@ -62,9 +62,9 @@ export const HandBar: React.FC = () => {
     [coachAdvice],
   );
 
-  // Dynamic virtual stage metrics matched to scoped --card-lg-w (88px) across available HandBar width
-  const cardWidth = 88;
-  const availableWidth = Math.max(300, (measuredWidth > 0 ? measuredWidth : stageWidth - 266) - 4);
+  // Dynamic virtual stage metrics matched to scoped --card-lg-w (84px) across available HandBar width
+  const cardWidth = 84;
+  const availableWidth = Math.max(300, (measuredWidth > 0 ? measuredWidth : stageWidth - 200) - 4);
   const count = Math.max(1, sortedHand.length);
   const idealVisibleStep = 54;
   const maxStep = count > 1 ? Math.floor((availableWidth - cardWidth) / (count - 1)) : cardWidth;
@@ -164,7 +164,7 @@ export const HandBar: React.FC = () => {
   return (
     <div
       ref={containerRef}
-      style={{ '--card-lg-w': '88px', '--card-lg-h': '122px' } as React.CSSProperties}
+      style={{ '--card-lg-w': '84px', '--card-lg-h': '116px' } as React.CSSProperties}
       className="relative flex w-full min-w-0 flex-col items-center"
     >
       <AnimatePresence>

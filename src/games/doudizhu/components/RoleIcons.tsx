@@ -3,7 +3,6 @@ import { Clock } from 'lucide-react';
 import charLeftBoyImg from '../../../assets/images/ddz_char_left_boy_1796105796873.jpg';
 import charRightGirlImg from '../../../assets/images/ddz_char_right_girl_1796105798240.jpg';
 import charHeroModernImg from '../../../assets/images/ddz_char_hero_modern_1796105799550.jpg';
-import charLandlordModernImg from '../../../assets/images/ddz_char_landlord_modern_1796105799740.jpg';
 import { useChromaKeyImage } from '../utils/chromaKey';
 
 export type DoudizhuRole = 'landlord' | 'farmer' | 'pending';
@@ -27,9 +26,13 @@ const ROLE_ALT: Record<DoudizhuRole, string> = {
   pending: '牌手角色立绘',
 };
 
-export function getSeatPortraitSrc(seat: 0 | 1 | 2, role: DoudizhuRole): string {
+export function getSeatPortraitSrc(seat: 0 | 1 | 2, _role: DoudizhuRole): string {
   if (seat === 0) return charHeroModernImg;
-  if (role === 'landlord') return charLandlordModernImg;
+  return seat === 2 ? charLeftBoyImg : charRightGirlImg;
+}
+
+export function getSeatedTableFigureSrc(seat: 0 | 1 | 2): string {
+  if (seat === 0) return charHeroModernImg;
   return seat === 2 ? charLeftBoyImg : charRightGirlImg;
 }
 
@@ -86,6 +89,75 @@ export const GoldenAlarmClock: React.FC<{
   );
 };
 
+const LANDLORD_SPARKLES = [
+  { top: '6%', left: '14%', size: 14, delay: '0s' },
+  { top: '12%', right: '14%', size: 16, delay: '0.45s' },
+  { top: '30%', left: '6%', size: 12, delay: '0.9s' },
+  { top: '28%', right: '8%', size: 13, delay: '1.35s' },
+  { top: '48%', left: '10%', size: 11, delay: '0.3s' },
+  { top: '44%', right: '12%', size: 12, delay: '1.05s' },
+  { top: '2%', left: '46%', size: 13, delay: '0.7s' },
+] as const;
+
+/**
+ * Shimmering golden halo + rotating rays + twinkling starlight particles behind Landlord figure.
+ */
+const LandlordGoldenAura: React.FC = () => (
+  <div
+    aria-hidden="true"
+    className="pointer-events-none absolute -inset-x-4 -top-4 bottom-6 z-0 overflow-visible"
+  >
+    {/* Outer Warm Radial Golden Glow */}
+    <div
+      className="landlord-glow-pulse absolute inset-2 rounded-full blur-xl"
+      style={{
+        background:
+          'radial-gradient(circle at 50% 38%, rgba(254, 240, 138, 0.92) 0%, rgba(251, 191, 36, 0.62) 38%, rgba(217, 119, 6, 0.22) 68%, transparent 85%)',
+      }}
+    />
+
+    {/* Rotating Golden Sunburst Rays Disc */}
+    <div
+      className="landlord-aura-spin absolute left-1/2 top-[38%] h-[144px] w-[144px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-75"
+      style={{
+        background:
+          'repeating-conic-gradient(from 0deg, rgba(254, 249, 195, 0.45) 0deg 10deg, transparent 10deg 26deg)',
+        WebkitMaskImage:
+          'radial-gradient(circle, rgba(0,0,0,0.95) 28%, rgba(0,0,0,0.5) 56%, transparent 74%)',
+        maskImage:
+          'radial-gradient(circle, rgba(0,0,0,0.95) 28%, rgba(0,0,0,0.5) 56%, transparent 74%)',
+      }}
+    />
+
+    {/* Inner Crisp Golden Ring Halo */}
+    <div className="landlord-glow-pulse absolute left-1/2 top-[38%] h-[112px] w-[112px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-amber-200/70 bg-gradient-to-b from-amber-200/30 via-yellow-400/20 to-transparent shadow-[0_0_24px_rgba(251,191,36,0.75)]" />
+
+    {/* Twinkling Four-Point Starlight Particles */}
+    {LANDLORD_SPARKLES.map((star, idx) => (
+      <svg
+        key={idx}
+        viewBox="0 0 24 24"
+        style={{
+          top: star.top,
+          left: 'left' in star ? star.left : undefined,
+          right: 'right' in star ? star.right : undefined,
+          width: star.size,
+          height: star.size,
+          animationDelay: star.delay,
+        }}
+        className="landlord-star-twinkle absolute drop-shadow-[0_0_6px_rgba(254,240,138,0.95)]"
+      >
+        <path
+          d="M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4 Z"
+          fill="#fef9c3"
+          stroke="#f59e0b"
+          strokeWidth="0.9"
+        />
+      </svg>
+    ))}
+  </div>
+);
+
 interface ChromaCharacterFigureProps {
   src: string;
   alt: string;
@@ -93,6 +165,7 @@ interface ChromaCharacterFigureProps {
   isCurrentTurn: boolean;
   isAlarm?: boolean;
   className?: string;
+  imgClassName?: string;
 }
 
 const ChromaCharacterFigure: React.FC<ChromaCharacterFigureProps> = ({
@@ -102,9 +175,11 @@ const ChromaCharacterFigure: React.FC<ChromaCharacterFigureProps> = ({
   isCurrentTurn,
   isAlarm = false,
   className = '',
+  imgClassName = '',
 }) => {
   const { resolvedSrc, isProcessed } = useChromaKeyImage(src);
   const [imgFailed, setImgFailed] = useState(false);
+  const isLandlord = role === 'landlord';
 
   if (imgFailed) {
     return (
@@ -120,15 +195,17 @@ const ChromaCharacterFigure: React.FC<ChromaCharacterFigureProps> = ({
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setImgFailed(true)}
-      className={`h-full w-full object-contain object-bottom transition-opacity duration-200 ${
+      className={`h-full w-full object-cover object-top transition-opacity duration-200 ${
         isProcessed ? 'opacity-100' : 'opacity-0'
       } ${
         isAlarm
-          ? 'drop-shadow-[0_0_16px_rgba(244,63,94,0.65)]'
-          : isCurrentTurn
-            ? 'drop-shadow-[0_0_18px_rgba(253,224,71,0.55)]'
-            : 'drop-shadow-[0_10px_18px_rgba(15,23,42,0.48)]'
-      } ${className}`}
+          ? 'drop-shadow-[0_0_18px_rgba(244,63,94,0.75)]'
+          : isLandlord
+            ? 'drop-shadow-[0_0_20px_rgba(251,191,36,0.78)]'
+            : isCurrentTurn
+              ? 'drop-shadow-[0_0_16px_rgba(253,224,71,0.52)]'
+              : 'drop-shadow-[0_10px_18px_rgba(15,23,42,0.48)]'
+      } ${imgClassName} ${className}`}
     />
   );
 };
@@ -142,7 +219,7 @@ interface OpponentTableFigureProps {
 }
 
 /**
- * Waist-up stylized 3D-anime character seated directly behind the curved table rim.
+ * Waist-up half-body opponent tucked snugly behind the elliptical table rim.
  */
 export const OpponentTableFigure: React.FC<OpponentTableFigureProps> = ({
   seat,
@@ -151,40 +228,42 @@ export const OpponentTableFigure: React.FC<OpponentTableFigureProps> = ({
   isAlarm = false,
   className = '',
 }) => {
-  const portraitSrc = getSeatPortraitSrc(seat, role);
+  const portraitSrc = getSeatedTableFigureSrc(seat);
   const isLandlord = role === 'landlord';
+  const cropCls =
+    seat === 2
+      ? 'origin-top scale-[1.10]'
+      : 'origin-top scale-[1.24] -translate-y-[6%]';
 
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none select-none flex h-full w-full items-end justify-center transition-transform duration-300 ${
+      className={`pointer-events-none select-none relative flex h-full w-full items-end justify-center transition-transform duration-300 ${
         isCurrentTurn ? 'character-breathe scale-[1.03]' : 'scale-100'
       } ${className}`}
     >
-      {/* Subtle Cushioned Chair-Back Silhouette Behind Waist */}
-      <div className="absolute bottom-[6px] left-1/2 z-0 h-[62px] w-[86px] -translate-x-1/2 rounded-t-[24px] border-t-2 border-amber-100/30 bg-gradient-to-b from-[#d8a192]/70 via-[#b57a6b]/65 to-[#78483c]/60 shadow-inner" />
+      {/* Landlord Shimmering Golden Aura + Starlight Particles */}
+      {isLandlord && <LandlordGoldenAura />}
 
-      {/* Subtle Active-Turn / Landlord Warm Halo Behind Shoulders */}
-      {(isCurrentTurn || isLandlord) && (
+      {/* Active-Turn / Alarm Subtle Halo When Not Landlord */}
+      {!isLandlord && isCurrentTurn && (
         <div
-          className={`absolute inset-x-4 top-5 bottom-8 rounded-full blur-xl transition-opacity duration-300 ${
-            isAlarm
-              ? 'bg-rose-400/40'
-              : isLandlord
-                ? 'bg-amber-300/40'
-                : 'bg-sky-200/35'
+          className={`absolute inset-x-4 top-2 bottom-8 rounded-full blur-xl transition-opacity duration-300 ${
+            isAlarm ? 'bg-rose-400/40' : 'bg-sky-200/35'
           }`}
         />
       )}
 
-      <ChromaCharacterFigure
-        src={portraitSrc}
-        alt={ROLE_ALT[role]}
-        role={role}
-        isCurrentTurn={isCurrentTurn}
-        isAlarm={isAlarm}
-        className="relative z-10"
-      />
+      <div className="relative z-10 h-full w-full overflow-hidden">
+        <ChromaCharacterFigure
+          src={portraitSrc}
+          alt={ROLE_ALT[role]}
+          role={role}
+          isCurrentTurn={isCurrentTurn}
+          isAlarm={isAlarm}
+          imgClassName={cropCls}
+        />
+      </div>
     </div>
   );
 };
@@ -197,7 +276,7 @@ interface HeroTableFigureProps {
 }
 
 /**
- * Waist-up protagonist standing in the bottom-left foreground beside the player's hand.
+ * Waist-up half-body protagonist anchored flush at the bottom-left foreground edge.
  */
 export const HeroTableFigure: React.FC<HeroTableFigureProps> = ({
   role,
@@ -210,37 +289,31 @@ export const HeroTableFigure: React.FC<HeroTableFigureProps> = ({
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none select-none relative flex items-end justify-center transition-transform duration-300 ${
+      className={`pointer-events-none select-none relative flex h-full w-full items-end justify-center transition-transform duration-300 ${
         isCurrentTurn ? 'character-breathe scale-[1.02]' : 'scale-100'
       } ${className}`}
     >
-      {(isCurrentTurn || isLandlord) && (
+      {/* Landlord Shimmering Golden Aura + Starlight Particles */}
+      {isLandlord && <LandlordGoldenAura />}
+
+      {!isLandlord && isCurrentTurn && (
         <div
-          className={`absolute inset-x-4 top-6 bottom-6 rounded-full blur-xl ${
-            isAlarm
-              ? 'bg-rose-400/40'
-              : isLandlord
-                ? 'bg-amber-300/45'
-                : 'bg-sky-200/30'
+          className={`absolute inset-x-4 top-2 bottom-6 rounded-full blur-xl ${
+            isAlarm ? 'bg-rose-400/40' : 'bg-sky-200/30'
           }`}
         />
       )}
 
-      {/* Floating Landlord Cap Crest Perched Above Hero Head When Hero Is Landlord */}
-      {isLandlord && (
-        <div className="absolute top-[2px] left-1/2 z-20 -translate-x-1/2 drop-shadow-[0_4px_8px_rgba(0,0,0,0.65)]">
-          <RoleEmblemIcon role="landlord" className="h-7 w-7" />
-        </div>
-      )}
-
-      <ChromaCharacterFigure
-        src={charHeroModernImg}
-        alt="玩家本人立绘"
-        role={role}
-        isCurrentTurn={isCurrentTurn}
-        isAlarm={isAlarm}
-        className="relative z-10"
-      />
+      <div className="relative z-10 h-full w-full overflow-hidden">
+        <ChromaCharacterFigure
+          src={charHeroModernImg}
+          alt="玩家本人半身立绘"
+          role={role}
+          isCurrentTurn={isCurrentTurn}
+          isAlarm={isAlarm}
+          imgClassName="origin-top scale-[1.22] -translate-y-[4%]"
+        />
+      </div>
     </div>
   );
 };
@@ -511,7 +584,7 @@ interface RoleEmblemIconProps {
 }
 
 /**
- * Compact crisp vector emblem icon (Melon Cap for Landlord, Wide Straw Hat for Farmer).
+ * Compact crisp vector emblem icon (Golden Crown for Landlord, Wide Straw Hat for Farmer).
  */
 export const RoleEmblemIcon: React.FC<RoleEmblemIconProps> = ({
   role,
@@ -521,14 +594,17 @@ export const RoleEmblemIcon: React.FC<RoleEmblemIconProps> = ({
     return (
       <svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid meet" className={`${className} aspect-square shrink-0 block`} aria-hidden="true">
         <path
-          d="M4 17 C4.5 9.5, 19.5 9.5, 20 17 Z"
-          fill="#111827"
-          stroke="#facc15"
-          strokeWidth="1.6"
+          d="M3 17.5 L4.5 8.5 L9 12.5 L12 6 L15 12.5 L19.5 8.5 L21 17.5 Z"
+          fill="#facc15"
+          stroke="#78350f"
+          strokeWidth="1.35"
+          strokeLinejoin="round"
         />
-        <rect x="3" y="15.5" width="18" height="3.5" rx="1.75" fill="#d97706" stroke="#fef08a" strokeWidth="0.8" />
-        <circle cx="12" cy="8.2" r="2.6" fill="#ef4444" stroke="#fef08a" strokeWidth="1.1" />
-        <circle cx="12" cy="17.2" r="1.5" fill="#fef08a" />
+        <rect x="3.5" y="17.5" width="17" height="3" rx="1.2" fill="#d97706" stroke="#78350f" strokeWidth="1.1" />
+        <circle cx="12" cy="5.2" r="1.4" fill="#fef08a" stroke="#92400e" strokeWidth="0.8" />
+        <circle cx="4.5" cy="7.8" r="1.1" fill="#fef08a" stroke="#92400e" strokeWidth="0.7" />
+        <circle cx="19.5" cy="7.8" r="1.1" fill="#fef08a" stroke="#92400e" strokeWidth="0.7" />
+        <circle cx="12" cy="14.2" r="1.3" fill="#e11d48" />
       </svg>
     );
   }

@@ -133,57 +133,63 @@ body,
     inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
-/* Warm Honey-Oak Curved Table Rim */
+/* 2.5D Perspective Oval Curve: symmetric elliptical far arch + broader near-camera front curve */
+.ddz-table-oval {
+  border-radius: 50% 50% 42% 42% / 54% 54% 40% 40%;
+}
+
+/* Warm Caramel-Oak 3D Beveled Table Rim */
 .ddz-table-wood {
   background:
-    radial-gradient(ellipse 80% 35% at 50% 6%, rgba(255, 243, 214, 0.45) 0%, transparent 60%),
-    linear-gradient(178deg, #ebb97e 0%, #cf8d49 36%, #9f5f27 78%, #703e15 100%);
+    radial-gradient(ellipse 84% 28% at 50% 4%, rgba(255, 248, 228, 0.58) 0%, transparent 58%),
+    linear-gradient(178deg, #f2c48d 0%, #d9954d 28%, #b36b2c 68%, #7c4216 92%, #592c0c 100%);
   box-shadow:
-    0 18px 46px rgba(15, 23, 42, 0.52),
-    0 6px 0 #5b3110,
-    inset 0 2px 4px rgba(255, 248, 225, 0.72),
-    inset 0 -3px 8px rgba(72, 34, 8, 0.45);
+    0 22px 54px rgba(15, 23, 42, 0.56),
+    0 9px 0 #4f270b,
+    inset 0 2.5px 4px rgba(255, 250, 235, 0.82),
+    inset 0 -4px 10px rgba(62, 26, 6, 0.55);
 }
 
 /* Warm Ivory-Beige Inner Cushion Lip */
 .ddz-table-leather {
-  background: linear-gradient(180deg, #f8edd5 0%, #e4cfa7 55%, #c5a673 100%);
+  background: linear-gradient(180deg, #faf0da 0%, #e5cfa6 52%, #bfa06b 100%);
   box-shadow:
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.85),
-    inset 0 -2px 5px rgba(110, 65, 25, 0.32),
-    0 1px 4px rgba(60, 32, 10, 0.25);
+    inset 0 2px 3px rgba(255, 255, 255, 0.88),
+    inset 0 -3px 6px rgba(96, 54, 18, 0.42),
+    0 2px 6px rgba(48, 24, 6, 0.34);
 }
 
 /* Subtle Brushed Gold Trim Ring */
 .ddz-table-brass {
-  background: linear-gradient(135deg, #fef08a 0%, #d4a138 38%, #fde68a 68%, #a16f18 100%);
+  background: linear-gradient(135deg, #fef3c7 0%, #d8a53a 38%, #fde68a 68%, #9b6a15 100%);
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 235, 0.85),
-    0 1px 4px rgba(0, 0, 0, 0.3);
+    inset 0 1px 1.5px rgba(255, 255, 238, 0.88),
+    0 2px 6px rgba(10, 20, 44, 0.35);
 }
 
-/* Royal Cobalt-Slate Blue Card Table Felt */
+/* Luminous Steel-Blue / Slate-Blue Card Table Felt with Rim Inner Shadow */
 .ddz-table-felt {
-  background-color: #2f518f;
+  background-color: #365f9e;
   background-image:
-    radial-gradient(ellipse 72% 62% at 50% 34%, rgba(84, 128, 198, 0.94) 0%, rgba(50, 86, 149, 0.97) 56%, rgba(30, 56, 107, 1) 100%),
+    radial-gradient(ellipse 68% 58% at 50% 42%, rgba(110, 157, 224, 0.94) 0%, rgba(68, 113, 179, 0.96) 52%, rgba(39, 71, 128, 1) 100%),
     repeating-linear-gradient(
       35deg,
-      rgba(255, 255, 255, 0.016) 0px,
-      rgba(255, 255, 255, 0.016) 1px,
+      rgba(255, 255, 255, 0.018) 0px,
+      rgba(255, 255, 255, 0.018) 1px,
       transparent 1px,
       transparent 6px
     ),
     repeating-linear-gradient(
       -35deg,
-      rgba(15, 23, 42, 0.04) 0px,
-      rgba(15, 23, 42, 0.04) 1px,
+      rgba(15, 23, 42, 0.035) 0px,
+      rgba(15, 23, 42, 0.035) 1px,
       transparent 1px,
       transparent 6px
     );
   box-shadow:
-    inset 0 0 38px rgba(15, 31, 66, 0.56),
-    inset 0 3px 12px rgba(15, 31, 66, 0.38);
+    inset 0 12px 28px rgba(11, 24, 54, 0.5),
+    inset 0 0 46px rgba(15, 33, 72, 0.44),
+    inset 0 2px 6px rgba(8, 18, 42, 0.45);
 }
 
 /* Crisp Royal-Slate Translucent HUD Glass for Sunny Daytime Contrast */
@@ -488,7 +494,10 @@ body,
 @media (prefers-reduced-motion: reduce) {
   .table-shake,
   .character-breathe,
-  .siren-pulse {
+  .siren-pulse,
+  .landlord-aura-spin,
+  .landlord-glow-pulse,
+  .landlord-star-twinkle {
     animation: none !important;
   }
 }
@@ -507,3 +516,47 @@ body,
 .siren-pulse {
   animation: sirenPulse 1s ease-in-out infinite;
 }
+
+@keyframes landlordAuraSpin {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.05); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+.landlord-aura-spin {
+  animation: landlordAuraSpin 18s linear infinite;
+  will-change: transform;
+}
+
+@keyframes landlordGlowPulse {
+  0%, 100% {
+    opacity: 0.78;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.landlord-glow-pulse {
+  animation: landlordGlowPulse 2.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes landlordStarTwinkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.65) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.22) rotate(22deg);
+  }
+}
+
+.landlord-star-twinkle {
+  animation: landlordStarTwinkle 2.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+

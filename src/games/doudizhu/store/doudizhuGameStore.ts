@@ -708,7 +708,13 @@ export const useDoudizhuGameStore = create<DoudizhuGameStoreState>((set, get) =>
     humanDouble: (choice) => {
       disableAutoPlayIfActive();
       const { gameState, sessionToken } = get();
-      if (gameState.phase !== 'DOUBLING' || gameState.doubleChoices[0] !== null) return;
+      if (
+        gameState.phase !== 'DOUBLING' ||
+        gameState.currentTurn !== 0 ||
+        gameState.doubleChoices[0] !== null
+      ) {
+        return;
+      }
       doudizhuSpeech.announceDouble(choice);
       soundEngine.playSelect();
       showBubble(0, choice === 4 ? '超级加倍' : choice === 2 ? '加倍' : '不加倍', sessionToken);
@@ -904,11 +910,16 @@ export const useDoudizhuGameStore = create<DoudizhuGameStoreState>((set, get) =>
       void requestCoachAdvice(gameState, 0)
         .then((advice) => {
           if (get().sessionToken !== sessionToken) return;
-          set({
+          set((prev) => ({
             coachAdvice: advice,
             coachLoading: false,
-            selectedCardIds: advice.isPass ? [] : advice.cards.map((c) => c.id),
-          });
+            selectedCardIds:
+              prev.selectedCardIds.length > 0
+                ? prev.selectedCardIds
+                : advice.isPass
+                  ? []
+                  : advice.cards.map((c) => c.id),
+          }));
         })
         .catch((err) => {
           if (isWorkerCancelledError(err)) return;
