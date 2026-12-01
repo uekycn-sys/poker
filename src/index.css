@@ -125,20 +125,90 @@ body,
 }
 
 .doudizhu-stage-bg {
-  background-color: #062519;
+  background-color: #2c4e82;
   background-image:
-    radial-gradient(ellipse 72% 52% at 50% 42%, rgba(28, 128, 86, 0.72) 0%, rgba(11, 66, 44, 0.92) 55%, rgba(4, 24, 16, 1) 100%),
-    radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.12) 0%, transparent 45%),
+    radial-gradient(ellipse 84% 72% at 50% 34%, rgba(186, 230, 253, 0.28) 0%, rgba(56, 98, 162, 0.9) 62%, rgba(21, 38, 68, 1) 100%);
+  box-shadow:
+    inset 0 0 64px rgba(15, 23, 42, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Warm Honey-Oak Curved Table Rim */
+.ddz-table-wood {
+  background:
+    radial-gradient(ellipse 80% 35% at 50% 6%, rgba(255, 243, 214, 0.45) 0%, transparent 60%),
+    linear-gradient(178deg, #ebb97e 0%, #cf8d49 36%, #9f5f27 78%, #703e15 100%);
+  box-shadow:
+    0 18px 46px rgba(15, 23, 42, 0.52),
+    0 6px 0 #5b3110,
+    inset 0 2px 4px rgba(255, 248, 225, 0.72),
+    inset 0 -3px 8px rgba(72, 34, 8, 0.45);
+}
+
+/* Warm Ivory-Beige Inner Cushion Lip */
+.ddz-table-leather {
+  background: linear-gradient(180deg, #f8edd5 0%, #e4cfa7 55%, #c5a673 100%);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.85),
+    inset 0 -2px 5px rgba(110, 65, 25, 0.32),
+    0 1px 4px rgba(60, 32, 10, 0.25);
+}
+
+/* Subtle Brushed Gold Trim Ring */
+.ddz-table-brass {
+  background: linear-gradient(135deg, #fef08a 0%, #d4a138 38%, #fde68a 68%, #a16f18 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 235, 0.85),
+    0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* Royal Cobalt-Slate Blue Card Table Felt */
+.ddz-table-felt {
+  background-color: #2f518f;
+  background-image:
+    radial-gradient(ellipse 72% 62% at 50% 34%, rgba(84, 128, 198, 0.94) 0%, rgba(50, 86, 149, 0.97) 56%, rgba(30, 56, 107, 1) 100%),
     repeating-linear-gradient(
-      45deg,
-      rgba(255, 255, 255, 0.015) 0px,
-      rgba(255, 255, 255, 0.015) 1px,
+      35deg,
+      rgba(255, 255, 255, 0.016) 0px,
+      rgba(255, 255, 255, 0.016) 1px,
       transparent 1px,
-      transparent 5px
+      transparent 6px
+    ),
+    repeating-linear-gradient(
+      -35deg,
+      rgba(15, 23, 42, 0.04) 0px,
+      rgba(15, 23, 42, 0.04) 1px,
+      transparent 1px,
+      transparent 6px
     );
   box-shadow:
-    inset 0 0 80px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 rgba(251, 191, 36, 0.18);
+    inset 0 0 38px rgba(15, 31, 66, 0.56),
+    inset 0 3px 12px rgba(15, 31, 66, 0.38);
+}
+
+/* Crisp Royal-Slate Translucent HUD Glass for Sunny Daytime Contrast */
+.ddz-hud-glass {
+  background: linear-gradient(180deg, rgba(20, 39, 76, 0.82) 0%, rgba(12, 25, 52, 0.9) 100%);
+  border: 1px solid rgba(191, 219, 254, 0.38);
+  box-shadow:
+    0 8px 24px rgba(15, 23, 42, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(10px);
+}
+
+/* Bold Stylized Callout Text ("不叫" / "叫地主" / "不要") */
+.ddz-callout-text {
+  color: #fde047;
+  text-shadow:
+    -2px -2px 0 #451a03,
+    2px -2px 0 #451a03,
+    -2px 2px 0 #451a03,
+    2px 2px 0 #451a03,
+    0 -2px 0 #451a03,
+    0 2px 0 #451a03,
+    -2px 0 0 #451a03,
+    2px 0 0 #451a03,
+    0 4px 10px rgba(0, 0, 0, 0.6);
 }
 
 .felt-table {
@@ -399,8 +469,20 @@ body,
 }
 
 .portrait-vignette-mask {
-  -webkit-mask-image: radial-gradient(ellipse 48% 49% at 50% 47%, #000 50%, rgba(0, 0, 0, 0.45) 78%, transparent 98%);
-  mask-image: radial-gradient(ellipse 48% 49% at 50% 47%, #000 50%, rgba(0, 0, 0, 0.45) 78%, transparent 98%);
+  -webkit-mask-image: radial-gradient(
+    ellipse 46% 46% at 50% 44%,
+    #000 44%,
+    rgba(0, 0, 0, 0.72) 64%,
+    rgba(0, 0, 0, 0.16) 83%,
+    transparent 97%
+  );
+  mask-image: radial-gradient(
+    ellipse 46% 46% at 50% 44%,
+    #000 44%,
+    rgba(0, 0, 0, 0.72) 64%,
+    rgba(0, 0, 0, 0.16) 83%,
+    transparent 97%
+  );
 }
 
 @media (prefers-reduced-motion: reduce) {

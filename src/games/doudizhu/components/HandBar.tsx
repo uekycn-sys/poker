@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion';
 import { Card, sortCardsByPattern, sortCardsByRank } from '../engine';
 import { soundEngine } from '../../../shared/audio/soundEngine';
-import { PlayingCard, STAGE_CARD_WIDTHS } from '../../../shared/cards/PlayingCard';
+import { PlayingCard } from '../../../shared/cards/PlayingCard';
 import {
   clientToStagePoint,
   resolveCardStripIndex,
@@ -62,16 +62,16 @@ export const HandBar: React.FC = () => {
     [coachAdvice],
   );
 
-  // Dynamic virtual stage metrics matched to --card-lg-w (114px) across 100% stage width
-  const cardWidth = STAGE_CARD_WIDTHS.lg;
-  const availableWidth = Math.max(300, (measuredWidth > 0 ? measuredWidth : stageWidth - 24) - 4);
+  // Dynamic virtual stage metrics matched to scoped --card-lg-w (88px) across available HandBar width
+  const cardWidth = 88;
+  const availableWidth = Math.max(300, (measuredWidth > 0 ? measuredWidth : stageWidth - 266) - 4);
   const count = Math.max(1, sortedHand.length);
-  const idealVisibleStep = 66;
+  const idealVisibleStep = 54;
   const maxStep = count > 1 ? Math.floor((availableWidth - cardWidth) / (count - 1)) : cardWidth;
-  const visibleStep = Math.max(38, Math.min(idealVisibleStep, maxStep));
+  const visibleStep = Math.max(24, Math.min(idealVisibleStep, maxStep));
   const overlapPx = Math.max(8, cardWidth - visibleStep);
-  const liftSelected = -22;
-  const liftPreview = -12;
+  const liftSelected = -16;
+  const liftPreview = -9;
 
   const resolveIndexFromClient = useCallback(
     (clientX: number, clientY: number): number | null => {
@@ -162,7 +162,11 @@ export const HandBar: React.FC = () => {
   const previewMax = dragState ? Math.max(dragState.start, dragState.current) : -1;
 
   return (
-    <div ref={containerRef} className="relative flex w-full min-w-0 flex-col items-center">
+    <div
+      ref={containerRef}
+      style={{ '--card-lg-w': '88px', '--card-lg-h': '122px' } as React.CSSProperties}
+      className="relative flex w-full min-w-0 flex-col items-center"
+    >
       <AnimatePresence>
         {smartSelectionNotice && (
           <motion.div
@@ -178,7 +182,7 @@ export const HandBar: React.FC = () => {
 
       <div
         ref={stripRef}
-        className="flex max-w-full touch-none select-none items-end justify-center px-1 pt-5 pb-0.5"
+        className="flex max-w-full touch-none select-none items-end justify-center px-1 pt-6 pb-0.5"
       >
         {sortedHand.map((card: Card, index: number) => {
           const isSelected = selectedSet.has(card.id);

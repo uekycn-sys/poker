@@ -68,7 +68,7 @@ export const CardCounterBar: React.FC<CardCounterBarProps> = ({ onClose }) => {
   const jokerAlert = counts[Rank.BIG_JOKER] === 1 && counts[Rank.SMALL_JOKER] === 1;
 
   return (
-    <div className="hud-glass flex flex-col items-center gap-2 rounded-2xl border-2 border-amber-300/60 px-4 py-3 shadow-2xl">
+    <div className="ddz-hud-glass flex flex-col items-center gap-2 rounded-2xl border-2 border-amber-200/70 px-4 py-3 shadow-2xl">
       {/* Mode Switcher + Close */}
       <div className="flex w-full items-center justify-between gap-3 whitespace-nowrap">
         <span className="inline-flex items-center gap-1.5 text-base font-black text-amber-200">

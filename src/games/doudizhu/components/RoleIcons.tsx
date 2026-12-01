@@ -1,8 +1,10 @@
 import React, { useId, useState } from 'react';
-import youngLandlordImg from '../../../assets/images/ddz_young_landlord_1796089446825.jpg';
-import youngFarmerGirlImg from '../../../assets/images/ddz_young_farmer_girl_1796089447085.jpg';
-import youngFarmerBoyImg from '../../../assets/images/ddz_young_farmer_boy_1796089447512.jpg';
-import youngHeroImg from '../../../assets/images/ddz_young_hero_1796089447549.jpg';
+import { Clock } from 'lucide-react';
+import charLeftBoyImg from '../../../assets/images/ddz_char_left_boy_1796105796873.jpg';
+import charRightGirlImg from '../../../assets/images/ddz_char_right_girl_1796105798240.jpg';
+import charHeroModernImg from '../../../assets/images/ddz_char_hero_modern_1796105799550.jpg';
+import charLandlordModernImg from '../../../assets/images/ddz_char_landlord_modern_1796105799740.jpg';
+import { useChromaKeyImage } from '../utils/chromaKey';
 
 export type DoudizhuRole = 'landlord' | 'farmer' | 'pending';
 
@@ -20,16 +22,228 @@ const PORTRAIT_SIZES: Record<NonNullable<RolePortraitSvgProps['size']>, string> 
 };
 
 const ROLE_ALT: Record<DoudizhuRole, string> = {
-  landlord: '地主角色青春国风立绘',
-  farmer: '农民角色青春国风立绘',
-  pending: '牌手角色青春国风立绘',
+  landlord: '地主角色立绘',
+  farmer: '农民角色立绘',
+  pending: '牌手角色立绘',
 };
 
 export function getSeatPortraitSrc(seat: 0 | 1 | 2, role: DoudizhuRole): string {
-  if (seat === 0) return youngHeroImg;
-  if (role === 'landlord') return youngLandlordImg;
-  return seat === 2 ? youngFarmerGirlImg : youngFarmerBoyImg;
+  if (seat === 0) return charHeroModernImg;
+  if (role === 'landlord') return charLandlordModernImg;
+  return seat === 2 ? charLeftBoyImg : charRightGirlImg;
 }
+
+/**
+ * Iconic 3D Golden Alarm Clock Countdown Badge inspired by Happy Landlord.
+ */
+export const GoldenAlarmClock: React.FC<{
+  seconds?: number | string;
+  urgent?: boolean;
+  size?: 'sm' | 'md';
+  className?: string;
+}> = ({ seconds, urgent = false, size = 'md', className = '' }) => {
+  const dim = size === 'sm' ? 'h-10 w-10 text-base' : 'h-12 w-12 text-lg';
+
+  return (
+    <div
+      className={`relative inline-flex shrink-0 items-center justify-center select-none ${dim} ${
+        urgent ? 'siren-pulse' : ''
+      } ${className}`}
+      aria-label={seconds !== undefined ? `剩余 ${seconds} 秒` : '等待出牌'}
+    >
+      {/* Twin Silver-Gold Alarm Ears */}
+      <span
+        aria-hidden="true"
+        className={`absolute -top-1 left-0.5 h-3 w-3 rounded-full border shadow ${
+          urgent
+            ? 'border-rose-200 bg-gradient-to-br from-rose-300 to-rose-600'
+            : 'border-amber-100 bg-gradient-to-br from-slate-100 to-amber-300'
+        }`}
+      />
+      <span
+        aria-hidden="true"
+        className={`absolute -top-1 right-0.5 h-3 w-3 rounded-full border shadow ${
+          urgent
+            ? 'border-rose-200 bg-gradient-to-br from-rose-300 to-rose-600'
+            : 'border-amber-100 bg-gradient-to-br from-slate-100 to-amber-300'
+        }`}
+      />
+      {/* Metallic Clock Dial Body */}
+      <div
+        className={`relative z-10 flex h-full w-full items-center justify-center rounded-full border-2 font-mono tabular-nums font-black text-white shadow-[0_6px_16px_rgba(0,0,0,0.45),inset_0_2px_4px_rgba(255,255,255,0.65)] ${
+          urgent
+            ? 'border-rose-200 bg-gradient-to-b from-rose-400 via-rose-500 to-rose-700'
+            : 'border-amber-100 bg-gradient-to-b from-amber-300 via-amber-500 to-amber-700'
+        }`}
+      >
+        {seconds !== undefined ? (
+          <span className="drop-shadow-[0_1px_2px_rgba(69,26,3,0.9)]">{seconds}</span>
+        ) : (
+          <Clock className="h-5 w-5 text-white drop-shadow-[0_1px_2px_rgba(69,26,3,0.9)] animate-pulse" />
+        )}
+      </div>
+    </div>
+  );
+};
+
+interface ChromaCharacterFigureProps {
+  src: string;
+  alt: string;
+  role: DoudizhuRole;
+  isCurrentTurn: boolean;
+  isAlarm?: boolean;
+  className?: string;
+}
+
+const ChromaCharacterFigure: React.FC<ChromaCharacterFigureProps> = ({
+  src,
+  alt,
+  role,
+  isCurrentTurn,
+  isAlarm = false,
+  className = '',
+}) => {
+  const { resolvedSrc, isProcessed } = useChromaKeyImage(src);
+  const [imgFailed, setImgFailed] = useState(false);
+
+  if (imgFailed) {
+    return (
+      <div className={`flex items-center justify-center ${className}`}>
+        <RolePortraitSvg role={role} size="xl" />
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={resolvedSrc}
+      alt={alt}
+      referrerPolicy="no-referrer"
+      onError={() => setImgFailed(true)}
+      className={`h-full w-full object-contain object-bottom transition-opacity duration-200 ${
+        isProcessed ? 'opacity-100' : 'opacity-0'
+      } ${
+        isAlarm
+          ? 'drop-shadow-[0_0_16px_rgba(244,63,94,0.65)]'
+          : isCurrentTurn
+            ? 'drop-shadow-[0_0_18px_rgba(253,224,71,0.55)]'
+            : 'drop-shadow-[0_10px_18px_rgba(15,23,42,0.48)]'
+      } ${className}`}
+    />
+  );
+};
+
+interface OpponentTableFigureProps {
+  seat: 1 | 2;
+  role: DoudizhuRole;
+  isCurrentTurn: boolean;
+  isAlarm?: boolean;
+  className?: string;
+}
+
+/**
+ * Waist-up stylized 3D-anime character seated directly behind the curved table rim.
+ */
+export const OpponentTableFigure: React.FC<OpponentTableFigureProps> = ({
+  seat,
+  role,
+  isCurrentTurn,
+  isAlarm = false,
+  className = '',
+}) => {
+  const portraitSrc = getSeatPortraitSrc(seat, role);
+  const isLandlord = role === 'landlord';
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none select-none flex h-full w-full items-end justify-center transition-transform duration-300 ${
+        isCurrentTurn ? 'character-breathe scale-[1.03]' : 'scale-100'
+      } ${className}`}
+    >
+      {/* Subtle Cushioned Chair-Back Silhouette Behind Waist */}
+      <div className="absolute bottom-[6px] left-1/2 z-0 h-[62px] w-[86px] -translate-x-1/2 rounded-t-[24px] border-t-2 border-amber-100/30 bg-gradient-to-b from-[#d8a192]/70 via-[#b57a6b]/65 to-[#78483c]/60 shadow-inner" />
+
+      {/* Subtle Active-Turn / Landlord Warm Halo Behind Shoulders */}
+      {(isCurrentTurn || isLandlord) && (
+        <div
+          className={`absolute inset-x-4 top-5 bottom-8 rounded-full blur-xl transition-opacity duration-300 ${
+            isAlarm
+              ? 'bg-rose-400/40'
+              : isLandlord
+                ? 'bg-amber-300/40'
+                : 'bg-sky-200/35'
+          }`}
+        />
+      )}
+
+      <ChromaCharacterFigure
+        src={portraitSrc}
+        alt={ROLE_ALT[role]}
+        role={role}
+        isCurrentTurn={isCurrentTurn}
+        isAlarm={isAlarm}
+        className="relative z-10"
+      />
+    </div>
+  );
+};
+
+interface HeroTableFigureProps {
+  role: DoudizhuRole;
+  isCurrentTurn: boolean;
+  isAlarm?: boolean;
+  className?: string;
+}
+
+/**
+ * Waist-up protagonist standing in the bottom-left foreground beside the player's hand.
+ */
+export const HeroTableFigure: React.FC<HeroTableFigureProps> = ({
+  role,
+  isCurrentTurn,
+  isAlarm = false,
+  className = '',
+}) => {
+  const isLandlord = role === 'landlord';
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none select-none relative flex items-end justify-center transition-transform duration-300 ${
+        isCurrentTurn ? 'character-breathe scale-[1.02]' : 'scale-100'
+      } ${className}`}
+    >
+      {(isCurrentTurn || isLandlord) && (
+        <div
+          className={`absolute inset-x-4 top-6 bottom-6 rounded-full blur-xl ${
+            isAlarm
+              ? 'bg-rose-400/40'
+              : isLandlord
+                ? 'bg-amber-300/45'
+                : 'bg-sky-200/30'
+          }`}
+        />
+      )}
+
+      {/* Floating Landlord Cap Crest Perched Above Hero Head When Hero Is Landlord */}
+      {isLandlord && (
+        <div className="absolute top-[2px] left-1/2 z-20 -translate-x-1/2 drop-shadow-[0_4px_8px_rgba(0,0,0,0.65)]">
+          <RoleEmblemIcon role="landlord" className="h-7 w-7" />
+        </div>
+      )}
+
+      <ChromaCharacterFigure
+        src={charHeroModernImg}
+        alt="玩家本人立绘"
+        role={role}
+        isCurrentTurn={isCurrentTurn}
+        isAlarm={isAlarm}
+        className="relative z-10"
+      />
+    </div>
+  );
+};
 
 interface BackgroundRoleCharacterProps {
   seat?: 0 | 1 | 2;
@@ -37,14 +251,14 @@ interface BackgroundRoleCharacterProps {
   align: 'left' | 'right';
   isCurrentTurn: boolean;
   isAlarm?: boolean;
+  size?: number;
   width?: number;
   height?: number;
   className?: string;
 }
 
 /**
- * Hand-painted youthful character illustration anchored in the upper flank.
- * Pointer-events-none and edge-feathered so faces remain 100% clear above compact tags.
+ * Compact circular portrait medallion (kept for compatibility across auxiliary screens).
  */
 export const BackgroundRoleCharacter: React.FC<BackgroundRoleCharacterProps> = ({
   seat,
@@ -52,50 +266,51 @@ export const BackgroundRoleCharacter: React.FC<BackgroundRoleCharacterProps> = (
   align,
   isCurrentTurn,
   isAlarm = false,
-  width = 120,
-  height = 152,
+  size = 78,
   className = '',
 }) => {
   const [imgFailed, setImgFailed] = useState(false);
   const resolvedSeat: 0 | 1 | 2 = seat ?? (align === 'left' ? 2 : 1);
   const portraitSrc = getSeatPortraitSrc(resolvedSeat, role);
+  const { resolvedSrc } = useChromaKeyImage(portraitSrc);
+  const isLandlord = role === 'landlord';
 
-  const glowColor = isAlarm
-    ? 'bg-rose-500/30'
-    : isCurrentTurn
-      ? 'bg-amber-400/32'
-      : role === 'landlord'
-        ? 'bg-rose-500/16'
-        : role === 'farmer'
-          ? 'bg-emerald-400/16'
-          : 'bg-amber-200/10';
+  const ringBg = isAlarm
+    ? 'bg-gradient-to-br from-rose-300 via-rose-500 to-rose-800'
+    : isLandlord
+      ? 'bg-gradient-to-br from-amber-100 via-yellow-400 to-amber-600'
+      : role === 'farmer'
+        ? 'bg-gradient-to-br from-sky-200/85 via-blue-500/80 to-indigo-800'
+        : 'bg-gradient-to-br from-amber-200/45 via-slate-500/70 to-slate-800';
 
   return (
     <div
       aria-hidden="true"
-      className={`pointer-events-none select-none relative flex items-end justify-center transition-all duration-500 ${
-        isCurrentTurn ? 'opacity-100 scale-[1.03]' : 'opacity-88 scale-100'
+      className={`pointer-events-none select-none relative flex items-center justify-center transition-transform duration-300 ${
+        isCurrentTurn ? 'scale-[1.06]' : 'scale-100'
       } ${className}`}
-      style={{ width, height }}
+      style={{ width: size, height: size }}
     >
       <div
-        className={`absolute inset-x-2 bottom-3 top-4 rounded-full blur-xl transition-colors duration-500 ${glowColor}`}
-      />
-
-      <div className="character-breathe relative flex h-full w-full items-end justify-center">
-        {!imgFailed ? (
-          <img
-            src={portraitSrc}
-            alt={ROLE_ALT[role]}
-            referrerPolicy="no-referrer"
-            onError={() => setImgFailed(true)}
-            className="portrait-vignette-mask h-full w-full object-cover object-top"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center opacity-85">
-            <RolePortraitSvg role={role} size="xl" />
-          </div>
-        )}
+        className={`relative z-10 h-full w-full rounded-full p-[3px] ${ringBg} shadow-lg ${
+          isCurrentTurn ? 'ring-2 ring-amber-200/90' : ''
+        }`}
+      >
+        <div className="relative h-full w-full overflow-hidden rounded-full bg-gradient-to-b from-sky-200 to-blue-900">
+          {!imgFailed ? (
+            <img
+              src={resolvedSrc}
+              alt={ROLE_ALT[role]}
+              referrerPolicy="no-referrer"
+              onError={() => setImgFailed(true)}
+              className="h-full w-full scale-[1.15] object-cover object-top"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center">
+              <RolePortraitSvg role={role} size="lg" />
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -105,63 +320,30 @@ interface HeroRoleCharacterProps {
   role: DoudizhuRole;
   isCurrentTurn: boolean;
   isAlarm?: boolean;
+  size?: number;
   className?: string;
 }
 
-/**
- * Dedicated youthful protagonist portrait for the human player (Seat 0) in the bottom-left flank.
- */
 export const HeroRoleCharacter: React.FC<HeroRoleCharacterProps> = ({
   role,
   isCurrentTurn,
   isAlarm = false,
+  size = 54,
   className = '',
-}) => {
-  const [imgFailed, setImgFailed] = useState(false);
-
-  const glowColor = isAlarm
-    ? 'bg-rose-500/32'
-    : isCurrentTurn
-      ? 'bg-amber-400/34'
-      : role === 'landlord'
-        ? 'bg-rose-500/20'
-        : role === 'farmer'
-          ? 'bg-emerald-400/18'
-          : 'bg-amber-300/14';
-
-  return (
-    <div
-      aria-hidden="true"
-      className={`pointer-events-none select-none relative flex items-end justify-center transition-all duration-500 ${
-        isCurrentTurn ? 'opacity-100 scale-[1.04]' : 'opacity-92 scale-100'
-      } ${className}`}
-      style={{ width: 98, height: 122 }}
-    >
-      <div
-        className={`absolute inset-x-1.5 bottom-2 top-3 rounded-full blur-xl transition-colors duration-500 ${glowColor}`}
-      />
-      <div className="character-breathe relative flex h-full w-full items-end justify-center">
-        {!imgFailed ? (
-          <img
-            src={youngHeroImg}
-            alt="玩家本人青春国风立绘"
-            referrerPolicy="no-referrer"
-            onError={() => setImgFailed(true)}
-            className="portrait-vignette-mask h-full w-full object-cover object-top"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center opacity-90">
-            <RolePortraitSvg role={role} size="lg" />
-          </div>
-        )}
-      </div>
-    </div>
-  );
-};
+}) => (
+  <BackgroundRoleCharacter
+    seat={0}
+    role={role}
+    align="left"
+    isCurrentTurn={isCurrentTurn}
+    isAlarm={isAlarm}
+    size={size}
+    className={className}
+  />
+);
 
 /**
- * High-contrast, instantly recognizable portrait emblems for Landlord (red/gold silk melon cap + mustache)
- * and Farmer (emerald/sky woven wide-brim straw hat + towel + wheat).
+ * High-contrast, instantly recognizable portrait emblems for Landlord & Farmer.
  */
 export const RolePortraitSvg: React.FC<RolePortraitSvgProps> = ({
   role,
@@ -382,23 +564,23 @@ export const RoleBadge: React.FC<RoleBadgeProps> = ({ role, size = 'md', classNa
   const isFarmer = role === 'farmer';
 
   const toneClass = isLandlord
-    ? 'border-amber-300 bg-gradient-to-r from-rose-700 via-red-700 to-amber-700 text-amber-100 shadow-[0_2px_10px_rgba(220,38,38,0.45)]'
+    ? 'border-amber-200 bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500 text-amber-950 shadow-[0_2px_10px_rgba(250,204,21,0.55)]'
     : isFarmer
-      ? 'border-emerald-300/80 bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-700 text-white shadow-[0_2px_10px_rgba(16,185,129,0.35)]'
-      : 'border-slate-400/50 bg-slate-800/90 text-slate-200';
+      ? 'border-sky-200/80 bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-700 text-white shadow-[0_2px_10px_rgba(37,99,235,0.4)]'
+      : 'border-slate-300/50 bg-slate-800/85 text-slate-100';
 
   const sizeClass =
     size === 'lg'
       ? 'gap-2 px-3.5 py-1 text-base'
       : size === 'md'
         ? 'gap-1.5 px-3 py-1 text-base'
-        : 'gap-1.5 px-2.5 py-0.5 text-sm';
+        : 'gap-1 px-2 py-0.5 text-xs';
 
-  const iconSize = size === 'sm' ? 'h-4 w-4' : 'h-5 w-5';
+  const iconSize = size === 'sm' ? 'h-3.5 w-3.5' : 'h-4.5 w-4.5';
 
   return (
     <span
-      className={`inline-flex shrink-0 items-center rounded-full border font-black tracking-wide whitespace-nowrap ${toneClass} ${sizeClass} ${className}`}
+      className={`inline-flex shrink-0 items-center rounded-md border font-black tracking-wide whitespace-nowrap ${toneClass} ${sizeClass} ${className}`}
     >
       <RoleEmblemIcon role={role} className={iconSize} />
       <span>{isLandlord ? '地主' : isFarmer ? '农民' : '叫分中'}</span>
