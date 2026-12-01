@@ -22,10 +22,10 @@ interface PlayerSeatProps {
 function MiniCardStack({ count }: { count: number }) {
   return (
     <div className="relative flex shrink-0 items-center justify-center">
-      <div className="relative h-10 w-8">
+      <div className="relative h-11 w-9">
         <div className="absolute -left-0.5 -top-0.5 h-full w-full rounded-md border border-amber-300/45 bg-emerald-900 shadow" />
         <div className="relative flex h-full w-full items-center justify-center rounded-md border border-amber-300/80 bg-gradient-to-br from-emerald-800 via-emerald-950 to-black shadow-md">
-          <span className="font-mono tabular-nums text-sm font-black text-amber-200 drop-shadow">
+          <span className="font-mono tabular-nums text-base font-black text-amber-200 drop-shadow">
             {count}
           </span>
         </div>
@@ -67,7 +67,7 @@ export const PlayerSeat: React.FC<PlayerSeatProps> = ({
     >
       <div className="relative flex items-center">
         <div
-          className={`relative flex min-w-0 items-center gap-2.5 rounded-2xl border px-3 py-2 backdrop-blur-md transition-all ${cardTone} ${
+          className={`relative flex min-w-0 items-center gap-3 rounded-2xl border px-3.5 py-2 backdrop-blur-md transition-all ${cardTone} ${
             align === 'right' ? 'flex-row-reverse text-right' : 'flex-row text-left'
           }`}
         >
@@ -79,7 +79,7 @@ export const PlayerSeat: React.FC<PlayerSeatProps> = ({
             <RolePortraitSvg role={role} size="md" />
             {isAlarm && (
               <span
-                className="siren-pulse absolute -right-1.5 -top-1.5 flex h-5 items-center rounded-full border border-rose-200 bg-rose-600 px-1.5 text-[10px] font-black text-white shadow"
+                className="siren-pulse absolute -right-1.5 -top-1.5 flex h-5 items-center rounded-full border border-rose-200 bg-rose-600 px-1.5 text-xs font-black text-white shadow"
                 title="报牌警报"
               >
                 {cardCount === 1 ? '报单' : '报双'}
@@ -88,22 +88,22 @@ export const PlayerSeat: React.FC<PlayerSeatProps> = ({
           </div>
 
           {/* Name + Identity + Inline Thinking Indicator */}
-          <div className="min-w-0 max-w-[144px]">
+          <div className="min-w-0 max-w-[172px]">
             <div className={`flex items-center gap-1 ${align === 'right' ? 'justify-end' : ''}`}>
-              <span className="truncate text-sm font-black text-amber-50">{name}</span>
+              <span className="truncate text-base font-black text-amber-50">{name}</span>
             </div>
 
             <div
               className={`mt-1 flex items-center gap-1.5 ${align === 'right' ? 'justify-end' : ''}`}
             >
-              <RoleBadge role={role} size="sm" />
+              <RoleBadge role={role} size="md" />
               {doubleChoice && doubleChoice > 1 && (
-                <span className="shrink-0 rounded bg-rose-500/35 px-1.5 py-0.5 font-mono tabular-nums text-[10px] font-black text-rose-100">
+                <span className="shrink-0 rounded bg-rose-500/35 px-1.5 py-0.5 font-mono tabular-nums text-xs font-black text-rose-100">
                   ×{doubleChoice}
                 </span>
               )}
               {isThinking && (
-                <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-amber-300 animate-pulse">
+                <span className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-amber-300 animate-pulse">
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-300" />
                   <span>思考</span>
                 </span>
@@ -121,7 +121,7 @@ export const PlayerSeat: React.FC<PlayerSeatProps> = ({
               initial={{ opacity: 0, scale: 0.78, x: align === 'left' ? -6 : 6 }}
               animate={{ opacity: 1, scale: 1, x: 0 }}
               exit={{ opacity: 0, scale: 0.8 }}
-              className={`pointer-events-none absolute top-1/2 -translate-y-1/2 z-30 whitespace-nowrap rounded-xl border border-amber-200 bg-gradient-to-b from-amber-300 to-amber-500 px-3 py-1 text-sm font-black text-emerald-950 shadow-lg ${
+              className={`pointer-events-none absolute top-1/2 -translate-y-1/2 z-30 whitespace-nowrap rounded-xl border border-amber-200 bg-gradient-to-b from-amber-300 to-amber-500 px-3.5 py-1 text-base font-black text-emerald-950 shadow-lg ${
                 align === 'left' ? 'left-full ml-2.5' : 'right-full mr-2.5'
               }`}
             >
@@ -134,7 +134,7 @@ export const PlayerSeat: React.FC<PlayerSeatProps> = ({
       {/* Mingpai Open Hand (overlaid compactly below seat card without pushing down arena) */}
       {isMingpai && mingpaiSorted.length > 0 && (
         <div
-          className={`pointer-events-none absolute top-full mt-1.5 z-20 flex max-w-[272px] flex-wrap gap-y-1 rounded-xl border border-amber-400/35 bg-black/70 px-2 py-1.5 backdrop-blur-sm shadow-xl ${
+          className={`pointer-events-none absolute top-full mt-1.5 z-20 flex max-w-[330px] flex-wrap gap-y-1 rounded-xl border border-amber-400/35 bg-black/75 px-2.5 py-1.5 backdrop-blur-sm shadow-xl ${
             align === 'left' ? 'left-0' : 'right-0 justify-end'
           }`}
         >

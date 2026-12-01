@@ -11,13 +11,13 @@ import {
   MicOff,
   Play,
   Puzzle,
-  Sparkles,
   Volume2,
   VolumeX,
   ZoomIn,
 } from 'lucide-react';
 import { AIDifficulty } from '../engine';
 import { FullscreenButton } from '../../../shared/components';
+import { GameStageShell } from '../../../shared/stage';
 import { getRankTier, usePlayerStore } from '../../../shared/store/playerStore';
 import { useDoudizhuProfileStore } from '../store/doudizhuProfileStore';
 import { useDoudizhuGameStore } from '../store/doudizhuGameStore';
@@ -75,32 +75,27 @@ export const DoudizhuHub: React.FC<DoudizhuHubProps> = ({ onExitToLobby }) => {
     totalMatches > 0 ? Math.round(((springCount + antiSpringCount) / totalMatches) * 100) : 0;
 
   return (
-    <div className="@container/dhub casino-room-bg safe-area-pad min-h-[100svh] h-[100dvh] w-full overflow-y-auto overflow-x-hidden px-3 py-3 @md/dhub:px-6 @md/dhub:py-5">
-      <div className="mx-auto max-w-5xl space-y-4">
-        <header className="hud-glass flex flex-wrap items-center justify-between gap-2.5 rounded-2xl @md/dhub:rounded-3xl px-4 py-3 @md/dhub:px-5 @md/dhub:py-3.5">
-          <div className="flex min-w-0 items-center gap-2.5 @md/dhub:gap-3.5">
+    <GameStageShell theme="holdem">
+      <div className="flex h-full w-full flex-col justify-between overflow-y-auto px-5 py-3">
+        <header className="hud-glass flex shrink-0 items-center justify-between gap-3 rounded-2xl px-4 py-2.5">
+          <div className="flex min-w-0 items-center gap-3 whitespace-nowrap">
             <button
               type="button"
               onClick={onExitToLobby}
-              className="flex shrink-0 items-center gap-1 rounded-xl border border-amber-400/35 bg-amber-500/15 px-3 py-1.5 @md/dhub:px-3.5 @md/dhub:py-2 text-xs font-black text-amber-200 transition hover:bg-amber-500/25 cursor-pointer whitespace-nowrap"
+              className="flex shrink-0 items-center gap-1.5 rounded-xl border border-amber-400/35 bg-amber-500/15 px-3.5 py-2 text-sm font-black text-amber-200 transition hover:bg-amber-500/25 cursor-pointer"
             >
               <ArrowLeft className="h-4 w-4" /> 返回棋牌大厅
             </button>
-            <div className="min-w-0">
-              <div className="hidden @md/dhub:inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/15 px-3 py-0.5 text-xs font-bold text-amber-300">
-                <Sparkles className="h-3.5 w-3.5" /> 欢乐斗地主 · AI 实时教练专区
-              </div>
-              <h1 className="mt-0.5 @md/dhub:mt-1 truncate text-base @sm/dhub:text-xl @lg/dhub:text-2xl font-black tracking-wide text-amber-50 whitespace-nowrap">
-                欢乐斗地主 · 大师训练营
-              </h1>
-            </div>
+            <h1 className="truncate text-xl font-black tracking-wide text-amber-50">
+              欢乐斗地主 · 大师训练营
+            </h1>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 @md/dhub:gap-2">
+          <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
             <button
               type="button"
               onClick={toggleSfx}
-              className="flex items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-2.5 py-1.5 @md/dhub:px-3 @md/dhub:py-2 text-xs font-bold text-amber-100 hover:bg-white/10 cursor-pointer whitespace-nowrap"
+              className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm font-bold text-amber-100 hover:bg-white/10 cursor-pointer"
             >
               {sfxEnabled ? (
                 <Volume2 className="h-4 w-4 text-emerald-300" />
@@ -112,7 +107,7 @@ export const DoudizhuHub: React.FC<DoudizhuHubProps> = ({ onExitToLobby }) => {
             <button
               type="button"
               onClick={toggleVoice}
-              className="flex items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-2.5 py-1.5 @md/dhub:px-3 @md/dhub:py-2 text-xs font-bold text-amber-100 hover:bg-white/10 cursor-pointer whitespace-nowrap"
+              className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm font-bold text-amber-100 hover:bg-white/10 cursor-pointer"
             >
               {voiceEnabled ? (
                 <Megaphone className="h-4 w-4 text-emerald-300" />
@@ -124,7 +119,7 @@ export const DoudizhuHub: React.FC<DoudizhuHubProps> = ({ onExitToLobby }) => {
             <button
               type="button"
               onClick={toggleLargeCardFont}
-              className={`flex items-center gap-1 rounded-xl border px-2.5 py-1.5 @md/dhub:px-3 @md/dhub:py-2 text-xs font-bold cursor-pointer whitespace-nowrap ${
+              className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-bold cursor-pointer ${
                 largeCardFont
                   ? 'border-amber-300/70 bg-amber-400/20 text-amber-200'
                   : 'border-white/15 bg-white/5 text-amber-100 hover:bg-white/10'
@@ -133,23 +128,23 @@ export const DoudizhuHub: React.FC<DoudizhuHubProps> = ({ onExitToLobby }) => {
               <ZoomIn className="h-4 w-4 text-amber-300" />
               大字
             </button>
-            <FullscreenButton compact showLabel />
+            <FullscreenButton showLabel />
           </div>
         </header>
 
-        <section className="grid gap-3 grid-cols-1 @md/dhub:grid-cols-3">
-          <div className="rounded-2xl @md/dhub:rounded-3xl border border-amber-400/25 bg-emerald-950/75 p-4 @md/dhub:p-5 shadow-xl backdrop-blur">
+        <section className="grid grid-cols-3 gap-3.5 my-2.5">
+          <div className="rounded-2xl border border-amber-400/25 bg-emerald-950/75 p-4 shadow-xl backdrop-blur">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-emerald-200/75">俱乐部段位</span>
+              <span className="text-xs font-bold text-emerald-200/80">俱乐部段位</span>
               <Award className="h-5 w-5" style={{ color: tier.badgeColor }} />
             </div>
-            <div className="mt-2 flex items-baseline gap-2">
+            <div className="mt-1.5 flex items-baseline gap-2">
               <span className="text-2xl font-black" style={{ color: tier.badgeColor }}>
                 {tier.name}
               </span>
-              <span className="font-mono tabular-nums text-sm text-amber-100/80">{rankPoints} 积分</span>
+              <span className="font-mono tabular-nums text-sm text-amber-100/85">{rankPoints} 积分</span>
             </div>
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-black/40">
+            <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-black/40">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-amber-500 to-amber-300"
                 style={{ width: `${tier.progress}%` }}
@@ -157,48 +152,48 @@ export const DoudizhuHub: React.FC<DoudizhuHubProps> = ({ onExitToLobby }) => {
             </div>
           </div>
 
-          <div className="rounded-2xl @md/dhub:rounded-3xl border border-amber-400/25 bg-emerald-950/75 p-4 @md/dhub:p-5 shadow-xl backdrop-blur">
+          <div className="rounded-2xl border border-amber-400/25 bg-emerald-950/75 p-4 shadow-xl backdrop-blur">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-emerald-200/75">通用金币 / 欢乐豆</span>
+              <span className="text-xs font-bold text-emerald-200/80">通用金币 / 欢乐豆</span>
               <Coins className="h-5 w-5 text-amber-300" />
             </div>
-            <div className="mt-2 font-mono tabular-nums text-3xl font-black text-amber-300">
+            <div className="mt-1.5 font-mono tabular-nums text-3xl font-black text-amber-300">
               {chips.toLocaleString()}
             </div>
-            <div className="mt-2 text-xs text-emerald-200/70">
-              低于 1,000 自动触发每日破产补助 (+3,000)
+            <div className="mt-1.5 text-xs text-emerald-200/75">
+              低于 1,000 自动触发破产补助 (+3,000)
             </div>
           </div>
 
-          <div className="rounded-2xl @md/dhub:rounded-3xl border border-amber-400/25 bg-emerald-950/75 p-4 @md/dhub:p-5 shadow-xl backdrop-blur">
+          <div className="rounded-2xl border border-amber-400/25 bg-emerald-950/75 p-4 shadow-xl backdrop-blur">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-emerald-200/75">斗地主实战战绩</span>
+              <span className="text-xs font-bold text-emerald-200/80">斗地主实战战绩</span>
               <Flame className="h-5 w-5 text-rose-400" />
             </div>
-            <div className="mt-2 grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-xl bg-black/30 py-2">
+            <div className="mt-1.5 grid grid-cols-3 gap-2 text-center">
+              <div className="rounded-xl bg-black/30 py-1.5">
                 <div className="font-mono tabular-nums text-lg font-black text-amber-100">{totalMatches}</div>
-                <div className="text-[11px] text-emerald-200/70">总局数</div>
+                <div className="text-xs text-emerald-200/75">总局数</div>
               </div>
-              <div className="rounded-xl bg-black/30 py-2">
+              <div className="rounded-xl bg-black/30 py-1.5">
                 <div className="font-mono tabular-nums text-lg font-black text-emerald-300">{winRate}%</div>
-                <div className="text-[11px] text-emerald-200/70">胜率</div>
+                <div className="text-xs text-emerald-200/75">胜率</div>
               </div>
-              <div className="rounded-xl bg-black/30 py-2">
+              <div className="rounded-xl bg-black/30 py-1.5">
                 <div className="font-mono tabular-nums text-lg font-black text-amber-300">{springRate}%</div>
-                <div className="text-[11px] text-emerald-200/70">春天率</div>
+                <div className="text-xs text-emerald-200/75">春天率</div>
               </div>
             </div>
           </div>
         </section>
 
-        <section className="rounded-2xl @md/dhub:rounded-3xl border border-amber-300/35 bg-black/35 p-4 @md/dhub:p-5 shadow-2xl backdrop-blur-md">
-          <div className="grid gap-4 @md/dhub:gap-5 grid-cols-1 @lg/dhub:grid-cols-[1.15fr_1fr] items-stretch">
+        <section className="rounded-2xl border border-amber-300/35 bg-black/35 p-4 shadow-2xl backdrop-blur-md">
+          <div className="grid grid-cols-[1.15fr_1fr] gap-5 items-stretch">
             <div>
-              <h2 className="flex items-center gap-2 text-sm font-black text-amber-200">
+              <h2 className="flex items-center gap-2 text-base font-black text-amber-200">
                 <Brain className="h-4 w-4 text-amber-300" /> 选择 AI 对手强度
               </h2>
-              <div className="mt-3 space-y-2.5">
+              <div className="mt-2.5 grid grid-cols-3 gap-2.5">
                 {DIFFICULTY_OPTIONS.map((opt) => {
                   const active = difficulty === opt.id;
                   return (
@@ -206,31 +201,29 @@ export const DoudizhuHub: React.FC<DoudizhuHubProps> = ({ onExitToLobby }) => {
                       key={opt.id}
                       type="button"
                       onClick={() => setDifficulty(opt.id)}
-                      className={`w-full rounded-2xl border p-3.5 text-left transition cursor-pointer ${
+                      className={`flex flex-col justify-between rounded-2xl border p-3 text-left transition cursor-pointer ${
                         active
-                          ? 'border-amber-300 bg-amber-400/15 shadow-lg'
+                          ? 'border-amber-300 bg-amber-400/18 shadow-lg'
                           : 'border-white/10 bg-white/5 hover:bg-white/10'
                       }`}
                     >
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between gap-1">
                         <span className="text-sm font-black text-amber-100">{opt.title}</span>
                         {active && (
-                          <span className="rounded-full bg-amber-400 px-2 py-0.5 text-[10px] font-black text-emerald-950">
-                            已选择
-                          </span>
+                          <span className="text-xs font-black text-amber-300">已选</span>
                         )}
                       </div>
-                      <p className="mt-1 text-xs text-emerald-200/75">{opt.desc}</p>
+                      <p className="mt-1.5 text-xs leading-snug text-emerald-200/80">{opt.desc}</p>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            <div className="flex flex-col justify-between">
+            <div className="flex flex-col justify-between gap-3">
               <div>
-                <h2 className="text-sm font-black text-amber-200">选择场次底分</h2>
-                <div className="mt-3 grid grid-cols-3 gap-2.5">
+                <h2 className="text-base font-black text-amber-200">选择场次底分</h2>
+                <div className="mt-2.5 grid grid-cols-3 gap-2.5">
                   {ROOM_TIERS.map((room) => {
                     const active = baseScore === room.baseScore;
                     return (
@@ -238,17 +231,17 @@ export const DoudizhuHub: React.FC<DoudizhuHubProps> = ({ onExitToLobby }) => {
                         key={room.baseScore}
                         type="button"
                         onClick={() => setBaseScore(room.baseScore)}
-                        className={`rounded-2xl border p-3 text-center transition cursor-pointer ${
+                        className={`rounded-2xl border p-2.5 text-center transition cursor-pointer ${
                           active
                             ? 'border-amber-300 bg-amber-400/20 shadow-lg'
                             : 'border-white/10 bg-white/5 hover:bg-white/10'
                         }`}
                       >
-                        <div className="text-xs font-bold text-emerald-200/80">{room.name}</div>
-                        <div className="mt-1 font-mono tabular-nums text-lg font-black text-amber-300">
+                        <div className="text-xs font-bold text-emerald-200/85">{room.name}</div>
+                        <div className="mt-0.5 font-mono tabular-nums text-xl font-black text-amber-300">
                           {room.baseScore}
                         </div>
-                        <div className="text-[10px] text-emerald-200/60">底分</div>
+                        <div className="text-xs text-emerald-200/65">底分</div>
                       </button>
                     );
                   })}
@@ -256,11 +249,11 @@ export const DoudizhuHub: React.FC<DoudizhuHubProps> = ({ onExitToLobby }) => {
               </div>
 
               <motion.button
-                whileHover={{ scale: 1.015 }}
-                whileTap={{ scale: 0.985 }}
+                whileHover={{ scale: 1.01 }}
+                whileTap={{ scale: 0.99 }}
                 type="button"
                 onClick={() => startMatch()}
-                className="game-btn-gold mt-5 flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-base @md/dhub:text-lg font-black cursor-pointer"
+                className="game-btn-gold flex w-full items-center justify-center gap-2 rounded-2xl py-3 text-lg font-black cursor-pointer"
               >
                 <Play className="h-5 w-5 fill-current" /> 开始对局 · 实战训练
               </motion.button>
@@ -268,44 +261,44 @@ export const DoudizhuHub: React.FC<DoudizhuHubProps> = ({ onExitToLobby }) => {
           </div>
         </section>
 
-        <section className="grid gap-3 grid-cols-1 @md/dhub:grid-cols-2">
+        <section className="mt-2.5 grid grid-cols-2 gap-3.5">
           <button
             type="button"
             onClick={openPuzzlesScreen}
-            className="group rounded-2xl @md/dhub:rounded-3xl border border-emerald-400/35 bg-emerald-950/70 p-4 @md/dhub:p-5 text-left transition hover:border-amber-300/60 hover:bg-emerald-900/70 cursor-pointer"
+            className="group rounded-2xl border border-emerald-400/35 bg-emerald-950/70 p-4 text-left transition hover:border-amber-300/60 hover:bg-emerald-900/70 cursor-pointer"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-base font-black text-amber-200 group-hover:text-amber-300">
                 <Puzzle className="h-5 w-5 text-emerald-300" /> 残局大师闯关
               </div>
-              <span className="shrink-0 rounded-full bg-emerald-500/20 px-3 py-0.5 font-mono tabular-nums text-xs font-bold text-emerald-300">
+              <span className="shrink-0 font-mono tabular-nums text-sm font-bold text-emerald-300">
                 已通关 {clearedPuzzles.length} / 10
               </span>
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-emerald-200/80">
-              10 道经过 Alpha-Beta 引擎严格验证的经典斗地主残局（双王拆打、诱敌出炸、让牌控场、精确算张）。点击立即挑战 →
+            <p className="mt-1.5 text-xs leading-relaxed text-emerald-200/85">
+              10 道经过 Alpha-Beta 引擎严格验证的经典斗地主残局（双王拆打、诱敌出炸、让牌控场）。
             </p>
           </button>
 
           <button
             type="button"
             onClick={() => openReplayScreen()}
-            className="group rounded-2xl @md/dhub:rounded-3xl border border-amber-400/35 bg-emerald-950/70 p-4 @md/dhub:p-5 text-left transition hover:border-amber-300/60 hover:bg-emerald-900/70 cursor-pointer"
+            className="group rounded-2xl border border-amber-400/35 bg-emerald-950/70 p-4 text-left transition hover:border-amber-300/60 hover:bg-emerald-900/70 cursor-pointer"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-base font-black text-amber-200 group-hover:text-amber-300">
                 <History className="h-5 w-5 text-amber-300" /> 上帝视角牌谱复盘
               </div>
-              <span className="shrink-0 rounded-full bg-amber-400/20 px-3 py-0.5 font-mono tabular-nums text-xs font-bold text-amber-300">
+              <span className="shrink-0 font-mono tabular-nums text-sm font-bold text-amber-300">
                 已保存 {recentMatches.length} / 10 局
               </span>
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-emerald-200/80">
-              三家明牌复盘最近 10 局实战牌谱，高亮 1~3 处关键失误并支持“从此处重新开打”。点击查看 →
+            <p className="mt-1.5 text-xs leading-relaxed text-emerald-200/85">
+              三家明牌复盘最近 10 局实战牌谱，高亮关键失误并支持“从此处重新开打”。
             </p>
           </button>
         </section>
       </div>
-    </div>
+    </GameStageShell>
   );
 };

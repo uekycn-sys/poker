@@ -142,10 +142,10 @@ export const ActionTicker: React.FC<ActionTickerProps> = ({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="hud-glass inline-flex max-w-[236px] items-center gap-1.5 rounded-xl border border-amber-300/30 bg-black/75 px-2.5 py-1 text-[11px] font-bold text-amber-100 shadow-lg hover:border-amber-300/60 cursor-pointer"
+          className="hud-glass inline-flex max-w-[260px] items-center gap-1.5 rounded-xl border border-amber-300/30 bg-black/75 px-3 py-1.5 text-xs font-bold text-amber-100 shadow-lg hover:border-amber-300/60 cursor-pointer"
           title="展开本手牌行动流水"
         >
-          <ScrollText className="h-3.5 w-3.5 shrink-0 text-amber-300" />
+          <ScrollText className="h-4 w-4 shrink-0 text-amber-300" />
           <span className="shrink-0 font-black tabular-nums-strict text-amber-300">
             流水({totalActions})
           </span>
@@ -159,16 +159,16 @@ export const ActionTicker: React.FC<ActionTickerProps> = ({
           <ChevronUp className="h-3.5 w-3.5 shrink-0 text-amber-200/80" />
         </button>
       ) : (
-        <div className="hud-glass w-[236px] rounded-2xl border border-amber-300/30 bg-black/80 shadow-2xl backdrop-blur-md">
+        <div className="hud-glass w-[256px] rounded-2xl border border-amber-300/30 bg-black/80 shadow-2xl backdrop-blur-md">
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="flex w-full items-center justify-between gap-2 rounded-t-2xl border-b border-white/10 px-2.5 py-1.5 text-left cursor-pointer hover:bg-white/5"
+            className="flex w-full items-center justify-between gap-2 rounded-t-2xl border-b border-white/10 px-3 py-1.5 text-left cursor-pointer hover:bg-white/5"
           >
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-black text-amber-200">
+            <span className="inline-flex items-center gap-1.5 text-xs font-black text-amber-200">
               <ScrollText className="h-3.5 w-3.5 text-amber-300" />
               实时行动流水
-              <span className="rounded bg-white/10 px-1 font-mono tabular-nums-strict text-[9px] text-emerald-200">
+              <span className="rounded bg-white/10 px-1.5 font-mono tabular-nums-strict text-[11px] text-emerald-200">
                 {totalActions}
               </span>
             </span>
@@ -177,7 +177,7 @@ export const ActionTicker: React.FC<ActionTickerProps> = ({
 
           <div
             ref={scrollRef}
-            className="max-h-[96px] space-y-1 overflow-y-auto px-2.5 py-1.5 text-[10px] leading-snug"
+            className="max-h-[104px] space-y-1 overflow-y-auto px-3 py-1.5 text-xs leading-snug"
           >
             {groups.length === 0 ? (
               <div className="text-slate-400">盲注已投入，等待首位玩家行动...</div>
@@ -185,16 +185,16 @@ export const ActionTicker: React.FC<ActionTickerProps> = ({
               groups.map((grp) => (
                 <div key={grp.street} className="space-y-0.5">
                   <div className="flex items-center gap-1.5">
-                    <span className="rounded bg-amber-400/20 px-1.5 py-0.2 text-[9px] font-black text-amber-300">
+                    <span className="rounded bg-amber-400/20 px-1.5 py-0.2 text-[11px] font-black text-amber-300">
                       {grp.labelZh}
                     </span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[10px]">
+                  <div className="flex flex-wrap items-center gap-x-1 gap-y-0.5 text-xs">
                     {grp.items.map((item, idx) => (
                       <React.Fragment key={item.seq}>
                         {idx > 0 && <span className="text-slate-500">→</span>}
                         <span className={`font-bold tabular-nums-strict ${TONE_CLASS[item.tone]}`}>
-                          <span className="font-mono text-[9px] text-amber-300/85">
+                          <span className="font-mono text-[11px] text-amber-300/85">
                             {item.position}
                           </span>{' '}
                           {item.playerName} {item.actionText}

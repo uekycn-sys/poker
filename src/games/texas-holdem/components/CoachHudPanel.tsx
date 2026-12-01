@@ -42,15 +42,15 @@ export const CoachHudPanel: React.FC<CoachHudPanelProps> = ({
   if (!hudEnabled) return null;
 
   return (
-    <aside className="hud-glass flex h-full max-h-full w-[300px] shrink-0 flex-col gap-2.5 overflow-y-auto rounded-2xl p-3.5 shadow-2xl">
-      <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
+    <aside className="hud-glass flex h-full max-h-full w-[310px] shrink-0 flex-col gap-2 overflow-y-auto rounded-2xl p-3 shadow-2xl">
+      <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-1.5">
         <div className="flex items-center gap-2">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-amber-300/50 bg-amber-400/15">
             <BrainCircuit className="h-4 w-4 text-amber-300" />
           </div>
           <div>
-            <h2 className="text-sm font-black text-amber-100">职业 GTO 教练 HUD</h2>
-            <p className="text-[10px] tabular-nums-strict text-emerald-200/70">
+            <h2 className="text-base font-black text-amber-100">职业 GTO 教练 HUD</h2>
+            <p className="text-xs tabular-nums-strict text-emerald-200/75">
               {analysis
                 ? `蒙特卡洛计算 ${analysis.computeMs.toFixed(0)}ms`
                 : '实时胜率 · 底池赔率 · 剥削建议'}
@@ -62,7 +62,7 @@ export const CoachHudPanel: React.FC<CoachHudPanelProps> = ({
           <button
             type="button"
             onClick={onOpenMatrix}
-            className="inline-flex items-center gap-1 rounded-xl border border-amber-300/40 bg-amber-400/15 px-2.5 py-1.5 text-[11px] font-black text-amber-200 transition hover:bg-amber-400/25 cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-xl border border-amber-300/40 bg-amber-400/15 px-2.5 py-1 text-xs font-black text-amber-200 transition hover:bg-amber-400/25 cursor-pointer"
           >
             <Grid3X3 className="h-3.5 w-3.5" /> 范围图
           </button>
@@ -82,22 +82,22 @@ export const CoachHudPanel: React.FC<CoachHudPanelProps> = ({
       {outsQuizLocked ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-amber-400/40 bg-amber-500/10 p-6 text-center">
           <EyeOff className="h-8 w-8 text-amber-300" />
-          <div className="mt-2 text-sm font-black text-amber-200">
+          <div className="mt-2 text-base font-black text-amber-200">
             Outs 盲测训练进行中
           </div>
-          <p className="mt-1 text-xs text-emerald-100/80">
+          <p className="mt-1 text-sm text-emerald-100/80">
             为防止作弊，实时数学面板与补牌数已临时锁定隐藏，请先完成 8 秒盲测作答！
           </p>
         </div>
       ) : loading ? (
-        <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-white/10 bg-black/35 py-8 text-xs text-emerald-200/75">
+        <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-white/10 bg-black/35 py-8 text-sm text-emerald-200/75">
           <Calculator className="h-6 w-6 animate-pulse text-amber-300" />
           <span>正在后台 Worker 执行 ≥1,200 次蒙特卡洛胜率推演...</span>
         </div>
       ) : !analysis ? (
-        <div className="rounded-2xl border border-white/10 bg-black/35 p-4 text-xs leading-relaxed text-emerald-200/75">
+        <div className="rounded-2xl border border-white/10 bg-black/35 p-4 text-sm leading-relaxed text-emerald-200/80">
           轮到你行动时，教练将自动计算：
-          <ul className="mt-2 list-disc space-y-1 pl-4 text-[11px]">
+          <ul className="mt-2 list-disc space-y-1.5 pl-4 text-xs">
             <li>当前手牌真实胜率（Equity）与底池赔率对比</li>
             <li>翻牌/转牌听牌精准 Outs 与 2-4 法则成牌率</li>
             <li>SPR 控池深度、隐含赔率及对手风格剥削策略</li>
@@ -106,7 +106,7 @@ export const CoachHudPanel: React.FC<CoachHudPanelProps> = ({
             <button
               type="button"
               onClick={onOpenMatrix}
-              className="mt-3 w-full rounded-xl border border-amber-300/35 bg-amber-400/10 py-2 text-xs font-black text-amber-200 hover:bg-amber-400/20 cursor-pointer"
+              className="mt-3 w-full rounded-xl border border-amber-300/35 bg-amber-400/10 py-2 text-sm font-black text-amber-200 hover:bg-amber-400/20 cursor-pointer"
             >
               立即查看 13×13 GTO 翻前矩阵
             </button>
@@ -115,38 +115,38 @@ export const CoachHudPanel: React.FC<CoachHudPanelProps> = ({
       ) : (
         <>
           {/* Equity vs Pot Odds Comparison */}
-          <div className="rounded-2xl border border-white/10 bg-black/40 p-3">
-            <div className="flex items-center justify-between text-xs">
+          <div className="rounded-2xl border border-white/10 bg-black/40 p-2.5">
+            <div className="flex items-center justify-between text-sm">
               <span className="font-bold text-emerald-200">当前胜率 (Equity)</span>
               <span className="font-mono tabular-nums-strict text-base font-black text-emerald-300">
                 {analysis.heroEquityPct}%
               </span>
             </div>
-            <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-900">
+            <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-900">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-300"
                 style={{ width: `${Math.min(100, analysis.heroEquityPct)}%` }}
               />
             </div>
 
-            <div className="mt-3 flex items-center justify-between text-xs">
+            <div className="mt-2 flex items-center justify-between text-sm">
               <span className="font-bold text-amber-200/90">
                 跟注门槛 (Pot Odds)
               </span>
-              <span className="font-mono tabular-nums-strict text-sm font-black text-amber-300">
+              <span className="font-mono tabular-nums-strict text-xs font-black text-amber-300">
                 {analysis.toCall > 0
                   ? `${analysis.potOddsPct}% (需补 ${formatChipsOrBb(analysis.toCall, bigBlind, displayInBb)})`
                   : '0% (免费看牌)'}
               </span>
             </div>
-            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-900">
+            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-900">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-amber-500 to-rose-400 transition-all duration-300"
                 style={{ width: `${Math.min(100, analysis.potOddsPct)}%` }}
               />
             </div>
 
-            <div className="mt-2.5 flex items-center justify-between text-[11px] tabular-nums-strict text-emerald-200/75">
+            <div className="mt-2 flex items-center justify-between text-xs tabular-nums-strict text-emerald-200/80">
               <span>底池: {formatChipsOrBb(analysis.potSize, bigBlind, displayInBb)}</span>
               <span className="rounded-md bg-white/10 px-2 py-0.5 font-mono tabular-nums-strict font-bold text-sky-200">
                 SPR {analysis.spr}
@@ -156,7 +156,7 @@ export const CoachHudPanel: React.FC<CoachHudPanelProps> = ({
 
           {/* Range, Board Texture & Position Tags */}
           {(analysis.boardTexture || analysis.opponentRangeSummaryZh || analysis.isIp !== undefined) && (
-            <div className="space-y-1.5 rounded-2xl border border-white/10 bg-black/35 p-2.5 text-[10px]">
+            <div className="space-y-1 rounded-2xl border border-white/10 bg-black/35 p-2 text-xs">
               <div className="flex flex-wrap items-center gap-1">
                 {analysis.isIp !== undefined && (
                   <span
@@ -179,7 +179,7 @@ export const CoachHudPanel: React.FC<CoachHudPanelProps> = ({
                 ))}
               </div>
               {analysis.opponentRangeSummaryZh && (
-                <div className="text-[10px] leading-snug text-amber-100/85">
+                <div className="text-xs leading-snug text-amber-100/85">
                   <span className="font-bold text-amber-300">推断对手范围：</span>
                   {analysis.opponentRangeSummaryZh}
                 </div>
@@ -191,14 +191,14 @@ export const CoachHudPanel: React.FC<CoachHudPanelProps> = ({
           {analysis.outs.totalOuts > 0 && (
             <div className="rounded-2xl border border-sky-400/30 bg-sky-500/10 p-3">
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1 text-xs font-black text-sky-200">
-                  <Sparkles className="h-3.5 w-3.5" /> 听牌补牌 (Outs)
+                <span className="inline-flex items-center gap-1 text-sm font-black text-sky-200">
+                  <Sparkles className="h-4 w-4" /> 听牌补牌 (Outs)
                 </span>
-                <span className="font-mono tabular-nums-strict text-sm font-black text-sky-300">
+                <span className="font-mono tabular-nums-strict text-base font-black text-sky-300">
                   {analysis.outs.totalOuts} 张 ({analysis.outs.ruleOf2And4Pct}%)
                 </span>
               </div>
-              <p className="mt-1 text-[11px] leading-relaxed text-sky-100/85">
+              <p className="mt-1 text-xs leading-relaxed text-sky-100/85">
                 {analysis.outs.summaryZh}
               </p>
             </div>
@@ -207,21 +207,21 @@ export const CoachHudPanel: React.FC<CoachHudPanelProps> = ({
           {/* Recommended Action + Chinese Explanation */}
           <div className="rounded-2xl border border-amber-400/40 bg-gradient-to-br from-amber-500/15 to-emerald-950/60 p-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1 text-xs font-black text-amber-300">
-                <Target className="h-3.5 w-3.5" /> GTO 推荐动作
+              <span className="inline-flex items-center gap-1 text-sm font-black text-amber-300">
+                <Target className="h-4 w-4" /> GTO 推荐动作
               </span>
-              <span className="rounded-lg bg-amber-400 px-2 py-0.5 text-xs font-black text-emerald-950">
+              <span className="rounded-lg bg-amber-400 px-2.5 py-0.5 text-sm font-black text-emerald-950">
                 {analysis.recommendedLabelZh}
               </span>
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-amber-50/95">
+            <p className="mt-2 text-sm leading-relaxed text-amber-50/95">
               {analysis.explanationZh}
             </p>
           </div>
 
           {/* Implied Odds & Exploitative Note */}
-          <div className="space-y-2 text-[11px]">
-            <div className="rounded-xl border border-white/10 bg-black/35 p-2.5 text-emerald-100/80">
+          <div className="space-y-2 text-xs">
+            <div className="rounded-xl border border-white/10 bg-black/35 p-2.5 text-emerald-100/85">
               <div className="mb-0.5 flex items-center gap-1 font-bold text-emerald-300">
                 <Lightbulb className="h-3.5 w-3.5" /> 隐含赔率与控池提示
               </div>

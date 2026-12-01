@@ -12,15 +12,15 @@
   --stage-w: 1280px;
   --stage-h: 720px;
 
-  /* PlayingCard dimensions (calibrated for 1280x720 virtual stage & fluid lobby) */
-  --card-xs-w: 38px;
-  --card-xs-h: 52px;
-  --card-sm-w: 50px;
-  --card-sm-h: 70px;
-  --card-md-w: 66px;
-  --card-md-h: 94px;
-  --card-lg-w: 90px;
-  --card-lg-h: 128px;
+  /* PlayingCard dimensions (calibrated for landscape stage & clear legibility) */
+  --card-xs-w: 44px;
+  --card-xs-h: 62px;
+  --card-sm-w: 58px;
+  --card-sm-h: 82px;
+  --card-md-w: 78px;
+  --card-md-h: 110px;
+  --card-lg-w: 106px;
+  --card-lg-h: 150px;
 
   /* Safe-area insets */
   --sat: env(safe-area-inset-top, 0px);
@@ -32,16 +32,16 @@
   text-size-adjust: 100%;
 }
 
-/* Lock card dimensions inside the 1280x720 Virtual Stage */
+/* Lock card dimensions inside the Landscape Virtual Stage */
 [data-stage-shell="true"] {
-  --card-xs-w: 38px;
-  --card-xs-h: 52px;
-  --card-sm-w: 50px;
-  --card-sm-h: 70px;
-  --card-md-w: 66px;
-  --card-md-h: 94px;
-  --card-lg-w: 90px;
-  --card-lg-h: 128px;
+  --card-xs-w: 44px;
+  --card-xs-h: 62px;
+  --card-sm-w: 58px;
+  --card-sm-h: 82px;
+  --card-md-w: 78px;
+  --card-md-h: 110px;
+  --card-lg-w: 106px;
+  --card-lg-h: 150px;
 }
 
 html,

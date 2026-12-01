@@ -1,6 +1,5 @@
 import React, { useCallback } from 'react';
 import { useStage } from './StageContext';
-import { STAGE_HEIGHT, STAGE_WIDTH } from './types';
 
 export type StageTheme = 'doudizhu' | 'holdem' | 'emerald';
 
@@ -19,10 +18,10 @@ const BLEED_THEME_CLASSES: Record<StageTheme, string> = {
 };
 
 /**
- * Dual-Layer Bleed-Contain Virtual Stage Shell:
- * 1. Bottom Full-Bleed Layer: fills the entire viewport (zero black bars on 21:9 or 4:3).
- * 2. Top Logical Stage Layer: fixed 1280x720 coordinate space, uniformly scaled and rotated
- *    via a single GPU-composited transform matrix, plus an embedded #stage-portal-root.
+ * Dual-Layer Full-Viewport Landscape Stage Shell:
+ * 1. Bottom Full-Bleed Layer: extends felt/ambient background under device safe areas.
+ * 2. Top Logical Stage Layer: dynamically sized (stageWidth x stageHeight) to fill 100%
+ *    of the safe viewport without lateral blank bars, uniformly scaled via GPU transform.
  */
 export const GameStageShell: React.FC<GameStageShellProps> = ({
   theme = 'emerald',
@@ -34,6 +33,8 @@ export const GameStageShell: React.FC<GameStageShellProps> = ({
   const {
     stageElRef,
     registerPortalContainer,
+    stageWidth,
+    stageHeight,
     scale,
     rotated,
     centerOffsetX,
@@ -53,28 +54,24 @@ export const GameStageShell: React.FC<GameStageShellProps> = ({
     [registerPortalContainer],
   );
 
-  // When simulating a device preset in ?debug=layout, frame the simulated viewport cleanly
   const isSimulated = Boolean(isDebugLayoutEnabled && simulation);
-
   const stageTransform = `translate3d(-50%, -50%, 0) rotate(${rotated ? '90deg' : '0deg'}) scale(${scale})`;
 
   const stageContent = (
     <>
-      {/* Layer 1: Full-Bleed Felt & Ambient Vignette Layer (Zero Black Bars) */}
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 overflow-hidden ${BLEED_THEME_CLASSES[theme]}`}
       >
         {theme === 'holdem' && (
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_55%_45%_at_50%_38%,rgba(253,230,138,0.08),transparent_70%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_40%,rgba(253,230,138,0.08),transparent_70%)]" />
         )}
         {theme === 'doudizhu' && (
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,transparent_48%,rgba(0,0,0,0.42)_100%)]" />
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,transparent_52%,rgba(0,0,0,0.4)_100%)]" />
         )}
         {bleedOverlay}
       </div>
 
-      {/* Simulated Safe-Area Notch Indicators (debug=layout only) */}
       {isSimulated && (
         <div
           aria-hidden="true"
@@ -89,18 +86,19 @@ export const GameStageShell: React.FC<GameStageShellProps> = ({
         />
       )}
 
-      {/* Layer 2: Fixed 1280x720 Logical Safe Stage */}
       <div
         ref={stageElRef}
         data-stage-shell="true"
         data-stage-scale={scale.toFixed(4)}
         data-stage-rotated={rotated ? 'true' : 'false'}
+        data-stage-width={stageWidth}
+        data-stage-height={stageHeight}
         style={{
           position: 'absolute',
           left: `calc(50% + ${centerOffsetX}px)`,
           top: `calc(50% + ${centerOffsetY}px)`,
-          width: `${STAGE_WIDTH}px`,
-          height: `${STAGE_HEIGHT}px`,
+          width: `${stageWidth}px`,
+          height: `${stageHeight}px`,
           transform: stageTransform,
           transformOrigin: 'center center',
           willChange: 'transform',
@@ -109,24 +107,22 @@ export const GameStageShell: React.FC<GameStageShellProps> = ({
       >
         {children}
 
-        {/* Stage Portal Root: all table modals mount here inside the 1280x720 coordinate system */}
         <div
           ref={handlePortalRef}
           id="stage-portal-root"
           className="pointer-events-none absolute inset-0 z-50 [&>*]:pointer-events-auto"
         />
 
-        {/* 1280x720 Safe-Zone Wireframe Overlay (?debug=layout) */}
         {isDebugLayoutEnabled && showWireframe && (
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 z-[100] border-2 border-cyan-400/80"
           >
-            <div className="absolute inset-3 border border-dashed border-cyan-300/40" />
+            <div className="absolute inset-2 border border-dashed border-cyan-300/40" />
             <div className="absolute left-1/2 top-0 bottom-0 w-px bg-cyan-400/25" />
             <div className="absolute top-1/2 left-0 right-0 h-px bg-cyan-400/25" />
             <span className="absolute bottom-1 right-2 rounded bg-cyan-950/90 px-1.5 py-0.5 font-mono text-[10px] font-bold text-cyan-300">
-              1280×720 SAFE STAGE
+              {stageWidth}×{stageHeight} FULL STAGE
             </span>
           </div>
         )}

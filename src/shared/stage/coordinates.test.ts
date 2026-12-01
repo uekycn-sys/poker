@@ -6,116 +6,132 @@ import {
   shouldRotateStage,
   stageToClientPoint,
 } from './coordinates';
-import { STAGE_HEIGHT, STAGE_WIDTH } from './types';
+import { BASE_STAGE_HEIGHT, MIN_STAGE_WIDTH, STAGE_HEIGHT, STAGE_WIDTH } from './types';
 
 describe('Virtual Stage Engine coordinates & metrics', () => {
   describe('shouldRotateStage', () => {
-    it('rotates narrow portrait viewports and coarse-pointer portrait phones', () => {
+    it('detects narrow portrait viewports and coarse-pointer portrait phones', () => {
       expect(shouldRotateStage(375, 667, true)).toBe(true);
+      expect(shouldRotateStage(402, 874, true)).toBe(true);
       expect(shouldRotateStage(390, 844, false)).toBe(true);
     });
 
-    it('does not rotate landscape or tablet 4:3 portrait viewports with fine pointer', () => {
-      expect(shouldRotateStage(667, 375, true)).toBe(false);
+    it('returns false for landscape or tablet 4:3 portrait viewports with fine pointer', () => {
+      expect(shouldRotateStage(874, 402, true)).toBe(false);
       expect(shouldRotateStage(1440, 900, false)).toBe(false);
       expect(shouldRotateStage(768, 1024, false)).toBe(false);
     });
   });
 
   describe('computeStageMetrics across device viewports', () => {
-    it('fits 1280x720 into iPhone SE portrait via 90deg rotation', () => {
-      const m = computeStageMetrics({
-        viewportWidth: 375,
-        viewportHeight: 667,
+    it('blocks portrait mobile by default and supports forced rotation fallback', () => {
+      const blocked = computeStageMetrics({
+        viewportWidth: 402,
+        viewportHeight: 874,
         isCoarsePointer: true,
       });
-      expect(m.rotated).toBe(true);
-      expect(m.availWidth).toBe(667);
-      expect(m.availHeight).toBe(375);
-      expect(m.scale).toBeCloseTo(Math.min(667 / STAGE_WIDTH, 375 / STAGE_HEIGHT), 6);
+      expect(blocked.isPortraitViewport).toBe(true);
+      expect(blocked.isPortraitBlocked).toBe(true);
+      expect(blocked.rotated).toBe(false);
+
+      const forced = computeStageMetrics({
+        viewportWidth: 402,
+        viewportHeight: 874,
+        isCoarsePointer: true,
+        forceLandscape: true,
+      });
+      expect(forced.isPortraitViewport).toBe(true);
+      expect(forced.isPortraitBlocked).toBe(false);
+      expect(forced.rotated).toBe(true);
+      expect(forced.availWidth).toBe(874);
+      expect(forced.availHeight).toBe(402);
+      expect(forced.scale).toBeCloseTo(
+        Math.min(874 / MIN_STAGE_WIDTH, 402 / BASE_STAGE_HEIGHT),
+        6,
+      );
     });
 
-    it('subtracts asymmetric safe-area insets and shifts center offset on notched iPhone 15 Pro landscape', () => {
+    it('fills 100% of safe width on notched iPhone 17e landscape with zero wasted side margins', () => {
       const m = computeStageMetrics({
-        viewportWidth: 852,
-        viewportHeight: 393,
-        safeInsets: { top: 0, right: 59, bottom: 21, left: 47 },
+        viewportWidth: 874,
+        viewportHeight: 402,
+        safeInsets: { top: 0, right: 59, bottom: 21, left: 59 },
         isCoarsePointer: true,
       });
       expect(m.rotated).toBe(false);
-      expect(m.availWidth).toBe(852 - 47 - 59);
-      expect(m.availHeight).toBe(393 - 21);
-      expect(m.centerOffsetX).toBe((47 - 59) / 2);
-      expect(m.centerOffsetY).toBe((0 - 21) / 2);
-      expect(m.scale).toBeCloseTo(Math.min(m.availWidth / STAGE_WIDTH, m.availHeight / STAGE_HEIGHT), 6);
+      expect(m.isPortraitBlocked).toBe(false);
+      expect(m.availWidth).toBe(874 - 59 - 59);
+      expect(m.availHeight).toBe(402 - 21);
+      expect(m.stageWidth * m.scale).toBeCloseTo(m.availWidth, 0);
+      expect(m.stageHeight * m.scale).toBeCloseTo(m.availHeight, 0);
+      expect(m.stageWidth).toBeGreaterThanOrEqual(MIN_STAGE_WIDTH);
+      expect(m.stageHeight).toBeGreaterThanOrEqual(BASE_STAGE_HEIGHT);
     });
 
-    it('fits iPad 4:3 (1024x768) cleanly by width', () => {
+    it('fills iPad 4:3 (1024x768) cleanly without vertical letterbox voids', () => {
       const m = computeStageMetrics({ viewportWidth: 1024, viewportHeight: 768 });
       expect(m.rotated).toBe(false);
-      expect(m.scale).toBeCloseTo(1024 / 1280, 6);
+      expect(m.scale).toBeCloseTo(1024 / MIN_STAGE_WIDTH, 6);
+      expect(m.stageWidth * m.scale).toBeCloseTo(1024, 0);
+      expect(m.stageHeight * m.scale).toBeCloseTo(768, 0);
     });
 
-    it('fits MacBook 13" short window (1280x680) cleanly by height', () => {
-      const m = computeStageMetrics({ viewportWidth: 1280, viewportHeight: 680 });
+    it('fills 21:9 ultrawide (2560x1080) cleanly edge-to-edge without lateral blank space', () => {
+      const m = computeStageMetrics({ viewportWidth: 2560, viewportHeight: 1080 });
       expect(m.rotated).toBe(false);
-      expect(m.scale).toBeCloseTo(680 / 720, 6);
-    });
-
-    it('fits 21:9 ultrawide (1920x810) cleanly by height without clipping', () => {
-      const m = computeStageMetrics({ viewportWidth: 1920, viewportHeight: 810 });
-      expect(m.rotated).toBe(false);
-      expect(m.scale).toBeCloseTo(810 / 720, 6);
+      expect(m.scale).toBeCloseTo(1080 / BASE_STAGE_HEIGHT, 6);
+      expect(Math.abs(m.stageWidth * m.scale - 2560)).toBeLessThanOrEqual(m.scale);
+      expect(m.stageHeight).toBe(BASE_STAGE_HEIGHT);
     });
   });
 
   describe('clientToStagePoint / stageToClientPoint inverse transform', () => {
     it.each([
-      { scale: 0.35, rotated: false },
-      { scale: 1, rotated: false },
-      { scale: 1.4, rotated: false },
-      { scale: 0.45, rotated: true },
-      { scale: 0.9, rotated: true },
-    ])('round-trips logical stage coordinates when scale=$scale rotated=$rotated', ({ scale, rotated }) => {
-      const stageRect = {
-        left: 120,
-        top: 60,
-        width: (rotated ? STAGE_HEIGHT : STAGE_WIDTH) * scale,
-        height: (rotated ? STAGE_WIDTH : STAGE_HEIGHT) * scale,
-      };
+      { scale: 0.35, rotated: false, w: 1260, h: 620 },
+      { scale: 1, rotated: false, w: STAGE_WIDTH, h: STAGE_HEIGHT },
+      { scale: 1.4, rotated: false, w: 1470, h: 620 },
+      { scale: 0.55, rotated: true, w: 1240, h: 620 },
+      { scale: 0.9, rotated: true, w: STAGE_WIDTH, h: STAGE_HEIGHT },
+    ])(
+      'round-trips logical stage coordinates when scale=$scale rotated=$rotated size=$w x $h',
+      ({ scale, rotated, w, h }) => {
+        const stageRect = {
+          left: 120,
+          top: 60,
+          width: (rotated ? h : w) * scale,
+          height: (rotated ? w : h) * scale,
+        };
 
-      const samples = [
-        { x: 0, y: 0 },
-        { x: 640, y: 360 },
-        { x: 180, y: 615 },
-        { x: 1120, y: 90 },
-        { x: 1280, y: 720 },
-      ];
+        const samples = [
+          { x: 0, y: 0 },
+          { x: w / 2, y: h / 2 },
+          { x: 180, y: 540 },
+          { x: w - 120, y: 90 },
+          { x: w, y: h },
+        ];
 
-      for (const pt of samples) {
-        const client = stageToClientPoint(pt.x, pt.y, stageRect, scale, rotated);
-        const restored = clientToStagePoint(client.x, client.y, stageRect, scale, rotated);
-        expect(restored.x).toBeCloseTo(pt.x, 5);
-        expect(restored.y).toBeCloseTo(pt.y, 5);
-      }
-    });
+        for (const pt of samples) {
+          const client = stageToClientPoint(pt.x, pt.y, stageRect, scale, rotated, w, h);
+          const restored = clientToStagePoint(client.x, client.y, stageRect, scale, rotated, w, h);
+          expect(restored.x).toBeCloseTo(pt.x, 5);
+          expect(restored.y).toBeCloseTo(pt.y, 5);
+        }
+      },
+    );
   });
 
   describe('resolveCardStripIndex', () => {
     it('handles empty and single-card strips', () => {
-      expect(resolveCardStripIndex(640, 640, 0, 90, 52)).toBeNull();
-      expect(resolveCardStripIndex(200, 640, 1, 90, 52)).toBe(0);
+      expect(resolveCardStripIndex(640, 640, 0, 106, 62)).toBeNull();
+      expect(resolveCardStripIndex(200, 640, 1, 106, 62)).toBe(0);
     });
 
     it('respects right-over-left card overlap priority and boundary clamping', () => {
-      // 3 cards, center=640, cardWidth=90, visibleStep=52 => totalWidth = 90 + 2*52 = 194
-      // firstLeft = 640 - 97 = 543
-      // card 0: [543, 633], card 1: [595, 685], card 2: [647, 737]
-      expect(resolveCardStripIndex(400, 640, 3, 90, 52)).toBe(0);
-      expect(resolveCardStripIndex(560, 640, 3, 90, 52)).toBe(0);
-      expect(resolveCardStripIndex(610, 640, 3, 90, 52)).toBe(1); // overlaps 0 & 1 -> topmost is 1
-      expect(resolveCardStripIndex(660, 640, 3, 90, 52)).toBe(2); // overlaps 1 & 2 -> topmost is 2
-      expect(resolveCardStripIndex(900, 640, 3, 90, 52)).toBe(2);
+      expect(resolveCardStripIndex(400, 640, 3, 106, 62)).toBe(0);
+      expect(resolveCardStripIndex(560, 640, 3, 106, 62)).toBe(0);
+      expect(resolveCardStripIndex(610, 640, 3, 106, 62)).toBe(1);
+      expect(resolveCardStripIndex(670, 640, 3, 106, 62)).toBe(2);
+      expect(resolveCardStripIndex(900, 640, 3, 106, 62)).toBe(2);
     });
   });
 });

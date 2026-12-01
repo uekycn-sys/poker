@@ -25,8 +25,10 @@ import {
   ChipBalancePill,
   ChipStack,
   FullscreenButton,
+  GameStageShell,
   PlayerAvatar,
   PlayingCard,
+  StagePortal,
   getRankTier,
   soundEngine,
   usePlayerStore,
@@ -59,60 +61,60 @@ function renderAchievementIcon(icon: (typeof ACHIEVEMENTS)[number]['icon'], unlo
   }
 }
 
-function DoudizhuCardDiorama() {
+function DoudizhuCardDiorama({ largeFont }: { largeFont: boolean }) {
   return (
-    <div className="@container relative flex h-32 @md:h-44 w-full items-center justify-center overflow-hidden rounded-2xl border border-amber-300/25 bg-[radial-gradient(ellipse_at_50%_40%,rgba(16,122,78,0.68),rgba(4,24,16,0.94))] px-4 shadow-inner">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_15%,rgba(251,191,36,0.2),transparent_65%)]" />
+    <div className="relative flex flex-1 min-h-[180px] w-full items-center justify-center overflow-hidden rounded-2xl border border-amber-300/25 bg-[radial-gradient(ellipse_at_50%_40%,rgba(16,122,78,0.68),rgba(4,24,16,0.94))] px-6 shadow-inner">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_15%,rgba(251,191,36,0.22),transparent_65%)]" />
 
-      <div className="relative flex items-center justify-center -space-x-3 @sm:-space-x-2 pt-1 scale-[0.84] @sm:scale-100 origin-center">
+      <div className="relative flex items-center justify-center -space-x-3 pt-1">
         <div className="-rotate-12 translate-y-2 opacity-90 drop-shadow-xl">
-          <PlayingCard card={{ id: 'demo-sj', suit: 'joker', rank: 16 }} size="md" />
+          <PlayingCard card={{ id: 'demo-sj', suit: 'joker', rank: 16 }} size="md" largeFont={largeFont} />
         </div>
         <div className="-rotate-3 -translate-y-0.5 z-10 drop-shadow-2xl">
-          <PlayingCard card={{ id: 'demo-bj', suit: 'joker', rank: 17 }} size="lg" />
+          <PlayingCard card={{ id: 'demo-bj', suit: 'joker', rank: 17 }} size="lg" largeFont={largeFont} />
         </div>
         <div className="rotate-6 translate-y-0.5 z-20 drop-shadow-2xl">
-          <PlayingCard card={{ id: 'demo-2s', suit: 'spades', rank: 15 }} size="lg" />
+          <PlayingCard card={{ id: 'demo-2s', suit: 'spades', rank: 15 }} size="lg" largeFont={largeFont} />
         </div>
         <div className="rotate-14 translate-y-2.5 opacity-95 z-10 drop-shadow-xl">
-          <PlayingCard card={{ id: 'demo-ah', suit: 'hearts', rank: 14 }} size="md" />
+          <PlayingCard card={{ id: 'demo-ah', suit: 'hearts', rank: 14 }} size="md" largeFont={largeFont} />
         </div>
       </div>
 
-      <div className="absolute right-2.5 bottom-2 flex items-center gap-1.5 rounded-full border border-amber-300/55 bg-black/70 px-2.5 py-0.5 shadow-lg backdrop-blur-sm">
-        <Crown className="h-3 w-3 shrink-0 text-amber-300" />
-        <span className="text-[10px] font-black tracking-wide text-amber-200">叫抢翻倍 · 春天算杀</span>
+      <div className="absolute right-3.5 bottom-3 flex items-center gap-1.5 text-xs font-black tracking-wide text-amber-200">
+        <Crown className="h-4 w-4 shrink-0 text-amber-300" />
+        <span>叫抢翻倍 · 春天算杀</span>
       </div>
     </div>
   );
 }
 
-function HoldemCardDiorama() {
+function HoldemCardDiorama({ largeFont }: { largeFont: boolean }) {
   return (
-    <div className="@container relative flex h-32 @md:h-44 w-full items-center justify-center overflow-hidden rounded-2xl border border-rose-300/25 bg-[radial-gradient(ellipse_at_50%_40%,rgba(127,29,29,0.55),rgba(8,24,18,0.95))] px-4 shadow-inner">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(244,63,94,0.18),transparent_65%)]" />
+    <div className="relative flex flex-1 min-h-[180px] w-full items-center justify-center overflow-hidden rounded-2xl border border-rose-300/25 bg-[radial-gradient(ellipse_at_50%_40%,rgba(127,29,29,0.55),rgba(8,24,18,0.95))] px-6 shadow-inner">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(244,63,94,0.2),transparent_65%)]" />
 
-      <div className="relative flex items-center gap-4 @sm:gap-6 scale-[0.84] @sm:scale-100 origin-center">
-        <div className="flex items-center -space-x-2.5 pt-1">
+      <div className="relative flex items-center gap-7">
+        <div className="flex items-center -space-x-3 pt-1">
           <div className="-rotate-10 translate-y-1 drop-shadow-2xl">
-            <PlayingCard card={{ id: 'demo-as', suit: 'spades', rank: 14 }} size="lg" />
+            <PlayingCard card={{ id: 'demo-as', suit: 'spades', rank: 14 }} size="lg" largeFont={largeFont} />
           </div>
           <div className="rotate-8 -translate-y-0.5 z-10 drop-shadow-2xl">
-            <PlayingCard card={{ id: 'demo-ah2', suit: 'hearts', rank: 14 }} size="lg" />
+            <PlayingCard card={{ id: 'demo-ah2', suit: 'hearts', rank: 14 }} size="lg" largeFont={largeFont} />
           </div>
         </div>
 
-        <div className="flex flex-col items-center gap-1.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-amber-100 bg-gradient-to-br from-amber-300 to-amber-500 text-xs font-black text-emerald-950 shadow-lg">
+        <div className="flex flex-col items-center gap-2">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-amber-100 bg-gradient-to-br from-amber-300 to-amber-500 text-sm font-black text-emerald-950 shadow-lg">
             D
           </div>
-          <ChipStack amount={10000} compact />
+          <ChipStack amount={10000} />
         </div>
       </div>
 
-      <div className="absolute right-2.5 bottom-2 flex items-center gap-1.5 rounded-full border border-rose-300/45 bg-black/70 px-2.5 py-0.5 shadow-lg backdrop-blur-sm">
-        <Sparkles className="h-3 w-3 shrink-0 text-rose-300" />
-        <span className="text-[10px] font-black tracking-wide text-rose-100">6人无限注 · GTO 教练</span>
+      <div className="absolute right-3.5 bottom-3 flex items-center gap-1.5 text-xs font-black tracking-wide text-rose-100">
+        <Sparkles className="h-4 w-4 shrink-0 text-rose-300" />
+        <span>6人无限注 · GTO 教练</span>
       </div>
     </div>
   );
@@ -181,518 +183,470 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
   };
 
   return (
-    <div className="@container/lobby casino-room-bg safe-area-pad relative flex min-h-[100svh] h-[100dvh] w-full flex-col overflow-y-auto overflow-x-hidden">
-      <div
-        className="pointer-events-none fixed rounded-3xl border border-amber-400/15"
-        style={{
-          top: 'calc(var(--sat) + 8px)',
-          right: 'calc(var(--sar) + 8px)',
-          bottom: 'calc(var(--sab) + 8px)',
-          left: 'calc(var(--sal) + 8px)',
-        }}
-      />
+    <GameStageShell theme="holdem">
+      <div className="relative flex h-full w-full flex-col justify-between overflow-hidden px-5 py-3">
+        {/* Top Game Hall HUD Bar: Strict Single-Row Landscape 3-Zone Layout */}
+        <header className="relative z-20 flex h-[54px] w-full shrink-0 items-center justify-between gap-4">
+          {/* Zone 1: Player Profile + Brand */}
+          <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
+            <div className="hud-glass flex items-center gap-2.5 rounded-2xl px-3 py-1.5">
+              <button
+                type="button"
+                onClick={cycleAvatar}
+                title="点击切换 VIP 徽章"
+                className="group relative shrink-0 cursor-pointer rounded-full transition hover:scale-105"
+              >
+                <PlayerAvatar avatarId={avatarId} size="sm" />
+              </button>
 
-      {/* Top Game Hall HUD Bar */}
-      <header className="relative z-20 mx-auto flex w-full max-w-[1440px] shrink-0 flex-wrap items-center justify-between gap-2 px-3 py-2 @md/lobby:px-6 @md/lobby:py-3">
-        {/* Player Profile Capsule + Brand Mark */}
-        <div className="flex min-w-0 items-center gap-2 @md/lobby:gap-3">
-          <div className="hud-glass flex min-w-0 items-center gap-2 rounded-2xl px-2.5 py-1 @md/lobby:px-3.5 @md/lobby:py-1.5">
-            <button
-              type="button"
-              onClick={cycleAvatar}
-              title="点击切换 VIP 徽章"
-              className="group relative shrink-0 cursor-pointer rounded-full transition hover:scale-105"
-            >
-              <PlayerAvatar avatarId={avatarId} size="sm" />
-            </button>
-
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="truncate text-xs @md/lobby:text-sm font-black text-amber-50">
-                  {nickname}
-                </span>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-black text-amber-50">{nickname}</span>
                 <span
-                  className="inline-flex shrink-0 items-center gap-0.5 rounded-full border px-1.5 py-0.2 text-[10px] font-black"
-                  style={{
-                    color: tier.badgeColor,
-                    borderColor: `${tier.badgeColor}66`,
-                    backgroundColor: `${tier.badgeColor}1a`,
-                  }}
+                  className="inline-flex items-center gap-1 text-xs font-black"
+                  style={{ color: tier.badgeColor }}
                 >
-                  <Award className="h-2.5 w-2.5" /> {tier.name}
+                  <Award className="h-3.5 w-3.5" /> {tier.name}
                 </span>
-              </div>
-              <div className="mt-0.5 hidden @sm/lobby:flex items-center gap-2">
-                <div className="h-1.5 w-16 @md/lobby:w-24 overflow-hidden rounded-full bg-black/50">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-200"
-                    style={{ width: `${tier.progress}%` }}
-                  />
-                </div>
-                <span className="font-mono tabular-nums text-[10px] font-bold text-amber-200/85">
+                <span className="font-mono tabular-nums text-xs font-bold text-amber-200/80">
                   {rankPoints}分
                 </span>
               </div>
             </div>
-          </div>
 
-          <div className="flex shrink-0 flex-col">
-            <span className="gold-foil-text text-sm @sm/lobby:text-lg @lg/lobby:text-xl font-black tracking-[0.12em]">
+            <span className="gold-foil-text text-xl font-black tracking-[0.12em] whitespace-nowrap shrink-0">
               欢乐扑克
             </span>
-            <span className="hidden @lg/lobby:block text-[9px] font-bold tracking-[0.26em] text-amber-300/60 uppercase">
-              HAPPY POKER CLUB
-            </span>
           </div>
-        </div>
 
-        {/* Right Controls */}
-        <div className="flex shrink-0 flex-wrap items-center gap-1 @md/lobby:gap-2">
-          <ChipBalancePill chips={chips} lastDelta={lastChipDelta} compact />
+          {/* Zone 2: Game Mode Tabs (Single Line, Never Wraps) */}
+          <nav
+            aria-label="游戏玩法切换"
+            className="hud-glass inline-flex shrink-0 items-center gap-1 rounded-2xl p-1 whitespace-nowrap"
+          >
+            {GAME_REGISTRY.map((game) => {
+              const active = game.id === activeGame.id;
+              const tabIsDoudizhu = game.id === 'doudizhu';
+              const label = tabIsDoudizhu ? '欢乐斗地主' : '德州扑克 GTO';
 
-          {chips < 1000 && (
+              return (
+                <button
+                  key={game.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    if (game.id !== activeGame.id) {
+                      soundEngine.playSelect();
+                      setActiveTabId(game.id);
+                    }
+                  }}
+                  className={`relative flex items-center gap-1.5 rounded-xl px-5 py-1.5 text-sm font-black transition cursor-pointer whitespace-nowrap shrink-0 ${
+                    active
+                      ? tabIsDoudizhu
+                        ? 'text-emerald-950'
+                        : 'text-rose-50'
+                      : 'text-emerald-100/80 hover:text-amber-100'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="lobby-active-tab"
+                      transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                      className={`absolute inset-0 rounded-xl shadow-lg ${
+                        tabIsDoudizhu
+                          ? 'bg-gradient-to-b from-amber-200 via-amber-400 to-amber-500'
+                          : 'bg-gradient-to-b from-rose-500 via-rose-600 to-rose-800 border border-rose-300/50'
+                      }`}
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-1.5">
+                    {tabIsDoudizhu ? (
+                      <Crown className="h-4 w-4" />
+                    ) : (
+                      <Sparkles className="h-4 w-4" />
+                    )}
+                    <span>{label}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Zone 3: Chips & Utility Controls */}
+          <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
+            <ChipBalancePill chips={chips} lastDelta={lastChipDelta} />
+
+            {chips < 1000 && (
+              <button
+                type="button"
+                onClick={() => checkBankruptcyAid()}
+                className="game-btn-gold whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-black cursor-pointer"
+              >
+                补助 +3,000
+              </button>
+            )}
+
             <button
               type="button"
-              onClick={() => checkBankruptcyAid()}
-              className="game-btn-gold whitespace-nowrap rounded-xl px-2 py-1 @md/lobby:px-2.5 @md/lobby:py-1.5 text-[11px] font-black cursor-pointer"
+              onClick={() => setShowAchievementsModal(true)}
+              className="hud-glass inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-sm font-bold text-amber-200 transition hover:bg-amber-400/15 cursor-pointer"
+              title="俱乐部荣誉勋章"
             >
-              补助 +3,000
+              <Trophy className="h-4 w-4 text-amber-300" />
+              <span>勋章</span>
+              <span className="font-mono tabular-nums text-xs text-amber-300">
+                {unlockedAchievements.length}/{ACHIEVEMENTS.length}
+              </span>
             </button>
-          )}
 
-          <button
-            type="button"
-            onClick={() => setShowAchievementsModal(true)}
-            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border border-amber-400/35 bg-black/45 px-2 py-1 @md/lobby:px-2.5 @md/lobby:py-1.5 text-xs font-bold text-amber-200 transition hover:bg-amber-400/15 cursor-pointer"
-            title="俱乐部荣誉勋章"
-          >
-            <Trophy className="h-3.5 w-3.5 text-amber-300" />
-            <span className="hidden @md/lobby:inline">勋章</span>
-            <span className="font-mono tabular-nums text-[10px] text-amber-300">
-              {unlockedAchievements.length}/{ACHIEVEMENTS.length}
-            </span>
-          </button>
+            <button
+              type="button"
+              onClick={toggleSfx}
+              aria-label="音效开关"
+              title="音效开关"
+              className="hud-glass inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-sm font-bold text-amber-100 transition hover:bg-white/10 cursor-pointer"
+            >
+              {sfxEnabled ? (
+                <Volume2 className="h-4 w-4 text-emerald-300" />
+              ) : (
+                <VolumeX className="h-4 w-4 text-slate-400" />
+              )}
+              <span>音效</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={toggleSfx}
-            aria-label="音效开关"
-            title="音效开关"
-            className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-black/45 px-2 py-1 @md/lobby:px-2.5 @md/lobby:py-1.5 text-xs font-bold text-amber-100 transition hover:bg-white/10 cursor-pointer"
-          >
-            {sfxEnabled ? (
-              <Volume2 className="h-3.5 w-3.5 @md/lobby:h-4 @md/lobby:w-4 text-emerald-300" />
-            ) : (
-              <VolumeX className="h-3.5 w-3.5 @md/lobby:h-4 @md/lobby:w-4 text-slate-400" />
-            )}
-            <span className="hidden @md/lobby:inline">音效</span>
-          </button>
+            <button
+              type="button"
+              onClick={toggleVoice}
+              aria-label="语音开关"
+              title="语音播报开关"
+              className="hud-glass inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-sm font-bold text-amber-100 transition hover:bg-white/10 cursor-pointer"
+            >
+              {voiceEnabled ? (
+                <Megaphone className="h-4 w-4 text-emerald-300" />
+              ) : (
+                <MicOff className="h-4 w-4 text-slate-400" />
+              )}
+              <span>语音</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={toggleVoice}
-            aria-label="语音开关"
-            title="语音播报开关"
-            className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-black/45 px-2 py-1 @md/lobby:px-2.5 @md/lobby:py-1.5 text-xs font-bold text-amber-100 transition hover:bg-white/10 cursor-pointer"
-          >
-            {voiceEnabled ? (
-              <Megaphone className="h-3.5 w-3.5 @md/lobby:h-4 @md/lobby:w-4 text-emerald-300" />
-            ) : (
-              <MicOff className="h-3.5 w-3.5 @md/lobby:h-4 @md/lobby:w-4 text-slate-400" />
-            )}
-            <span className="hidden @md/lobby:inline">语音</span>
-          </button>
+            <button
+              type="button"
+              onClick={toggleLargeCardFont}
+              aria-label="大字模式"
+              title="大字清晰模式"
+              className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-sm font-bold transition cursor-pointer ${
+                largeCardFont
+                  ? 'border-amber-300/70 bg-amber-400/20 text-amber-200'
+                  : 'hud-glass text-amber-100 hover:bg-white/10'
+              }`}
+            >
+              <ZoomIn className="h-4 w-4 text-amber-300" />
+              <span>大字</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={toggleLargeCardFont}
-            aria-label="大字模式"
-            title="适老大字清晰模式"
-            className={`inline-flex items-center gap-1 rounded-xl border px-2 py-1 @md/lobby:px-2.5 @md/lobby:py-1.5 text-xs font-bold transition cursor-pointer ${
-              largeCardFont
-                ? 'border-amber-300/70 bg-amber-400/20 text-amber-200'
-                : 'border-white/15 bg-black/45 text-amber-100 hover:bg-white/10'
-            }`}
-          >
-            <ZoomIn className="h-3.5 w-3.5 @md/lobby:h-4 @md/lobby:w-4 text-amber-300" />
-            <span className="hidden @md/lobby:inline">大字</span>
-          </button>
+            <FullscreenButton showLabel />
+          </div>
+        </header>
 
-          <FullscreenButton compact showLabel />
-        </div>
-      </header>
-
-      {/* Game Tab Bar Row */}
-      <nav
-        aria-label="游戏玩法切换"
-        className="relative z-20 mx-auto flex w-full max-w-[1120px] shrink-0 flex-wrap items-center justify-between gap-2 px-3 pb-1.5 @md/lobby:px-6 @md/lobby:pb-2"
-      >
-        <div className="hud-glass inline-flex items-center gap-1 rounded-2xl p-1">
-          {GAME_REGISTRY.map((game) => {
-            const active = game.id === activeGame.id;
-            const tabIsDoudizhu = game.id === 'doudizhu';
-            const label = tabIsDoudizhu ? '欢乐斗地主' : '德州扑克 GTO';
-
-            return (
-              <button
-                key={game.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => {
-                  if (game.id !== activeGame.id) {
-                    soundEngine.playSelect();
-                    setActiveTabId(game.id);
-                  }
-                }}
-                className={`relative flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 @md/lobby:px-5 @md/lobby:py-2 text-xs @md/lobby:text-sm font-black transition cursor-pointer whitespace-nowrap ${
-                  active
-                    ? tabIsDoudizhu
-                      ? 'text-emerald-950'
-                      : 'text-rose-50'
-                    : 'text-emerald-100/75 hover:text-amber-100'
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="lobby-active-tab"
-                    transition={{ type: 'spring', stiffness: 450, damping: 32 }}
-                    className={`absolute inset-0 rounded-xl shadow-lg ${
-                      tabIsDoudizhu
-                        ? 'bg-gradient-to-b from-amber-200 via-amber-400 to-amber-500'
-                        : 'bg-gradient-to-b from-rose-500 via-rose-600 to-rose-800 border border-rose-300/50'
-                    }`}
-                  />
-                )}
-                <span className="relative z-10 flex items-center gap-1.5">
-                  {tabIsDoudizhu ? (
-                    <Crown className="h-3.5 w-3.5 @md/lobby:h-4 @md/lobby:w-4" />
-                  ) : (
-                    <Sparkles className="h-3.5 w-3.5 @md/lobby:h-4 @md/lobby:w-4" />
-                  )}
-                  <span>{label}</span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="hidden @md/lobby:flex hud-glass items-center gap-3 rounded-full px-3.5 py-1 text-[11px] whitespace-nowrap">
-          <span className="text-emerald-200/80">
-            总对局 <strong className="font-mono tabular-nums text-amber-100">{totalMatches}</strong>
-          </span>
-          <span className="text-emerald-200/80">
-            胜率 <strong className="font-mono tabular-nums text-emerald-300">{overallWinRate}%</strong>
-          </span>
-          <span className="text-emerald-200/80">
-            最高连胜 <strong className="font-mono tabular-nums text-amber-300">{bestStreak}</strong>
-          </span>
-        </div>
-      </nav>
-
-      {/* Center Stage: Container-Query Adaptive Showcase Card */}
-      <main className="@container/main relative z-10 mx-auto flex min-h-0 w-full max-w-[1120px] flex-1 items-center justify-center px-3 py-2 @md/lobby:px-6">
-        <AnimatePresence mode="wait">
-          <motion.article
-            key={activeGame.id}
-            initial={{ opacity: 0, y: 8, scale: 0.99 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.99 }}
-            transition={{ duration: 0.2 }}
-            className={`card-sheen relative grid w-full grid-cols-1 @xl/main:grid-cols-[1.05fr_1.15fr] gap-4 @xl/main:gap-6 items-stretch overflow-hidden rounded-3xl border-2 ${cardFrameClass} p-4 @md/main:p-6 shadow-[0_24px_60px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,240,180,0.2)] backdrop-blur-md`}
-          >
-            {/* Left Showcase Column: Title, Meta & Diorama */}
-            <div className="flex min-w-0 flex-col justify-between gap-3">
-              <div>
-                <div className="flex items-center justify-between gap-1.5 whitespace-nowrap">
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <span
-                      className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-black tracking-wider ${
-                        isDoudizhu
-                          ? 'border-amber-300/60 bg-amber-400/15 text-amber-200'
-                          : 'border-rose-300/55 bg-rose-500/15 text-rose-200'
-                      }`}
-                    >
-                      {activeGame.englishName}
-                    </span>
-                    <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-emerald-200/80">
-                      <Users className="h-3 w-3" /> {activeGame.playerCount}
-                    </span>
-                  </div>
-
-                  {gameWinRate !== null ? (
-                    <span className="shrink-0 tabular-nums rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-black text-emerald-300">
-                      {stats.matches}局 · {gameWinRate}%
-                    </span>
-                  ) : (
-                    <span className="shrink-0 rounded-full border border-white/10 bg-black/35 px-2 py-0.5 text-[10px] font-bold text-amber-200/75">
-                      {activeGame.deckInfo}
-                    </span>
-                  )}
-                </div>
-
-                <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
-                  <h2 className="gold-foil-text whitespace-nowrap text-xl @md/main:text-3xl font-black tracking-wide">
-                    {isDoudizhu ? '欢乐斗地主' : '德州扑克 GTO'}
-                  </h2>
-                  <span className="truncate text-[11px] font-bold text-amber-200/80">
-                    {activeGame.subtitle}
-                  </span>
-                </div>
-              </div>
-
-              {isDoudizhu ? <DoudizhuCardDiorama /> : <HoldemCardDiorama />}
-
-              <div className="flex flex-wrap gap-1.5">
-                {activeGame.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-lg border border-white/10 bg-black/35 px-2 py-0.5 text-[10px] font-bold text-emerald-100/80"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* Right Action & Training Column */}
-            <div className="flex min-w-0 flex-col justify-between gap-3.5">
-              {/* Stake Tier Selector */}
-              <div>
-                <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold text-amber-200/85">
-                  <span>{isDoudizhu ? '选择场次底分' : '选择 6 人桌盲注'}</span>
-                  <span className="hidden @sm/main:inline text-[10px] text-emerald-200/65">
-                    {activeGame.trainingPitch}
-                  </span>
-                </div>
-                <div className="grid grid-cols-3 gap-2">
-                  {activeGame.stakes.map((stake) => {
-                    const selected = activeStake === stake.baseBet;
-                    return (
-                      <button
-                        key={stake.id}
-                        type="button"
-                        onClick={() => {
-                          soundEngine.playSelect();
-                          setSelectedStakes((prev) => ({
-                            ...prev,
-                            [activeGame.id]: stake.baseBet,
-                          }));
-                        }}
-                        className={`rounded-2xl border px-2 py-2 @md/main:py-2.5 text-center transition cursor-pointer ${
-                          selected
-                            ? 'border-amber-300 bg-amber-400/22 shadow-[0_0_16px_rgba(251,191,36,0.24)]'
-                            : 'border-white/10 bg-black/35 hover:bg-white/10'
+        {/* Center Full-Width Showcase Card */}
+        <main className="relative z-10 flex min-h-0 w-full flex-1 items-stretch py-2.5">
+          <AnimatePresence mode="wait">
+            <motion.article
+              key={activeGame.id}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.18 }}
+              className={`card-sheen relative grid h-full w-full grid-cols-[1fr_1.1fr] gap-7 items-stretch overflow-hidden rounded-3xl border-2 ${cardFrameClass} p-6 shadow-[0_24px_60px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,240,180,0.2)] backdrop-blur-md`}
+            >
+              {/* Left Showcase Column */}
+              <div className="flex min-w-0 flex-col justify-between gap-3">
+                <div>
+                  <div className="flex items-center justify-between gap-2 text-xs font-bold text-emerald-200/80 whitespace-nowrap">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`font-black tracking-wider ${
+                          isDoudizhu ? 'text-amber-300' : 'text-rose-300'
                         }`}
                       >
-                        <div className="text-[11px] font-bold text-emerald-100/90">
-                          {stake.name}
-                        </div>
-                        <div className="mt-0.5 font-mono tabular-nums text-base @md/main:text-lg font-black text-amber-300">
-                          {isDoudizhu ? stake.baseBet : `${stake.baseBet / 2}/${stake.baseBet}`}
-                        </div>
-                        <div className="mt-0.5 text-[10px] text-emerald-200/60">
-                          {stake.tag ?? `底注 ${stake.baseBet}`}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+                        {activeGame.englishName}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className="inline-flex items-center gap-1">
+                        <Users className="h-3.5 w-3.5" /> {activeGame.playerCount}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>{activeGame.deckInfo}</span>
+                    </div>
 
-              {/* Primary CTA + Quick Mode Strip */}
-              <div className="space-y-2 border-t border-white/10 pt-3">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onLaunchGame(activeGame.id, {
-                        initialView: 'table',
-                        initialStake: activeStake,
-                      })
-                    }
-                    className={`${
-                      isDoudizhu ? 'game-btn-gold' : 'game-btn-crimson'
-                    } flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl px-4 py-3 text-sm @md/main:text-base font-black cursor-pointer`}
-                  >
-                    <Play className="h-4 w-4 fill-current" />
-                    {isDoudizhu
-                      ? `立即开局 · 底分 ${activeStake}`
-                      : `立即入座 · 盲注 ${activeStake / 2}/${activeStake}`}
-                  </button>
+                    {gameWinRate !== null && (
+                      <span className="font-mono tabular-nums font-black text-emerald-300">
+                        已战 {stats.matches} 局 · 胜率 {gameWinRate}%
+                      </span>
+                    )}
+                  </div>
 
-                  <button
-                    type="button"
-                    onClick={() => onLaunchGame(activeGame.id, { initialView: 'hub' })}
-                    className="flex shrink-0 items-center justify-center gap-0.5 whitespace-nowrap rounded-2xl border border-amber-300/40 bg-black/45 px-4 py-3 text-xs @md/main:text-sm font-black text-amber-200 transition hover:bg-amber-400/15 cursor-pointer"
-                  >
-                    专区 <ChevronRight className="h-4 w-4" />
-                  </button>
+                  <div className="mt-1.5 flex items-baseline justify-between gap-3">
+                    <h1 className="gold-foil-text whitespace-nowrap text-3xl font-black tracking-wide">
+                      {isDoudizhu ? '欢乐斗地主' : '德州扑克 GTO'}
+                    </h1>
+                    <span className="truncate text-sm font-bold text-amber-200/85">
+                      {activeGame.subtitle}
+                    </span>
+                  </div>
                 </div>
 
                 {isDoudizhu ? (
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => onLaunchGame(activeGame.id, { initialView: 'puzzles' })}
-                      className="flex items-center justify-between rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3 py-2 text-xs font-bold text-emerald-200 transition hover:bg-emerald-500/20 cursor-pointer"
-                    >
-                      <span className="flex items-center gap-1.5">
-                        <Puzzle className="h-3.5 w-3.5 text-emerald-300" /> 残局闯关
-                      </span>
-                      <span className="font-mono tabular-nums text-emerald-300">
-                        {clearedPuzzles.length}/10
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onLaunchGame(activeGame.id, { initialView: 'replay' })}
-                      className="flex items-center justify-between rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-xs font-bold text-amber-200 transition hover:bg-amber-500/20 cursor-pointer"
-                    >
-                      <span className="flex items-center gap-1.5">
-                        <History className="h-3.5 w-3.5 text-amber-300" /> 上帝复盘
-                      </span>
-                      <span className="font-mono tabular-nums text-amber-300">
-                        {recentMatches.length}/10
-                      </span>
-                    </button>
-                  </div>
+                  <DoudizhuCardDiorama largeFont={largeCardFont} />
                 ) : (
-                  <div className="grid grid-cols-2 gap-2">
+                  <HoldemCardDiorama largeFont={largeCardFont} />
+                )}
+
+                <div className="flex items-center gap-2 text-xs font-bold text-emerald-100/85 whitespace-nowrap overflow-hidden">
+                  {activeGame.tags.map((tag, idx) => (
+                    <React.Fragment key={tag}>
+                      {idx > 0 && <span className="text-amber-300/50" aria-hidden="true">·</span>}
+                      <span>{tag}</span>
+                    </React.Fragment>
+                  ))}
+                </div>
+              </div>
+
+              {/* Right Action & Stakes Column */}
+              <div className="flex min-w-0 flex-col justify-between gap-4 border-l border-white/10 pl-7">
+                <div>
+                  <div className="mb-2.5 flex items-center justify-between text-sm font-bold text-amber-200/90">
+                    <span>{isDoudizhu ? '选择场次底分' : '选择 6 人桌盲注'}</span>
+                    <span className="text-xs text-emerald-200/75">{activeGame.trainingPitch}</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-3">
+                    {activeGame.stakes.map((stake) => {
+                      const selected = activeStake === stake.baseBet;
+                      return (
+                        <button
+                          key={stake.id}
+                          type="button"
+                          onClick={() => {
+                            soundEngine.playSelect();
+                            setSelectedStakes((prev) => ({
+                              ...prev,
+                              [activeGame.id]: stake.baseBet,
+                            }));
+                          }}
+                          className={`rounded-2xl border px-3 py-3.5 text-center transition cursor-pointer ${
+                            selected
+                              ? 'border-amber-300 bg-amber-400/22 shadow-[0_0_20px_rgba(251,191,36,0.26)]'
+                              : 'border-white/10 bg-black/35 hover:bg-white/10'
+                          }`}
+                        >
+                          <div className="text-sm font-bold text-emerald-100/95">
+                            {stake.name}
+                          </div>
+                          <div className="mt-1 font-mono tabular-nums text-2xl font-black text-amber-300">
+                            {isDoudizhu ? stake.baseBet : `${stake.baseBet / 2}/${stake.baseBet}`}
+                          </div>
+                          <div className="mt-1 text-xs text-emerald-200/70">
+                            {stake.tag ?? `底注 ${stake.baseBet}`}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Primary CTA + Quick Mode Strip */}
+                <div className="space-y-3 border-t border-white/10 pt-4">
+                  <div className="flex items-center gap-3">
                     <button
                       type="button"
                       onClick={() =>
                         onLaunchGame(activeGame.id, {
-                          initialView: 'quiz',
+                          initialView: 'table',
                           initialStake: activeStake,
                         })
                       }
-                      className="flex items-center justify-between rounded-xl border border-sky-400/30 bg-sky-500/10 px-3 py-2 text-xs font-bold text-sky-200 transition hover:bg-sky-500/20 cursor-pointer"
+                      className={`${
+                        isDoudizhu ? 'game-btn-gold' : 'game-btn-crimson'
+                      } flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-2xl px-6 py-4 text-lg font-black cursor-pointer`}
                     >
-                      <span className="flex items-center gap-1.5">
-                        <Sparkles className="h-3.5 w-3.5 text-sky-300" /> Outs 盲测
-                      </span>
-                      <span className="font-mono tabular-nums text-sky-300">
-                        {holdemTrainingPoints}分
-                      </span>
+                      <Play className="h-5 w-5 fill-current" />
+                      {isDoudizhu
+                        ? `立即开局 · 底分 ${activeStake}`
+                        : `立即入座 · 盲注 ${activeStake / 2}/${activeStake}`}
                     </button>
+
                     <button
                       type="button"
-                      onClick={() => onLaunchGame(activeGame.id, { initialView: 'replay' })}
-                      className="flex items-center justify-between rounded-xl border border-amber-400/30 bg-amber-500/10 px-3 py-2 text-xs font-bold text-amber-200 transition hover:bg-amber-500/20 cursor-pointer"
+                      onClick={() => onLaunchGame(activeGame.id, { initialView: 'hub' })}
+                      className="flex shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-2xl border border-amber-300/45 bg-black/45 px-5 py-4 text-base font-black text-amber-200 transition hover:bg-amber-400/15 cursor-pointer"
                     >
-                      <span className="flex items-center gap-1.5">
-                        <History className="h-3.5 w-3.5 text-amber-300" /> EV 复盘
-                      </span>
-                      <span className="font-mono tabular-nums text-amber-300">
-                        {holdemRecentHands.length}/12
-                      </span>
+                      专区 <ChevronRight className="h-5 w-5" />
                     </button>
                   </div>
-                )}
-              </div>
-            </div>
-          </motion.article>
-        </AnimatePresence>
-      </main>
 
-      {/* Compact Club Bottom Status Strip */}
-      <footer className="relative z-20 mx-auto flex w-full max-w-[1440px] shrink-0 flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs @md/lobby:px-6">
-        <div className="hud-glass flex items-center gap-4 rounded-full px-4 py-1 text-[11px]">
-          <span className="text-emerald-200/75">
-            总对局 <strong className="font-mono tabular-nums text-amber-100">{totalMatches}</strong>
-          </span>
-          <span className="text-emerald-200/75">
-            总胜率 <strong className="font-mono tabular-nums text-emerald-300">{overallWinRate}%</strong>
-          </span>
-          <span className="text-emerald-200/75">
-            最高连胜 <strong className="font-mono tabular-nums text-amber-300">{bestStreak}</strong>
-          </span>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setShowAchievementsModal(true)}
-          className="hud-glass inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[11px] font-bold text-amber-200 hover:border-amber-300/70 cursor-pointer"
-        >
-          <Trophy className="h-3.5 w-3.5 text-amber-300" /> 荣誉勋章墙 ({unlockedAchievements.length}/
-          {ACHIEVEMENTS.length})
-        </button>
-      </footer>
-
-      {/* Achievements Modal */}
-      <AnimatePresence>
-        {showAchievementsModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.92, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.92, y: 12 }}
-              className="@container/ach hud-glass max-h-[94%] w-full max-w-2xl overflow-y-auto rounded-3xl p-4 @md/lobby:p-5 shadow-2xl"
-            >
-              <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                <div className="flex items-center gap-2">
-                  <Trophy className="h-5 w-5 text-amber-300" />
-                  <h2 className="text-base font-black text-amber-100">
-                    俱乐部荣誉勋章 ({unlockedAchievements.length}/{ACHIEVEMENTS.length})
-                  </h2>
+                  {isDoudizhu ? (
+                    <div className="grid grid-cols-2 gap-3">
+                      <button
+                        type="button"
+                        onClick={() => onLaunchGame(activeGame.id, { initialView: 'puzzles' })}
+                        className="flex items-center justify-between rounded-xl border border-emerald-400/35 bg-emerald-500/10 px-4 py-3 text-sm font-bold text-emerald-200 transition hover:bg-emerald-500/20 cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2">
+                          <Puzzle className="h-4 w-4 text-emerald-300" /> 残局闯关
+                        </span>
+                        <span className="font-mono tabular-nums text-emerald-300">
+                          {clearedPuzzles.length}/10
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onLaunchGame(activeGame.id, { initialView: 'replay' })}
+                        className="flex items-center justify-between rounded-xl border border-amber-400/35 bg-amber-500/10 px-4 py-3 text-sm font-bold text-amber-200 transition hover:bg-amber-500/20 cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2">
+                          <History className="h-4 w-4 text-amber-300" /> 上帝复盘
+                        </span>
+                        <span className="font-mono tabular-nums text-amber-300">
+                          {recentMatches.length}/10
+                        </span>
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-3">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onLaunchGame(activeGame.id, {
+                            initialView: 'quiz',
+                            initialStake: activeStake,
+                          })
+                        }
+                        className="flex items-center justify-between rounded-xl border border-sky-400/35 bg-sky-500/10 px-4 py-3 text-sm font-bold text-sky-200 transition hover:bg-sky-500/20 cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2">
+                          <Sparkles className="h-4 w-4 text-sky-300" /> Outs 盲测
+                        </span>
+                        <span className="font-mono tabular-nums text-sky-300">
+                          {holdemTrainingPoints}分
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onLaunchGame(activeGame.id, { initialView: 'replay' })}
+                        className="flex items-center justify-between rounded-xl border border-amber-400/35 bg-amber-500/10 px-4 py-3 text-sm font-bold text-amber-200 transition hover:bg-amber-500/20 cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2">
+                          <History className="h-4 w-4 text-amber-300" /> EV 复盘
+                        </span>
+                        <span className="font-mono tabular-nums text-amber-300">
+                          {holdemRecentHands.length}/12
+                        </span>
+                      </button>
+                    </div>
+                  )}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setShowAchievementsModal(false)}
-                  aria-label="关闭勋章墙"
-                  className="rounded-xl border border-white/15 bg-white/5 p-1.5 text-slate-300 hover:bg-white/15 cursor-pointer"
-                >
-                  <X className="h-4 w-4" />
-                </button>
               </div>
+            </motion.article>
+          </AnimatePresence>
+        </main>
 
-              <div className="mt-4 grid gap-2.5 grid-cols-1 @md/ach:grid-cols-2">
-                {ACHIEVEMENTS.map((ach) => {
-                  const unlocked = unlockedAchievements.includes(ach.id);
-                  return (
-                    <div
-                      key={ach.id}
-                      className={`flex items-center gap-3 rounded-2xl border p-3 transition ${
-                        unlocked
-                          ? 'border-amber-400/45 bg-amber-400/10'
-                          : 'border-white/10 bg-white/[0.03] opacity-65'
-                      }`}
-                    >
+        {/* Compact Single-Row Footer */}
+        <footer className="relative z-20 flex h-[34px] w-full shrink-0 items-center justify-between gap-4 text-sm">
+          <div className="flex items-center gap-5 text-emerald-200/80 whitespace-nowrap">
+            <span>
+              总对局 <strong className="font-mono tabular-nums text-amber-100">{totalMatches}</strong>
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>
+              总胜率 <strong className="font-mono tabular-nums text-emerald-300">{overallWinRate}%</strong>
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>
+              最高连胜 <strong className="font-mono tabular-nums text-amber-300">{bestStreak}</strong>
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowAchievementsModal(true)}
+            className="hud-glass inline-flex items-center gap-1.5 rounded-full px-4 py-1 text-xs font-bold text-amber-200 hover:border-amber-300/70 cursor-pointer whitespace-nowrap"
+          >
+            <Trophy className="h-3.5 w-3.5 text-amber-300" /> 荣誉勋章墙 ({unlockedAchievements.length}/
+            {ACHIEVEMENTS.length})
+          </button>
+        </footer>
+
+        {/* Achievements Modal Inside StagePortal */}
+        {showAchievementsModal && (
+          <StagePortal>
+            <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.94, y: 10 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                className="hud-glass max-h-[92%] w-full max-w-3xl overflow-y-auto rounded-3xl p-5 shadow-2xl"
+              >
+                <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                  <div className="flex items-center gap-2">
+                    <Trophy className="h-5 w-5 text-amber-300" />
+                    <h2 className="text-lg font-black text-amber-100">
+                      俱乐部荣誉勋章 ({unlockedAchievements.length}/{ACHIEVEMENTS.length})
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowAchievementsModal(false)}
+                    aria-label="关闭勋章墙"
+                    className="rounded-xl border border-white/15 bg-white/5 p-1.5 text-slate-300 hover:bg-white/15 cursor-pointer"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  {ACHIEVEMENTS.map((ach) => {
+                    const unlocked = unlockedAchievements.includes(ach.id);
+                    return (
                       <div
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
+                        key={ach.id}
+                        className={`flex items-center gap-3 rounded-2xl border p-3.5 transition ${
                           unlocked
-                            ? 'border-amber-300/60 bg-amber-400/20'
-                            : 'border-white/10 bg-black/30'
+                            ? 'border-amber-400/45 bg-amber-400/10'
+                            : 'border-white/10 bg-white/[0.03] opacity-65'
                         }`}
                       >
-                        {renderAchievementIcon(ach.icon, unlocked)}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span
-                            className={`text-xs font-black ${
-                              unlocked ? 'text-amber-100' : 'text-slate-300'
-                            }`}
-                          >
-                            {ach.title}
-                          </span>
-                          {unlocked && (
-                            <span className="rounded bg-emerald-500/25 px-1.5 py-0.2 text-[9px] font-bold text-emerald-300">
-                              已达成
-                            </span>
-                          )}
+                        <div
+                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
+                            unlocked
+                              ? 'border-amber-300/60 bg-amber-400/20'
+                              : 'border-white/10 bg-black/30'
+                          }`}
+                        >
+                          {renderAchievementIcon(ach.icon, unlocked)}
                         </div>
-                        <p className="text-[11px] text-emerald-200/70">{ach.description}</p>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`text-sm font-black ${
+                                unlocked ? 'text-amber-100' : 'text-slate-300'
+                              }`}
+                            >
+                              {ach.title}
+                            </span>
+                            {unlocked && (
+                              <span className="text-xs font-bold text-emerald-300">· 已达成</span>
+                            )}
+                          </div>
+                          <p className="text-xs text-emerald-200/75">{ach.description}</p>
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </motion.div>
-          </div>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            </div>
+          </StagePortal>
         )}
-      </AnimatePresence>
-    </div>
+      </div>
+    </GameStageShell>
   );
 };

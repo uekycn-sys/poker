@@ -1,4 +1,6 @@
 import {
+  BASE_STAGE_HEIGHT,
+  MIN_STAGE_WIDTH,
   STAGE_HEIGHT,
   STAGE_WIDTH,
   SafeAreaInsets,
@@ -22,6 +24,7 @@ export interface ComputeStageMetricsInput {
   viewportHeight: number;
   safeInsets?: Partial<SafeAreaInsets>;
   isCoarsePointer?: boolean;
+  forceLandscape?: boolean;
 }
 
 export const ZERO_SAFE_INSETS: SafeAreaInsets = {
@@ -48,8 +51,8 @@ export function shouldRotateStage(
 }
 
 /**
- * Computes the deterministic scale, rotation, safe-area offsets, and available bounds
- * for a 1280x720 logical stage centered inside the real visualViewport.
+ * Computes full-viewport-fill stage width/height, scale, optional 90deg fallback rotation,
+ * and safe-area offsets so there are zero wasted side margins on any landscape screen.
  */
 export function computeStageMetrics(input: ComputeStageMetricsInput): StageMetrics {
   const viewportWidth = Math.max(1, input.viewportWidth);
@@ -61,25 +64,37 @@ export function computeStageMetrics(input: ComputeStageMetricsInput): StageMetri
     left: sanitizeInset(input.safeInsets?.left),
   };
 
-  const rotated = shouldRotateStage(viewportWidth, viewportHeight, Boolean(input.isCoarsePointer));
+  const isPortraitViewport = shouldRotateStage(
+    viewportWidth,
+    viewportHeight,
+    Boolean(input.isCoarsePointer),
+  );
+  const forceLandscape = Boolean(input.forceLandscape);
+  const isPortraitBlocked = isPortraitViewport && !forceLandscape;
+  const rotated = isPortraitViewport && forceLandscape;
 
   const safeViewportW = Math.max(1, viewportWidth - safeInsets.left - safeInsets.right);
   const safeViewportH = Math.max(1, viewportHeight - safeInsets.top - safeInsets.bottom);
 
-  // When rotated 90deg clockwise, stage X (1280) spans vertical safe viewport height
-  // and stage Y (720) spans horizontal safe viewport width.
   const availWidth = rotated ? safeViewportH : safeViewportW;
   const availHeight = rotated ? safeViewportW : safeViewportH;
 
-  const scale = Math.max(0.1, Math.min(availWidth / STAGE_WIDTH, availHeight / STAGE_HEIGHT));
+  const scale = Math.max(
+    0.1,
+    Math.min(availWidth / MIN_STAGE_WIDTH, availHeight / BASE_STAGE_HEIGHT),
+  );
+
+  // Dynamically expand logical width/height to fill 100% of safe viewport (zero side voids)
+  const stageWidth = Math.max(MIN_STAGE_WIDTH, Math.round(availWidth / scale));
+  const stageHeight = Math.max(BASE_STAGE_HEIGHT, Math.round(availHeight / scale));
 
   // Shift center inside the safe-area rectangle so asymmetric notches/home bars never clip the stage
   const centerOffsetX = (safeInsets.left - safeInsets.right) / 2;
   const centerOffsetY = (safeInsets.top - safeInsets.bottom) / 2;
 
   return {
-    stageWidth: STAGE_WIDTH,
-    stageHeight: STAGE_HEIGHT,
+    stageWidth,
+    stageHeight,
     viewportWidth,
     viewportHeight,
     availWidth,
@@ -87,6 +102,8 @@ export function computeStageMetrics(input: ComputeStageMetricsInput): StageMetri
     safeInsets,
     scale,
     rotated,
+    isPortraitViewport,
+    isPortraitBlocked,
     centerOffsetX,
     centerOffsetY,
   };
@@ -94,8 +111,8 @@ export function computeStageMetrics(input: ComputeStageMetricsInput): StageMetri
 
 /**
  * Inverse-transforms a real viewport pointer coordinate (clientX, clientY)
- * into logical 1280x720 stage coordinates, accounting for center translation,
- * optional 90deg clockwise rotation, and uniform scale.
+ * into logical stage coordinates, accounting for center translation,
+ * optional 90deg clockwise rotation, dynamic stage size, and uniform scale.
  */
 export function clientToStagePoint(
   clientX: number,
@@ -103,11 +120,13 @@ export function clientToStagePoint(
   stageEl: StageElementLike | RectLike | null,
   scale: number,
   rotated: boolean,
+  stageWidth = STAGE_WIDTH,
+  stageHeight = STAGE_HEIGHT,
 ): StagePoint {
   const safeScale = scale > 0 && Number.isFinite(scale) ? scale : 1;
 
-  let cx = STAGE_WIDTH / 2;
-  let cy = STAGE_HEIGHT / 2;
+  let cx = stageWidth / 2;
+  let cy = stageHeight / 2;
 
   if (stageEl) {
     const rect =
@@ -119,20 +138,17 @@ export function clientToStagePoint(
   const dx = clientX - cx;
   const dy = clientY - cy;
 
-  // Forward transform around center: rotate(90deg) then scale(s)
-  // Screen (+x right, +y down): rotate(+90deg) maps (lx, ly) -> (-ly, lx)
-  // Inverse maps (dx, dy) -> (dy / s, -dx / s)
   const localX = rotated ? dy / safeScale : dx / safeScale;
   const localY = rotated ? -dx / safeScale : dy / safeScale;
 
   return {
-    x: STAGE_WIDTH / 2 + localX,
-    y: STAGE_HEIGHT / 2 + localY,
+    x: stageWidth / 2 + localX,
+    y: stageHeight / 2 + localY,
   };
 }
 
 /**
- * Forward-transforms a 1280x720 logical stage coordinate back to viewport client pixels.
+ * Forward-transforms a logical stage coordinate back to viewport client pixels.
  */
 export function stageToClientPoint(
   stageX: number,
@@ -140,11 +156,13 @@ export function stageToClientPoint(
   stageEl: StageElementLike | RectLike | null,
   scale: number,
   rotated: boolean,
+  stageWidth = STAGE_WIDTH,
+  stageHeight = STAGE_HEIGHT,
 ): StagePoint {
   const safeScale = scale > 0 && Number.isFinite(scale) ? scale : 1;
 
-  let cx = STAGE_WIDTH / 2;
-  let cy = STAGE_HEIGHT / 2;
+  let cx = stageWidth / 2;
+  let cy = stageHeight / 2;
 
   if (stageEl) {
     const rect =
@@ -153,8 +171,8 @@ export function stageToClientPoint(
     cy = rect.top + rect.height / 2;
   }
 
-  const localX = stageX - STAGE_WIDTH / 2;
-  const localY = stageY - STAGE_HEIGHT / 2;
+  const localX = stageX - stageWidth / 2;
+  const localY = stageY - stageHeight / 2;
 
   const dx = rotated ? -localY * safeScale : localX * safeScale;
   const dy = rotated ? localX * safeScale : localY * safeScale;

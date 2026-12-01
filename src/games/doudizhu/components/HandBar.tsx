@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion';
 import { Card, sortCardsByPattern, sortCardsByRank } from '../engine';
 import { soundEngine } from '../../../shared/audio/soundEngine';
-import { PlayingCard } from '../../../shared/cards/PlayingCard';
+import { PlayingCard, STAGE_CARD_WIDTHS } from '../../../shared/cards/PlayingCard';
 import {
   clientToStagePoint,
   resolveCardStripIndex,
@@ -23,7 +23,7 @@ export const HandBar: React.FC = () => {
 
   const sortMode = useDoudizhuProfileStore((s) => s.sortMode);
   const largeCardFont = usePlayerStore((s) => s.largeCardFont);
-  const { stageElRef, scale, rotated } = useStage();
+  const { stageElRef, scale, rotated, stageWidth, stageHeight } = useStage();
 
   const containerRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
@@ -64,16 +64,16 @@ export const HandBar: React.FC = () => {
     [coachAdvice],
   );
 
-  // Deterministic 1280x720 virtual stage metrics matched to --card-lg-w (90px)
-  const cardWidth = 90;
-  const availableWidth = Math.max(240, (measuredWidth > 0 ? measuredWidth : 860) - 4);
+  // Dynamic virtual stage metrics matched to --card-lg-w (106px) across 100% stage width
+  const cardWidth = STAGE_CARD_WIDTHS.lg;
+  const availableWidth = Math.max(300, (measuredWidth > 0 ? measuredWidth : stageWidth - 40) - 4);
   const count = Math.max(1, sortedHand.length);
-  const idealVisibleStep = 52;
+  const idealVisibleStep = 62;
   const maxStep = count > 1 ? Math.floor((availableWidth - cardWidth) / (count - 1)) : cardWidth;
-  const visibleStep = Math.max(24, Math.min(idealVisibleStep, maxStep));
+  const visibleStep = Math.max(34, Math.min(idealVisibleStep, maxStep));
   const overlapPx = Math.max(8, cardWidth - visibleStep);
-  const liftSelected = -24;
-  const liftPreview = -12;
+  const liftSelected = -26;
+  const liftPreview = -14;
 
   const resolveIndexFromClient = useCallback(
     (clientX: number, clientY: number): number | null => {
@@ -87,7 +87,15 @@ export const HandBar: React.FC = () => {
         return Number.isNaN(parsed) ? null : parsed;
       }
 
-      const pointerStage = clientToStagePoint(clientX, clientY, stageEl, scale, rotated);
+      const pointerStage = clientToStagePoint(
+        clientX,
+        clientY,
+        stageEl,
+        scale,
+        rotated,
+        stageWidth,
+        stageHeight,
+      );
       const stripRect = stripEl.getBoundingClientRect();
       const stripCenterStage = clientToStagePoint(
         stripRect.left + stripRect.width / 2,
@@ -95,6 +103,8 @@ export const HandBar: React.FC = () => {
         stageEl,
         scale,
         rotated,
+        stageWidth,
+        stageHeight,
       );
 
       return resolveCardStripIndex(
@@ -105,7 +115,7 @@ export const HandBar: React.FC = () => {
         visibleStep,
       );
     },
-    [rotated, scale, sortedHand.length, stageElRef, visibleStep],
+    [cardWidth, rotated, scale, sortedHand.length, stageElRef, stageHeight, stageWidth, visibleStep],
   );
 
   useEffect(() => {
@@ -161,9 +171,9 @@ export const HandBar: React.FC = () => {
             initial={{ opacity: 0, y: 8, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6 }}
-            className="pointer-events-none absolute bottom-full mb-1 z-30 whitespace-nowrap rounded-full border border-amber-300/60 bg-amber-500/95 px-3 py-0.5 text-xs font-black text-emerald-950 shadow-lg"
+            className="pointer-events-none absolute bottom-full mb-1 z-30 whitespace-nowrap rounded-full border border-amber-300/60 bg-amber-500/95 px-3.5 py-0.5 text-sm font-black text-emerald-950 shadow-lg"
           >
-            ✨ {smartSelectionNotice}
+            {smartSelectionNotice}
           </motion.div>
         )}
       </AnimatePresence>

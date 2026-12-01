@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { HandReviewReport } from '../ai/coach';
 import { PlayingCard } from '../../../shared/cards/PlayingCard';
-import { StagePortal } from '../../../shared/stage';
+import { GameStageShell, StagePortal } from '../../../shared/stage';
 import { BettingStreet, HandState, StreetSnapshot } from '../engine/types';
 import { SavedHoldemHand } from '../store/holdemProfileStore';
 
@@ -78,7 +78,7 @@ export const HandReviewContent: React.FC<HandReviewContentProps> = ({
   return (
     <div className="space-y-4">
       {/* Top Summary */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
+      <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-3">
         <div className="flex items-center gap-3">
           <div
             className={`flex h-12 w-12 items-center justify-center rounded-2xl border font-mono text-2xl font-black ${GRADE_STYLE[review.grade]}`}
@@ -86,16 +86,16 @@ export const HandReviewContent: React.FC<HandReviewContentProps> = ({
             {review.grade}
           </div>
           <div>
-            <h3 className="text-base font-black text-amber-100">
+            <h3 className="text-lg font-black text-amber-100">
               第 #{review.handId} 手牌 · 局后 EV 复盘与重打
             </h3>
-            <p className="mt-0.5 text-xs text-emerald-200/80">{review.summaryZh}</p>
+            <p className="mt-0.5 text-sm text-emerald-200/80">{review.summaryZh}</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2.5">
           <div
-            className={`rounded-xl border px-3 py-1.5 font-mono tabular-nums-strict text-sm font-black ${
+            className={`rounded-xl border px-3.5 py-1.5 font-mono tabular-nums-strict text-base font-black ${
               review.heroNetChips >= 0
                 ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300'
                 : 'border-rose-400/40 bg-rose-500/15 text-rose-300'
@@ -120,9 +120,9 @@ export const HandReviewContent: React.FC<HandReviewContentProps> = ({
       </div>
 
       {/* Hero Hole Cards & Final Community Board */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-black/40 p-3.5">
+      <div className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-black/40 p-3.5">
         <div className="flex items-center gap-3">
-          <span className="text-xs font-bold text-amber-200/80">你的底牌</span>
+          <span className="text-sm font-bold text-amber-200/85">你的底牌</span>
           <div className="flex gap-1.5">
             {(hero?.holeCards ?? []).map((c) => (
               <PlayingCard key={c.id} card={c} size="xs" />
@@ -130,14 +130,14 @@ export const HandReviewContent: React.FC<HandReviewContentProps> = ({
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-xs font-bold text-emerald-200/80">公共牌</span>
+          <span className="text-sm font-bold text-emerald-200/85">公共牌</span>
           <div className="flex gap-1.5">
             {handState.communityCards.length > 0 ? (
               handState.communityCards.map((c) => (
                 <PlayingCard key={c.id} card={c} size="xs" />
               ))
             ) : (
-              <span className="text-xs text-slate-400">翻前结束，未翻公共牌</span>
+              <span className="text-sm text-slate-400">翻前结束，未翻公共牌</span>
             )}
           </div>
         </div>
@@ -145,11 +145,11 @@ export const HandReviewContent: React.FC<HandReviewContentProps> = ({
 
       {/* 4-Street Pot & Equity Curve + Branch Replay Buttons */}
       <div className="rounded-2xl border border-amber-400/25 bg-black/45 p-4">
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-black text-amber-200">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 text-sm font-black text-amber-200">
             <TrendingUp className="h-4 w-4 text-emerald-300" /> 四条街底池规模 & 胜率曲线
           </span>
-          <div className="flex items-center gap-3 text-[11px] font-bold">
+          <div className="flex items-center gap-3 text-xs font-bold">
             <span className="inline-flex items-center gap-1 text-emerald-300">
               <span className="h-2 w-4 rounded-full bg-emerald-400" /> 胜率 Equity (%)
             </span>
@@ -258,7 +258,7 @@ export const HandReviewContent: React.FC<HandReviewContentProps> = ({
 
         {/* Branch & Replay From Any Played Street */}
         <div className="mt-3 border-t border-white/10 pt-3">
-          <div className="mb-2 text-[11px] font-bold text-emerald-200/75">
+          <div className="mb-2 text-xs font-bold text-emerald-200/80">
             点击任意已进行的街道，保留发牌牌序并从该节点重新推演打法：
           </div>
           <div className="flex flex-wrap gap-2">
@@ -278,9 +278,9 @@ export const HandReviewContent: React.FC<HandReviewContentProps> = ({
                   key={st}
                   type="button"
                   onClick={() => onBranchFromStreet(streetSnapshots, st, sourceHand)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300/45 bg-amber-400/15 px-3.5 py-2 text-xs font-black text-amber-200 transition hover:bg-amber-400/25 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300/45 bg-amber-400/15 px-4 py-2 text-sm font-black text-amber-200 transition hover:bg-amber-400/25 cursor-pointer"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" /> 从【{label}】重新开打
+                  <RotateCcw className="h-4 w-4" /> 从【{label}】重新开打
                 </button>
               );
             })}
@@ -289,8 +289,8 @@ export const HandReviewContent: React.FC<HandReviewContentProps> = ({
       </div>
 
       {/* Decision Audit & -EV Blunders */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between text-xs font-black text-amber-200">
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between text-sm font-black text-amber-200">
           <span>关键决策 EV 诊断 ({review.decisions.length} 步)</span>
           <span
             className={
@@ -304,7 +304,7 @@ export const HandReviewContent: React.FC<HandReviewContentProps> = ({
         </div>
 
         {review.decisions.length === 0 ? (
-          <div className="rounded-xl border border-white/10 bg-black/35 p-3 text-xs text-slate-300">
+          <div className="rounded-xl border border-white/10 bg-black/35 p-3.5 text-sm text-slate-300">
             本手牌未产生需诊断的决策步骤。
           </div>
         ) : (
@@ -321,32 +321,32 @@ export const HandReviewContent: React.FC<HandReviewContentProps> = ({
               return (
                 <div
                   key={item.id}
-                  className={`rounded-2xl border p-3 text-xs ${
+                  className={`rounded-2xl border p-3.5 text-sm ${
                     item.isBlunder
                       ? 'border-rose-400/50 bg-rose-950/35'
                       : 'border-white/10 bg-black/35'
                   }`}
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       {item.isBlunder ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-black text-white">
-                          <AlertTriangle className="h-3 w-3" /> -EV 失误
+                        <span className="inline-flex items-center gap-1 rounded-full bg-rose-500 px-2.5 py-0.5 text-xs font-black text-white">
+                          <AlertTriangle className="h-3.5 w-3.5" /> -EV 失误
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-black text-emerald-300">
-                          <CheckCircle2 className="h-3 w-3" /> 合理决策
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-black text-emerald-300">
+                          <CheckCircle2 className="h-3.5 w-3.5" /> 合理决策
                         </span>
                       )}
                       <span className="font-bold text-amber-200">
                         {streetLabel} · 你的动作: {item.heroActionLabel}
                       </span>
                     </div>
-                    <span className="font-mono text-[11px] text-emerald-200/80">
+                    <span className="font-mono text-xs text-emerald-200/85">
                       胜率 {item.heroEquityPct}% vs 赔率 {item.potOddsPct}%
                     </span>
                   </div>
-                  <p className="mt-1.5 text-[11px] leading-relaxed text-emerald-100/85">
+                  <p className="mt-1.5 text-xs leading-relaxed text-emerald-100/85">
                     {item.critiqueZh}
                   </p>
                 </div>
@@ -415,97 +415,99 @@ export const HoldemReplayScreen: React.FC<HoldemReplayScreenProps> = ({
     hands.find((h) => h.id === selectedHandId) ?? hands[0] ?? null;
 
   return (
-    <div className="club-bg safe-area-pad @container/hreplay min-h-[100svh] h-[100dvh] w-full overflow-y-auto overflow-x-hidden px-3 py-3 @3xl/hreplay:px-8 @3xl/hreplay:py-4">
-      <div className="mx-auto max-w-6xl space-y-3 @2xl/hreplay:space-y-4">
-        <header className="gold-card-border flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-black/45 px-4 py-2.5 @2xl/hreplay:px-5 @2xl/hreplay:py-3.5 backdrop-blur-md">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={onBack}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-amber-100 hover:bg-white/15 cursor-pointer"
-            >
-              <ArrowLeft className="h-4 w-4" /> 返回训练营
-            </button>
-            <div>
-              <h1 className="text-base @2xl/hreplay:text-lg font-black text-amber-100">
-                德州扑克 · EV 牌局复盘中心
-              </h1>
-              <p className="hidden @xl/hreplay:block text-[11px] text-emerald-200/70">
-                回溯四条街底池与胜率曲线，修复 -EV 失误并从任意街道重新开打
+    <GameStageShell theme="holdem">
+      <div className="h-full w-full overflow-y-auto overflow-x-hidden px-5 py-3">
+        <div className="w-full space-y-3.5">
+          <header className="gold-card-border flex items-center justify-between gap-3 rounded-2xl border bg-black/45 px-5 py-3 backdrop-blur-md">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={onBack}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-bold text-amber-100 hover:bg-white/15 cursor-pointer"
+              >
+                <ArrowLeft className="h-4 w-4" /> 返回训练营
+              </button>
+              <div>
+                <h1 className="text-lg font-black text-amber-100">
+                  德州扑克 · EV 牌局复盘中心
+                </h1>
+                <p className="text-xs text-emerald-200/75">
+                  回溯四条街底池与胜率曲线，修复 -EV 失误并从任意街道重新开打
+                </p>
+              </div>
+            </div>
+          </header>
+
+          {hands.length === 0 || !activeHand ? (
+            <div className="gold-card-border rounded-3xl border bg-black/40 p-10 text-center">
+              <p className="text-base font-bold text-amber-200">
+                暂无已保存的德州扑克牌局记录
+              </p>
+              <p className="mt-1.5 text-sm text-emerald-200/75">
+                前往 6 人桌完成至少 1 手牌后，系统将自动生成四条街 EV 复盘报告。
               </p>
             </div>
-          </div>
-        </header>
+          ) : (
+            <div className="grid grid-cols-[280px_1fr] gap-4">
+              <aside className="gold-card-border space-y-2.5 rounded-3xl border bg-black/45 p-3.5">
+                <div className="px-1 text-sm font-black text-amber-200 tabular-nums-strict">
+                  近期牌谱 ({hands.length}/12)
+                </div>
+                {hands.map((h) => {
+                  const selected = h.id === activeHand.id;
+                  return (
+                    <button
+                      key={h.id}
+                      type="button"
+                      onClick={() => onSelectHand(h.id)}
+                      className={`w-full rounded-2xl border p-3 text-left transition cursor-pointer ${
+                        selected
+                          ? 'border-amber-300 bg-amber-400/20'
+                          : 'border-white/10 bg-white/5 hover:bg-white/10'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono tabular-nums-strict text-sm font-black text-amber-100">
+                          #{h.review.handId} · {h.smallBlind}/{h.bigBlind}
+                        </span>
+                        <span className="rounded bg-black/50 px-2 py-0.5 font-mono text-xs font-black text-amber-300">
+                          评级 {h.review.grade}
+                        </span>
+                      </div>
+                      <div className="mt-1 flex items-center justify-between text-xs tabular-nums-strict">
+                        <span
+                          className={
+                            h.heroNetChips >= 0
+                              ? 'font-bold text-emerald-300'
+                              : 'font-bold text-rose-300'
+                          }
+                        >
+                          {h.heroNetChips >= 0
+                            ? `+${h.heroNetChips}`
+                            : h.heroNetChips}
+                        </span>
+                        <span className="text-emerald-200/75">
+                          {h.review.blunderCount} 失误
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </aside>
 
-        {hands.length === 0 || !activeHand ? (
-          <div className="gold-card-border rounded-3xl border bg-black/40 p-10 text-center">
-            <p className="text-sm font-bold text-amber-200">
-              暂无已保存的德州扑克牌局记录
-            </p>
-            <p className="mt-1 text-xs text-emerald-200/70">
-              前往 6 人桌完成至少 1 手牌后，系统将自动生成四条街 EV 复盘报告。
-            </p>
-          </div>
-        ) : (
-          <div className="grid gap-3 @2xl/hreplay:gap-4 grid-cols-1 @3xl/hreplay:grid-cols-[260px_1fr]">
-            <aside className="gold-card-border space-y-2 rounded-2xl @2xl/hreplay:rounded-3xl border bg-black/45 p-3 @2xl/hreplay:p-3.5">
-              <div className="px-1 text-xs font-black text-amber-200 tabular-nums-strict">
-                近期牌谱 ({hands.length}/12)
+              <div className="gold-card-border rounded-3xl border bg-black/45 p-5">
+                <HandReviewContent
+                  review={activeHand.review}
+                  handState={activeHand.finalState}
+                  streetSnapshots={activeHand.streetSnapshots}
+                  sourceHand={activeHand}
+                  onBranchFromStreet={onBranchFromStreet}
+                />
               </div>
-              {hands.map((h) => {
-                const selected = h.id === activeHand.id;
-                return (
-                  <button
-                    key={h.id}
-                    type="button"
-                    onClick={() => onSelectHand(h.id)}
-                    className={`w-full rounded-2xl border p-3 text-left transition cursor-pointer ${
-                      selected
-                        ? 'border-amber-300 bg-amber-400/20'
-                        : 'border-white/10 bg-white/5 hover:bg-white/10'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono tabular-nums-strict text-xs font-black text-amber-100">
-                        #{h.review.handId} · {h.smallBlind}/{h.bigBlind}
-                      </span>
-                      <span className="rounded bg-black/50 px-1.5 py-0.5 font-mono text-[10px] font-black text-amber-300">
-                        评级 {h.review.grade}
-                      </span>
-                    </div>
-                    <div className="mt-1 flex items-center justify-between text-[11px] tabular-nums-strict">
-                      <span
-                        className={
-                          h.heroNetChips >= 0
-                            ? 'font-bold text-emerald-300'
-                            : 'font-bold text-rose-300'
-                        }
-                      >
-                        {h.heroNetChips >= 0
-                          ? `+${h.heroNetChips}`
-                          : h.heroNetChips}
-                      </span>
-                      <span className="text-emerald-200/70">
-                        {h.review.blunderCount} 失误
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </aside>
-
-            <div className="gold-card-border rounded-2xl @2xl/hreplay:rounded-3xl border bg-black/45 p-4 @2xl/hreplay:p-5">
-              <HandReviewContent
-                review={activeHand.review}
-                handState={activeHand.finalState}
-                streetSnapshots={activeHand.streetSnapshots}
-                sourceHand={activeHand}
-                onBranchFromStreet={onBranchFromStreet}
-              />
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
-    </div>
+    </GameStageShell>
   );
 };

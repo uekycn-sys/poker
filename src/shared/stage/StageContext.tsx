@@ -28,6 +28,8 @@ export interface StageContextValue extends StageMetrics {
   showWireframe: boolean;
   setShowWireframe: (show: boolean) => void;
   isDebugLayoutEnabled: boolean;
+  forceLandscape: boolean;
+  setForceLandscape: (force: boolean) => void;
 }
 
 const DEFAULT_METRICS: StageMetrics = computeStageMetrics({
@@ -47,6 +49,8 @@ const StageContext = createContext<StageContextValue>({
   showWireframe: false,
   setShowWireframe: () => {},
   isDebugLayoutEnabled: false,
+  forceLandscape: false,
+  setForceLandscape: () => {},
 });
 
 function checkDebugLayoutQuery(): boolean {
@@ -90,6 +94,7 @@ export const StageProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [portalContainer, setPortalContainer] = useState<HTMLElement | null>(null);
   const [simulation, setSimulation] = useState<StageSimulationPreset | null>(null);
   const [showWireframe, setShowWireframe] = useState<boolean>(() => checkDebugLayoutQuery());
+  const [forceLandscape, setForceLandscape] = useState<boolean>(false);
 
   const [liveSnapshot, setLiveSnapshot] = useState<{
     width: number;
@@ -175,6 +180,7 @@ export const StageProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         viewportHeight: simulation.viewportHeight,
         safeInsets: simulation.safeInsets,
         isCoarsePointer: simulation.isCoarsePointer,
+        forceLandscape,
       });
     }
     return computeStageMetrics({
@@ -182,23 +188,23 @@ export const StageProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       viewportHeight: liveSnapshot.height,
       safeInsets: liveSnapshot.safeInsets,
       isCoarsePointer: liveSnapshot.isCoarsePointer,
+      forceLandscape,
     });
-  }, [liveSnapshot, simulation]);
+  }, [liveSnapshot, simulation, forceLandscape]);
 
-  // Sync stage CSS variables down to :root so CSS layers & card scales can reference them
   useEffect(() => {
     if (typeof document === 'undefined') return;
     const { style, dataset } = document.documentElement;
     style.setProperty('--stage-scale', metrics.scale.toFixed(6));
     style.setProperty('--stage-rotated', metrics.rotated ? '1' : '0');
-    style.setProperty('--stage-w', `${STAGE_WIDTH}px`);
-    style.setProperty('--stage-h', `${STAGE_HEIGHT}px`);
+    style.setProperty('--stage-w', `${metrics.stageWidth}px`);
+    style.setProperty('--stage-h', `${metrics.stageHeight}px`);
     if (metrics.rotated) {
       dataset.stageRotated = 'true';
     } else {
       delete dataset.stageRotated;
     }
-  }, [metrics.scale, metrics.rotated]);
+  }, [metrics.scale, metrics.rotated, metrics.stageWidth, metrics.stageHeight]);
 
   const contextValue = useMemo<StageContextValue>(
     () => ({
@@ -211,13 +217,22 @@ export const StageProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       showWireframe,
       setShowWireframe,
       isDebugLayoutEnabled,
+      forceLandscape,
+      setForceLandscape,
     }),
-    [metrics, portalContainer, registerPortalContainer, simulation, showWireframe, isDebugLayoutEnabled],
+    [
+      metrics,
+      portalContainer,
+      registerPortalContainer,
+      simulation,
+      showWireframe,
+      isDebugLayoutEnabled,
+      forceLandscape,
+    ],
   );
 
   return (
     <StageContext.Provider value={contextValue}>
-      {/* Zero-footprint probe to read real env(safe-area-inset-*) pixels */}
       <div
         ref={safeProbeRef}
         aria-hidden="true"

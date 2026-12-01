@@ -5,11 +5,19 @@ import { StageSimulationPreset } from './types';
 
 export const DEBUG_VIEWPORT_PRESETS: StageSimulationPreset[] = [
   {
-    id: 'iphone-se-portrait',
-    label: 'iPhone SE 竖屏',
-    viewportWidth: 375,
-    viewportHeight: 667,
-    safeInsets: { top: 20, right: 0, bottom: 0, left: 0 },
+    id: 'iphone-17e-land',
+    label: 'iPhone 17e 横屏+刘海',
+    viewportWidth: 874,
+    viewportHeight: 402,
+    safeInsets: { top: 0, right: 59, bottom: 21, left: 59 },
+    isCoarsePointer: true,
+  },
+  {
+    id: 'iphone-17e-portrait',
+    label: 'iPhone 17e 竖屏',
+    viewportWidth: 402,
+    viewportHeight: 874,
+    safeInsets: { top: 59, right: 0, bottom: 34, left: 0 },
     isCoarsePointer: true,
   },
   {
@@ -18,14 +26,6 @@ export const DEBUG_VIEWPORT_PRESETS: StageSimulationPreset[] = [
     viewportWidth: 667,
     viewportHeight: 375,
     safeInsets: { top: 0, right: 0, bottom: 0, left: 0 },
-    isCoarsePointer: true,
-  },
-  {
-    id: 'iphone-15-pro-land',
-    label: 'iPhone 15 Pro 横屏+刘海',
-    viewportWidth: 852,
-    viewportHeight: 393,
-    safeInsets: { top: 0, right: 59, bottom: 21, left: 59 },
     isCoarsePointer: true,
   },
   {
@@ -57,6 +57,8 @@ export const DEBUG_VIEWPORT_PRESETS: StageSimulationPreset[] = [
 export const StageDebugOverlay: React.FC = () => {
   const {
     isDebugLayoutEnabled,
+    stageWidth,
+    stageHeight,
     viewportWidth,
     viewportHeight,
     availWidth,
@@ -83,7 +85,7 @@ export const StageDebugOverlay: React.FC = () => {
       >
         <Monitor className="h-3.5 w-3.5" />
         <span>
-          Stage {scale.toFixed(2)}x {rotated ? 'R90' : '0°'}
+          Stage {stageWidth}×{stageHeight} {scale.toFixed(2)}x {rotated ? 'R90' : '0°'}
         </span>
       </button>
     );
@@ -96,7 +98,7 @@ export const StageDebugOverlay: React.FC = () => {
     >
       <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-1.5">
         <div className="flex items-center gap-2 font-mono text-[11px] font-bold text-cyan-300">
-          <span>STAGE 1280×720</span>
+          <span>STAGE {stageWidth}×{stageHeight}</span>
           <span className="rounded bg-cyan-500/20 px-1.5 py-0.5 text-cyan-200">
             scale {scale.toFixed(3)}
           </span>
@@ -112,7 +114,7 @@ export const StageDebugOverlay: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowWireframe(!showWireframe)}
-            title="切换 1280×720 安全区线框"
+            title="切换安全区线框"
             className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[10px] font-bold cursor-pointer ${
               showWireframe
                 ? 'bg-cyan-500/30 text-cyan-200 border border-cyan-400/50'
@@ -164,7 +166,7 @@ export const StageDebugOverlay: React.FC = () => {
         {DEBUG_VIEWPORT_PRESETS.map((preset) => {
           const active = simulation?.id === preset.id;
           const Icon =
-            preset.viewportWidth <= 860
+            preset.viewportWidth <= 880
               ? Smartphone
               : preset.viewportWidth <= 1050
                 ? Tablet

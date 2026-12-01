@@ -69,9 +69,9 @@ export const CardCounterBar: React.FC = () => {
 
   return (
     <div className="relative inline-flex flex-col items-center">
-      {/* Compact single-row mode switcher docked inside the top 1280px HUD */}
+      {/* Compact single-row mode switcher docked inside the top HUD */}
       <div className="hud-glass inline-flex items-center gap-1 rounded-2xl px-2.5 py-1 shadow-xl whitespace-nowrap">
-        <span className="inline-flex items-center gap-1 text-[11px] font-black text-amber-200/90 pr-0.5">
+        <span className="inline-flex items-center gap-1 text-xs font-black text-amber-200/90 pr-0.5">
           <ClipboardList className="h-3.5 w-3.5 text-amber-300" />
           <span>记牌</span>
         </span>
@@ -84,10 +84,10 @@ export const CardCounterBar: React.FC = () => {
               setMode(m.id);
               setCollapsed(false);
             }}
-            className={`rounded-lg px-2 py-0.5 text-[11px] font-black transition cursor-pointer ${
+            className={`rounded-lg px-2 py-0.5 text-xs font-black transition cursor-pointer ${
               mode === m.id
                 ? 'bg-amber-400 text-emerald-950 shadow'
-                : 'bg-white/5 text-emerald-100/80 hover:bg-white/10'
+                : 'bg-white/5 text-emerald-100/85 hover:bg-white/10'
             }`}
           >
             {m.label}
@@ -95,7 +95,7 @@ export const CardCounterBar: React.FC = () => {
         ))}
 
         {jokerAlert && collapsed && (
-          <span className="inline-flex items-center gap-0.5 rounded bg-rose-600/55 px-1.5 py-0.5 text-[10px] font-black text-rose-100">
+          <span className="inline-flex items-center gap-0.5 rounded bg-rose-600/55 px-1.5 py-0.5 text-xs font-black text-rose-100">
             <ShieldAlert className="h-3 w-3" /> 王炸
           </span>
         )}
@@ -104,7 +104,7 @@ export const CardCounterBar: React.FC = () => {
           <button
             type="button"
             onClick={() => setCollapsed((c) => !c)}
-            className="ml-0.5 inline-flex items-center gap-0.5 rounded-md border border-white/15 bg-white/10 px-1.5 py-0.5 text-[11px] font-bold text-amber-200 hover:bg-white/20 cursor-pointer"
+            className="ml-0.5 inline-flex items-center gap-0.5 rounded-md border border-white/15 bg-white/10 px-1.5 py-0.5 text-xs font-bold text-amber-200 hover:bg-white/20 cursor-pointer"
             title={collapsed ? '展开记牌器' : '收起记牌器'}
           >
             {collapsed ? (
@@ -119,20 +119,20 @@ export const CardCounterBar: React.FC = () => {
         )}
       </div>
 
-      {/* Expanded Rank Strip anchored cleanly into the open top-center gap between opponents */}
+      {/* Expanded Rank Strip anchored centered in the open gap between opponents */}
       {!collapsed && mode !== 'off' && (
-        <div className="hud-glass absolute top-full right-0 mt-1.5 z-30 flex items-center justify-center gap-0.5 rounded-2xl px-2 py-1 shadow-2xl whitespace-nowrap">
+        <div className="hud-glass mt-1 z-30 flex items-center justify-center gap-0.5 rounded-2xl px-2 py-1 shadow-2xl whitespace-nowrap">
           {mode === 'blind' && (
-            <div className="flex items-center gap-2 text-xs">
+            <div className="flex items-center gap-2 text-xs font-bold">
               <span className="inline-flex items-center gap-1 text-amber-200">
-                <Eye className="h-3.5 w-3.5 text-amber-300" />
+                <Eye className="h-4 w-4 text-amber-300" />
                 盲记抽测 (+500金币)
               </span>
               {phase === 'PLAYING' && (
                 <button
                   type="button"
                   onClick={triggerManualBlindQuiz}
-                  className="inline-flex items-center gap-1 rounded-md border border-amber-400/45 bg-amber-500/20 px-2 py-0.5 font-bold text-amber-200 hover:bg-amber-500/30 cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-md border border-amber-400/45 bg-amber-500/20 px-2.5 py-0.5 font-bold text-amber-200 hover:bg-amber-500/30 cursor-pointer"
                 >
                   <HelpCircle className="h-3.5 w-3.5" /> 自测
                 </button>
@@ -150,7 +150,7 @@ export const CardCounterBar: React.FC = () => {
                 return (
                   <div
                     key={r}
-                    className={`flex min-w-[24px] flex-col items-center rounded border px-1 py-0.5 leading-tight ${
+                    className={`flex min-w-[24px] flex-col items-center rounded-md border px-0.5 py-0.5 leading-tight ${
                       count === 0
                         ? 'border-white/5 bg-white/5 opacity-35'
                         : isBombThreat
@@ -158,14 +158,14 @@ export const CardCounterBar: React.FC = () => {
                           : 'border-amber-400/30 bg-emerald-950/85 text-amber-100'
                     }`}
                   >
-                    <span className="text-[10px] font-bold">{shortLabel}</span>
-                    <span className="font-mono tabular-nums text-[11px] font-black">{count}</span>
+                    <span className="text-[11px] font-bold">{shortLabel}</span>
+                    <span className="font-mono tabular-nums text-xs font-black">{count}</span>
                   </div>
                 );
               })}
               {jokerAlert && (
-                <span className="ml-0.5 inline-flex items-center gap-0.5 rounded bg-rose-600/50 px-1.5 py-0.5 text-[10px] font-black text-rose-100">
-                  <ShieldAlert className="h-3 w-3" /> 王炸
+                <span className="ml-0.5 inline-flex items-center gap-0.5 rounded bg-rose-600/50 px-1.5 py-0.5 text-xs font-black text-rose-100">
+                  <ShieldAlert className="h-3.5 w-3.5" /> 王炸
                 </span>
               )}
             </>

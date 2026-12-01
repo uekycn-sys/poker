@@ -17,10 +17,17 @@ export interface PlayingCardProps {
   className?: string;
 }
 
+export const STAGE_CARD_WIDTHS: Record<NonNullable<PlayingCardProps['size']>, number> = {
+  xs: 44,
+  sm: 58,
+  md: 78,
+  lg: 106,
+};
+
 const SIZE_CLASSES: Record<NonNullable<PlayingCardProps['size']>, string> = {
-  xs: 'w-[var(--card-xs-w)] h-[var(--card-xs-h)] shrink-0 rounded-[6px]',
+  xs: 'w-[var(--card-xs-w)] h-[var(--card-xs-h)] shrink-0 rounded-[7px]',
   sm: 'w-[var(--card-sm-w)] h-[var(--card-sm-h)] shrink-0 rounded-lg',
-  md: 'w-[var(--card-md-w)] h-[var(--card-md-h)] shrink-0 rounded-[10px]',
+  md: 'w-[var(--card-md-w)] h-[var(--card-md-h)] shrink-0 rounded-[11px]',
   lg: 'w-[var(--card-lg-w)] h-[var(--card-lg-h)] shrink-0 rounded-xl',
 };
 
@@ -458,29 +465,29 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
 
   const cornerTextSize =
     size === 'xs'
-      ? 'text-[10px]'
+      ? 'text-[12px]'
       : size === 'sm'
         ? largeFont
-          ? 'text-[14px] leading-none'
-          : 'text-[12px] leading-none'
+          ? 'text-[17px] leading-none'
+          : 'text-[15px] leading-none'
         : size === 'md'
           ? largeFont
-            ? 'text-[18px] leading-none'
-            : 'text-[14px] leading-none'
+            ? 'text-[22px] leading-none'
+            : 'text-[18px] leading-none'
           : largeFont
-            ? 'text-[23px] leading-none'
-            : 'text-[18px] leading-none';
+            ? 'text-[28px] leading-none'
+            : 'text-[23px] leading-none';
 
   const jokerCornerTextSize =
     size === 'xs'
-      ? 'text-[7px]'
+      ? 'text-[8px]'
       : size === 'sm'
-        ? 'text-[7px] leading-[0.9]'
+        ? 'text-[8.5px] leading-[0.92]'
         : size === 'md'
-          ? 'text-[8.5px] leading-[0.92]'
+          ? 'text-[10.5px] leading-[0.94]'
           : largeFont
-            ? 'text-[11px] leading-[0.95]'
-            : 'text-[9.5px] leading-[0.95]';
+            ? 'text-[13px] leading-[0.95]'
+            : 'text-[11.5px] leading-[0.95]';
 
   if (size === 'xs') {
     const isBig = card.rank === 17;
@@ -506,9 +513,9 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
               <JokerCrownSvg
                 isBig={isBig}
                 gradId={`jokerGradXs-${uid}`}
-                className="h-4.5 w-4.5"
+                className="h-5 w-5"
               />
-              <span className="text-[7.5px] font-black leading-none tracking-tighter">
+              <span className="text-[8.5px] font-black leading-none tracking-tighter">
                 JOKER
               </span>
             </>
@@ -516,14 +523,14 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
             <>
               <span
                 className={`${
-                  largeFont ? 'text-[15px]' : 'text-[13.5px]'
+                  largeFont ? 'text-[19px]' : 'text-[17px]'
                 } font-black leading-none tracking-tighter`}
               >
                 {label}
               </span>
               <SuitIcon
                 suit={card.suit as Exclude<CardSuit, 'joker'>}
-                className="h-3.5 w-3.5"
+                className="h-4 w-4"
               />
             </>
           )}
@@ -569,7 +576,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
       )}
 
       {/* Top-left rank & suit */}
-      <div className={`absolute left-1 top-1 flex flex-col items-center leading-none ${colorCls}`}>
+      <div className={`absolute left-1.5 top-1.5 flex flex-col items-center leading-none ${colorCls}`}>
         {isJoker ? (
           <div className={`flex flex-col items-center ${jokerCornerTextSize} font-black`}>
             {['J', 'O', 'K', 'E', 'R'].map((ch, idx) => (
@@ -583,10 +590,12 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
               suit={card.suit as Exclude<CardSuit, 'joker'>}
               className={
                 largeFont
-                  ? 'mt-0.5 h-4 w-4'
+                  ? 'mt-0.5 h-5 w-5'
                   : size === 'sm'
-                    ? 'mt-0.5 h-2.5 w-2.5'
-                    : 'mt-0.5 h-3.5 w-3.5'
+                    ? 'mt-0.5 h-3.5 w-3.5'
+                    : size === 'md'
+                      ? 'mt-0.5 h-4 w-4'
+                      : 'mt-0.5 h-4.5 w-4.5'
               }
             />
           </>
@@ -612,12 +621,12 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
             suit={card.suit as Exclude<CardSuit, 'joker'>}
             className={
               size === 'sm'
-                ? 'h-4 w-4'
+                ? 'h-5 w-5'
                 : largeFont
-                  ? 'h-8 w-8'
+                  ? 'h-10 w-10'
                   : size === 'md'
-                    ? 'h-6 w-6'
-                    : 'h-7 w-7'
+                    ? 'h-7 w-7'
+                    : 'h-9 w-9'
             }
           />
         )}
@@ -626,7 +635,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
       {/* Bottom-right mirrored index on large cards */}
       {size === 'lg' && (
         <div
-          className={`absolute bottom-1 right-1 flex rotate-180 flex-col items-center leading-none opacity-85 ${colorCls}`}
+          className={`absolute bottom-1.5 right-1.5 flex rotate-180 flex-col items-center leading-none opacity-85 ${colorCls}`}
         >
           {isJoker ? (
             <div className={`flex flex-col items-center ${jokerCornerTextSize} font-black`}>
@@ -636,10 +645,10 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
             </div>
           ) : (
             <>
-              <span className={`${largeFont ? 'text-[15px]' : 'text-xs'} font-black tracking-tighter`}>
+              <span className={`${largeFont ? 'text-[18px]' : 'text-[15px]'} font-black tracking-tighter`}>
                 {label}
               </span>
-              <SuitIcon suit={card.suit as Exclude<CardSuit, 'joker'>} className="mt-0.5 h-3 w-3" />
+              <SuitIcon suit={card.suit as Exclude<CardSuit, 'joker'>} className="mt-0.5 h-3.5 w-3.5" />
             </>
           )}
         </div>
