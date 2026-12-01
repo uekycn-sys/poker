@@ -1,62 +1,67 @@
-import { GameState, Seat } from './types';
-import { nextSeat } from './gameLoop';
+import { GameState, HandType, Seat } from './types';
 import { sampleDeterminizedHands } from './determinizer';
-import { solveEndgameAlphaBeta } from './endgameSolver';
 import {
-  AIMoveDecision,
-  ScoredCandidate,
-  SimState,
-  applyMoveToSim,
-  evaluateWorldWinProb,
-  pickRolloutMove,
-} from './evaluator';
+  EndgameTTEntry,
+  MidgameTTEntry,
+  searchMidgameMinimax,
+  solveEndgameFast,
+} from './endgameSolver';
+import { AIMoveDecision, ScoredCandidate } from './evaluator';
+import {
+  FastMove,
+  PASS_FAST_MOVE,
+  applyFastMove,
+  createFastState,
+  patternToFastMove,
+  undoFastMove,
+} from './fastEngine';
 
 export interface SearchProfile {
   sampleCount: number;
   minSamples: number;
   maxCandidates: number;
   scoreWindow: number;
-  passWindow: number;
+  diversityWindow: number;
   budgetMs: number;
-  priorWeight: number;
+  midgameDepth: number;
+  midgameMaxNodes: number;
   endgameMaxHand: number;
   endgameTotalCards: number;
   endgameNodes: number;
   endgameTimeMs: number;
-  midgameRolloutPlies: number;
-  endgameRolloutPlies: number;
+  priorTiebreakWeight: number;
 }
 
 export const SEARCH_PROFILES: Record<'intermediate' | 'master', SearchProfile> = {
   intermediate: {
-    sampleCount: 10,
-    minSamples: 6,
+    sampleCount: 6,
+    minSamples: 4,
     maxCandidates: 5,
-    scoreWindow: 32,
-    passWindow: 38,
-    budgetMs: 32,
-    priorWeight: 0.75,
+    scoreWindow: 30,
+    diversityWindow: 32,
+    budgetMs: 14,
+    midgameDepth: 3,
+    midgameMaxNodes: 260,
     endgameMaxHand: 8,
     endgameTotalCards: 20,
-    endgameNodes: 1400,
-    endgameTimeMs: 6,
-    midgameRolloutPlies: 24,
-    endgameRolloutPlies: 24,
+    endgameNodes: 2000,
+    endgameTimeMs: 5,
+    priorTiebreakWeight: 0.45,
   },
   master: {
-    sampleCount: 18,
-    minSamples: 8,
+    sampleCount: 10,
+    minSamples: 6,
     maxCandidates: 7,
-    scoreWindow: 42,
-    passWindow: 48,
-    budgetMs: 85,
-    priorWeight: 0.55,
+    scoreWindow: 36,
+    diversityWindow: 38,
+    budgetMs: 32,
+    midgameDepth: 4,
+    midgameMaxNodes: 520,
     endgameMaxHand: 10,
     endgameTotalCards: 24,
-    endgameNodes: 3000,
-    endgameTimeMs: 14,
-    midgameRolloutPlies: 30,
-    endgameRolloutPlies: 30,
+    endgameNodes: 4500,
+    endgameTimeMs: 9,
+    priorTiebreakWeight: 0.35,
   },
 };
 
@@ -66,98 +71,72 @@ function selectSearchPool(
   isEndgame: boolean,
   profile: SearchProfile,
 ): ScoredCandidate[] {
-  const window = isEndgame ? Math.max(profile.scoreWindow, 68) : profile.scoreWindow;
   const topScore = candidates[0].score;
-  const competitive = candidates.filter((c) => c.score >= topScore - window);
-  const pool = competitive.slice(0, Math.min(profile.maxCandidates, competitive.length));
+  const window = isEndgame ? Math.max(profile.scoreWindow, 64) : profile.scoreWindow;
+  const divWindow = isEndgame ? Math.max(profile.diversityWindow, 80) : profile.diversityWindow;
 
-  if (hasPrevPlay) {
-    const passCand = candidates.find((c) => c.isPass);
-    if (passCand && !pool.includes(passCand) && passCand.score >= topScore - profile.passWindow) {
-      pool.push(passCand);
+  const pool: ScoredCandidate[] = [];
+  const added = new Set<ScoredCandidate>();
+
+  const addCand = (c: ScoredCandidate) => {
+    if (!added.has(c) && pool.length < profile.maxCandidates) {
+      added.add(c);
+      pool.push(c);
+    }
+  };
+
+  // 1. Always include top candidates within scoreWindow
+  for (const c of candidates) {
+    if (c.score >= topScore - window) {
+      addCand(c);
+    }
+    if (pool.length >= profile.maxCandidates) break;
+  }
+
+  // 2. Ensure strategic HandType diversity (so Minimax compares e.g. PAIR vs SINGLE vs STRAIGHT vs PASS)
+  const seenTypes = new Set<HandType>();
+  for (const c of pool) {
+    if (c.pattern) seenTypes.add(c.pattern.type);
+  }
+  for (const c of candidates) {
+    if (pool.length >= profile.maxCandidates) break;
+    if (c.isPass || !c.pattern) continue;
+    if (c.pattern.type === 'FOUR_WITH_TWO_SINGLES' || c.pattern.type === 'FOUR_WITH_TWO_PAIRS') {
+      continue;
+    }
+    if (c.score < topScore - divWindow) break;
+    if (!seenTypes.has(c.pattern.type)) {
+      seenTypes.add(c.pattern.type);
+      addCand(c);
     }
   }
+
+  // 3. Always include PASS when following if within diversity window
+  if (hasPrevPlay) {
+    const passCand = candidates.find((c) => c.isPass);
+    if (passCand && !added.has(passCand) && passCand.score >= topScore - divWindow) {
+      if (pool.length < profile.maxCandidates) {
+        addCand(passCand);
+      } else {
+        pool[pool.length - 1] = passCand;
+      }
+    }
+  }
+
   return pool;
 }
 
-function simulateWorld(
-  baseSim: SimState,
-  candidate: ScoredCandidate,
-  state: GameState,
-  seat: Seat,
-  isEndgame: boolean,
-  profile: SearchProfile,
-): number {
-  const landlord = baseSim.landlord;
-  const myIsLandlord = seat === landlord;
-  let sim = applyMoveToSim(baseSim, candidate);
-
-  if (sim.hands[seat].length === 0) {
-    return 1.02;
-  }
-
-  if (isEndgame) {
-    const simState: GameState = {
-      ...state,
-      phase: 'PLAYING',
-      hands: sim.hands,
-      currentTurn: sim.turn,
-      lastPlay: sim.lastPlay,
-      passCount: sim.passCount,
-    };
-    const solved = solveEndgameAlphaBeta(
-      simState,
-      sim.turn,
-      profile.endgameNodes,
-      profile.endgameTimeMs,
-      profile.endgameMaxHand,
-    );
-    if (solved && (solved.solvedOutcome === 'WIN' || solved.solvedOutcome === 'LOSS')) {
-      const turnIsMySide = (sim.turn === landlord) === myIsLandlord;
-      const won = (solved.solvedOutcome === 'WIN') === turnIsMySide;
-      return won ? 1.01 : 0.0;
-    }
-  }
-
-  const f1 = nextSeat(landlord);
-  const f2 = nextSeat(f1);
-  const maxPlies = isEndgame ? profile.endgameRolloutPlies : profile.midgameRolloutPlies;
-
-  for (let ply = 0; ply < maxPlies; ply++) {
-    if (
-      sim.hands[landlord].length === 0 ||
-      sim.hands[f1].length === 0 ||
-      sim.hands[f2].length === 0
-    ) {
-      const landlordWon = sim.hands[landlord].length === 0;
-      const won = landlordWon === myIsLandlord;
-      return won ? 1.0 + 0.02 * (1 - ply / maxPlies) : 0.0;
-    }
-    const rolloutMove = pickRolloutMove(sim);
-    sim = applyMoveToSim(sim, rolloutMove);
-  }
-
-  if (
-    sim.hands[landlord].length === 0 ||
-    sim.hands[f1].length === 0 ||
-    sim.hands[f2].length === 0
-  ) {
-    const landlordWon = sim.hands[landlord].length === 0;
-    return landlordWon === myIsLandlord ? 1.0 : 0.0;
-  }
-
-  return evaluateWorldWinProb(sim, seat);
-}
-
 function hasDecisiveMargin(
-  winSums: number[],
+  worldScores: number[][],
   samplesCompleted: number,
   minSamples: number,
 ): boolean {
-  if (samplesCompleted < minSamples || winSums.length < 2) return false;
+  if (samplesCompleted < minSamples || worldScores.length < 2) return false;
   let best = -1;
   let second = -1;
-  for (const sum of winSums) {
+  for (const arr of worldScores) {
+    let sum = 0;
+    for (let i = 0; i < samplesCompleted; i++) sum += arr[i];
     const avg = sum / samplesCompleted;
     if (avg > best) {
       second = best;
@@ -166,12 +145,13 @@ function hasDecisiveMargin(
       second = avg;
     }
   }
-  return (best >= 0.96 && best - second >= 0.25) || best <= 0.03;
+  return (best >= 0.96 && best - second >= 0.28) || best <= 0.03;
 }
 
 /**
- * Belief-Space Perfect Information Monte Carlo (PIMC) search with full-game
- * tactical rollouts and sampled endgame Alpha-Beta resolution.
+ * Risk-Aware Belief-Space Minimax (PIMC) over sampled determinized worlds.
+ * Combines exact endgame Alpha-Beta, depth-limited midgame Minimax with dynamic
+ * opponent-aware value estimation, and CVaR-25 risk-sensitive aggregation.
  * Never inspects hidden opponent/teammate hands.
  */
 export function runPimcSearch(
@@ -184,6 +164,7 @@ export function runPimcSearch(
   const profile = SEARCH_PROFILES[difficulty];
   const landlord = state.landlordSeat ?? 0;
   const prevPattern = state.lastPlay?.pattern ?? null;
+  const myIsLandlord = seat === landlord;
 
   const maxHand = Math.max(state.hands[0].length, state.hands[1].length, state.hands[2].length);
   const totalCards = state.hands[0].length + state.hands[1].length + state.hands[2].length;
@@ -197,24 +178,33 @@ export function runPimcSearch(
     };
   }
 
+  const fastMoves: FastMove[] = pool.map((c) =>
+    c.isPass || !c.pattern ? PASS_FAST_MOVE : patternToFastMove(c.pattern),
+  );
+
   const startTime = Date.now();
   const determinizedHands = sampleDeterminizedHands(state, seat, profile.sampleCount, rng);
 
-  const winSums = new Array<number>(pool.length).fill(0);
+  const worldScores: number[][] = Array.from({ length: pool.length }, () => []);
   let samplesCompleted = 0;
+
+  const midDepth =
+    totalCards <= 32 ? Math.min(6, profile.midgameDepth + 1) : profile.midgameDepth;
 
   for (let sIdx = 0; sIdx < determinizedHands.length; sIdx++) {
     if (sIdx > 0 && Date.now() - startTime >= profile.budgetMs) {
       break;
     }
 
-    const baseSim: SimState = {
-      hands: determinizedHands[sIdx],
-      turn: seat,
-      lastPlay: state.lastPlay,
-      passCount: state.passCount,
+    const fastSim = createFastState(
+      determinizedHands[sIdx],
+      seat,
+      state.lastPlay,
+      state.passCount,
       landlord,
-    };
+    );
+    const endTT = isEndgame ? new Map<bigint, EndgameTTEntry>() : undefined;
+    const midTT = new Map<bigint, MidgameTTEntry>();
 
     const sampleProbs = new Array<number>(pool.length);
     let completedSample = true;
@@ -224,28 +214,61 @@ export function runPimcSearch(
         completedSample = false;
         break;
       }
-      sampleProbs[cIdx] = simulateWorld(baseSim, pool[cIdx], state, seat, isEndgame, profile);
+
+      const move = fastMoves[cIdx];
+      const undo = applyFastMove(fastSim, move);
+
+      let prob: number;
+      if (fastSim.lens[seat] === 0) {
+        prob = 1.0;
+      } else if (isEndgame) {
+        const solved = solveEndgameFast(fastSim, profile.endgameNodes, profile.endgameTimeMs, endTT);
+        if (solved.outcome !== 0) {
+          prob = (solved.outcome === 1) === myIsLandlord ? 1.0 : 0.0;
+        } else {
+          const v = searchMidgameMinimax(fastSim, 4, profile.midgameMaxNodes, profile.endgameTimeMs, midTT);
+          prob = (myIsLandlord ? v + 1 : 1 - v) * 0.5;
+        }
+      } else {
+        const v = searchMidgameMinimax(fastSim, midDepth, profile.midgameMaxNodes, 10, midTT);
+        prob = (myIsLandlord ? v + 1 : 1 - v) * 0.5;
+      }
+
+      undoFastMove(fastSim, move, undo);
+      sampleProbs[cIdx] = prob;
     }
 
     if (!completedSample) break;
 
     for (let cIdx = 0; cIdx < pool.length; cIdx++) {
-      winSums[cIdx] += sampleProbs[cIdx];
+      worldScores[cIdx].push(sampleProbs[cIdx]);
     }
     samplesCompleted += 1;
 
-    if (hasDecisiveMargin(winSums, samplesCompleted, profile.minSamples)) {
+    if (hasDecisiveMargin(worldScores, samplesCompleted, profile.minSamples)) {
       break;
     }
   }
 
   let bestIdx = 0;
   let bestCombined = -1e9;
-  const denom = Math.max(1, samplesCompleted);
+  const tailCount = Math.max(1, Math.floor(samplesCompleted * 0.25));
 
   for (let cIdx = 0; cIdx < pool.length; cIdx++) {
-    const avgProb = winSums[cIdx] / denom;
-    const combined = avgProb * 1000 + pool[cIdx].score * profile.priorWeight;
+    const scores = worldScores[cIdx];
+    const sorted = [...scores].sort((a, b) => a - b);
+    let sum = 0;
+    for (const v of sorted) sum += v;
+    const mean = sum / Math.max(1, sorted.length);
+
+    let tailSum = 0;
+    for (let i = 0; i < Math.min(tailCount, sorted.length); i++) {
+      tailSum += sorted[i];
+    }
+    const cvar25 = tailSum / Math.max(1, Math.min(tailCount, sorted.length));
+
+    const riskAdjusted = 0.82 * mean + 0.18 * cvar25;
+    const combined = riskAdjusted * 1000 + pool[cIdx].score * profile.priorTiebreakWeight;
     if (combined > bestCombined) {
       bestCombined = combined;
       bestIdx = cIdx;

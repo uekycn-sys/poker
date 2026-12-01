@@ -7,6 +7,7 @@ import {
   getExternalBombRanks,
   hasExternalRocket,
   hasOpponentBombOrRocketThreat,
+  isBossPattern,
   isEffectiveBossPattern,
 } from './cardCounter';
 import { nextSeat } from './gameLoop';
@@ -499,7 +500,7 @@ function scoreFarmerCooperation(ctx: PlayScoringContext): number {
       const turnDiff = beforeDecomp.effectiveTurns - afterDecomp.effectiveTurns;
       const breaksStructure =
         turnDiff < 0 || beforeDecomp.bombCount > afterDecomp.bombCount || rankCount >= 3;
-      const structScale = breaksStructure ? 0.35 : 1.0;
+      const structScale = breaksStructure ? 0 : 1.0;
 
       const hasCleanGuardSingle = hand.some(
         (c) => c.rank >= Rank.JACK && c.rank <= Rank.ACE,
@@ -607,6 +608,13 @@ function scoreCardCountingBoss(ctx: PlayScoringContext): number {
     afterDecomp.controlValue >= 2.2
   ) {
     s += 36;
+  } else if (
+    prevPattern === null &&
+    afterDecomp.effectiveTurns <= 1 &&
+    computeKickerCost(pattern, false, false) === 0 &&
+    isBossPattern(pattern, ext, false)
+  ) {
+    s += 38;
   }
 
   if (pattern.type === 'BOMB') {

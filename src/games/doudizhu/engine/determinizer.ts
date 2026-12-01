@@ -268,6 +268,32 @@ export function sampleDeterminizedHands(
 
   const { pool } = buildUnknownCardPool(state, observerSeat);
   const weights = computeSeatRankWeights(state, observerSeat);
+
+  // Publicly visible unplayed bottom cards belong to the hidden landlord after bidding
+  const lockedBottomCards: Card[] = [];
+  let samplingPool = pool;
+  const landlord = state.landlordSeat;
+  if (
+    landlord !== null &&
+    state.bidHistory.length > 0 &&
+    state.bottomCards.length > 0 &&
+    unknownSeats.includes(landlord)
+  ) {
+    const poolIds = new Set(pool.map((c) => c.id));
+    const maxAllowed = state.hands[landlord].length;
+    for (const bc of state.bottomCards) {
+      if (lockedBottomCards.length >= maxAllowed) break;
+      if (poolIds.has(bc.id)) {
+        lockedBottomCards.push(bc);
+        poolIds.delete(bc.id);
+      }
+    }
+    if (lockedBottomCards.length > 0) {
+      const lockedIds = new Set(lockedBottomCards.map((c) => c.id));
+      samplingPool = pool.filter((c) => !lockedIds.has(c.id));
+    }
+  }
+
   const samples: Array<[Card[], Card[], Card[]]> = [];
 
   for (let i = 0; i < sampleCount; i++) {
@@ -275,26 +301,32 @@ export function sampleDeterminizedHands(
 
     if (unknownSeats.length === 1) {
       const u = unknownSeats[0];
-      const need = state.hands[u].length;
-      const { picked } = pickWeightedSubset(pool, need, weights[u], rng);
-      hands[u] = sortCardsByRank(picked);
+      const baseCards = u === landlord ? [...lockedBottomCards] : [];
+      const need = Math.max(0, state.hands[u].length - baseCards.length);
+      const { picked } = pickWeightedSubset(samplingPool, need, weights[u], rng);
+      hands[u] = sortCardsByRank([...baseCards, ...picked]);
       samples.push(hands);
       continue;
     }
 
     const u1 = unknownSeats[0];
     const u2 = unknownSeats[1];
-    const c1 = state.hands[u1].length;
-    const c2 = state.hands[u2].length;
+    const h1: Card[] = u1 === landlord ? [...lockedBottomCards] : [];
+    const h2: Card[] = u2 === landlord ? [...lockedBottomCards] : [];
+    const c1 = Math.max(0, state.hands[u1].length - h1.length);
+    const c2 = Math.max(0, state.hands[u2].length - h2.length);
 
-    if (c1 + c2 >= pool.length) {
-      // Exact partition of external pool in O(pool.length)
-      const shuffled = [...pool];
+    if (c1 + c2 >= samplingPool.length) {
+      // Exact partition of external pool with realistic pair/bomb affinity
+      const shuffled = [...samplingPool];
       shuffleInPlace(shuffled, rng);
       let rem1 = c1;
       let rem2 = c2;
-      const h1: Card[] = [];
-      const h2: Card[] = [];
+      const assigned1 = new Uint8Array(18);
+      const assigned2 = new Uint8Array(18);
+      for (const c of h1) assigned1[c.rank] += 1;
+      for (const c of h2) assigned2[c.rank] += 1;
+
       const w1Map = weights[u1];
       const w2Map = weights[u2];
 
@@ -302,22 +334,28 @@ export function sampleDeterminizedHands(
         if (rem1 <= 0 && rem2 <= 0) break;
         if (rem1 <= 0) {
           h2.push(card);
+          assigned2[card.rank] += 1;
           rem2--;
           continue;
         }
         if (rem2 <= 0) {
           h1.push(card);
+          assigned1[card.rank] += 1;
           rem1--;
           continue;
         }
-        const score1 = w1Map[card.rank] * rem1;
-        const score2 = w2Map[card.rank] * rem2;
+        const aff1 = 1 + 0.35 * assigned1[card.rank];
+        const aff2 = 1 + 0.35 * assigned2[card.rank];
+        const score1 = w1Map[card.rank] * rem1 * aff1;
+        const score2 = w2Map[card.rank] * rem2 * aff2;
         const p1 = score1 / (score1 + score2);
         if (rng() < p1) {
           h1.push(card);
+          assigned1[card.rank] += 1;
           rem1--;
         } else {
           h2.push(card);
+          assigned2[card.rank] += 1;
           rem2--;
         }
       }
@@ -326,10 +364,10 @@ export function sampleDeterminizedHands(
       hands[u2] = sortCardsByRank(h2);
     } else {
       // Partial pool (e.g., synthetic midgame test states without full moveHistory)
-      const first = pickWeightedSubset(pool, c1, weights[u1], rng);
+      const first = pickWeightedSubset(samplingPool, c1, weights[u1], rng);
       const second = pickWeightedSubset(first.rest, c2, weights[u2], rng);
-      hands[u1] = sortCardsByRank(first.picked);
-      hands[u2] = sortCardsByRank(second.picked);
+      hands[u1] = sortCardsByRank([...h1, ...first.picked]);
+      hands[u2] = sortCardsByRank([...h2, ...second.picked]);
     }
 
     samples.push(hands);

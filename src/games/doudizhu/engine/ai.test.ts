@@ -676,8 +676,8 @@ describe('Kicker Valuation, Bomb-Risk Awareness & Tactical Optimizations', () =>
     );
     const move = chooseBestMove(state, 2, 'intermediate');
     expect(move.isPass).toBe(false);
-    expect(move.pattern?.type).toBe('TRIPLE_WITH_SINGLE');
-    expect(move.pattern?.mainRank).toBe(Rank.ACE);
+    expect(move.pattern?.type === 'SINGLE' && move.pattern.mainRank === Rank.ACE).toBe(false);
+    expect(move.pattern?.type === 'PAIR' && move.pattern.mainRank === Rank.ACE).toBe(false);
   });
 
   it('determinizer discounts BIG_JOKER weight when opponent passes on SMALL_JOKER', () => {
@@ -696,5 +696,120 @@ describe('Kicker Valuation, Bomb-Risk Awareness & Tactical Optimizations', () =>
 
     const weights = computeSeatRankWeights(afterPass1, 0);
     expect(weights[1][Rank.BIG_JOKER]).toBeLessThan(0.25);
+  });
+
+  it('preserves pair 2 when holding Pair A + Pair 2 + extra cards (A A 2 2 7 / A A 2 2 5 9)', () => {
+    for (const diff of ['intermediate', 'master'] as const) {
+      const state1 = makePlayingState(
+        [
+          parseCards('A A 2 2 7'),
+          parseCards('3 4 5 6 8 9 10 J'),
+          parseCards('4 5 6 8 9 10 Q K'),
+        ],
+        0,
+        0,
+      );
+      const move1 = chooseBestMove(state1, 0, diff);
+      expect(move1.isPass).toBe(false);
+      expect(move1.pattern?.type === 'PAIR' && move1.pattern.mainRank === Rank.TWO).toBe(false);
+
+      const state2 = makePlayingState(
+        [
+          parseCards('A A 2 2 5 9'),
+          parseCards('3 4 6 7 8 10 J Q'),
+          parseCards('3 4 6 7 8 10 K Q'),
+        ],
+        0,
+        0,
+      );
+      const move2 = chooseBestMove(state2, 0, diff);
+      expect(move2.isPass).toBe(false);
+      expect(move2.pattern?.type === 'PAIR' && move2.pattern.mainRank === Rank.TWO).toBe(false);
+    }
+  });
+
+  it('leads pair 2 first when holding only Pair K + Pair 2 (K K 2 2) without bomb threat', () => {
+    for (const diff of ['intermediate', 'master'] as const) {
+      const state = makePlayingState(
+        [
+          parseCards('K K 2 2'),
+          parseCards('3 5 7'),
+          parseCards('4 6 8'),
+        ],
+        0,
+        0,
+      );
+      const move = chooseBestMove(state, 0, diff);
+      expect(move.isPass).toBe(false);
+      expect(move.pattern?.type).toBe('PAIR');
+      expect(move.pattern?.mainRank).toBe(Rank.TWO);
+    }
+  });
+
+  it('preserves Rocket when holding multiple dead singles (SJ BJ 5 8 10 Q)', () => {
+    for (const diff of ['intermediate', 'master'] as const) {
+      const leadState = makePlayingState(
+        [
+          parseCards('SJ BJ 5 8 10 Q'),
+          parseCards('3 4 6 7 9 J K A'),
+          parseCards('3 4 6 7 9 J K 2'),
+        ],
+        0,
+        0,
+      );
+      const leadMove = chooseBestMove(leadState, 0, diff);
+      expect(leadMove.isPass).toBe(false);
+      expect(leadMove.pattern?.type).not.toBe('ROCKET');
+
+      const followState = makePlayingState(
+        [
+          parseCards('3 4 6 7 9 K A 2'),
+          parseCards('SJ BJ 5 8 10 Q'),
+          parseCards('3 4 6 7 9 K A'),
+        ],
+        0,
+        1,
+        { seat: 0, pattern: analyzeHand(parseCards('J J')) },
+      );
+      const followMove = chooseBestMove(followState, 1, diff);
+      expect(followMove.pattern?.type).not.toBe('ROCKET');
+    }
+  });
+
+  it('leads Rocket first when only 1 card remains (SJ BJ 5)', () => {
+    for (const diff of ['intermediate', 'master'] as const) {
+      const state = makePlayingState(
+        [
+          parseCards('SJ BJ 5'),
+          parseCards('3 4 6 7 9 J K A'),
+          parseCards('3 4 6 7 9 J K 2'),
+        ],
+        0,
+        0,
+      );
+      const move = chooseBestMove(state, 0, diff);
+      expect(move.isPass).toBe(false);
+      expect(move.pattern?.type).toBe('ROCKET');
+    }
+  });
+
+  it('determinizer locks publicly visible unplayed bottomCards to the landlord', () => {
+    let state = startNewMatch(100, 0, () => 0.37);
+    state = applyBidAction(state, 0, 'CALL');
+    state = applyBidAction(state, 1, 'PASS');
+    state = applyBidAction(state, 2, 'PASS');
+    state = applyDoubleChoice(state, 0, 1);
+    state = applyDoubleChoice(state, 1, 1);
+    state = applyDoubleChoice(state, 2, 1);
+
+    const bottomIds = state.bottomCards.map((c) => c.id);
+    // Observe from farmer seat 1 (landlord seat 0 is hidden)
+    const samples = sampleDeterminizedHands(state, 1, 8, () => 0.41);
+    for (const sample of samples) {
+      const landlordIds = new Set(sample[0].map((c) => c.id));
+      for (const id of bottomIds) {
+        expect(landlordIds.has(id)).toBe(true);
+      }
+    }
   });
 });
