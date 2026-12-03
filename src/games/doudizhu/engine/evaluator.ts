@@ -28,6 +28,8 @@ export interface AIMoveDecision {
   score: number;
   usedEndgameSolver: boolean;
   solvedOutcome?: 'WIN' | 'LOSS' | 'UNKNOWN';
+  usedNeuralModel?: boolean;
+  neuralWinProb?: number;
 }
 
 export interface FarmerRoleAssessment {
@@ -568,7 +570,7 @@ function scoreOpponentThreat(ctx: PlayScoringContext): number {
     if (teammateSeat !== null && teammateCards === 1) return 0;
     if (pattern.type === 'SINGLE') {
       return pattern.mainRank >= Rank.KING
-        ? 18 + (pattern.mainRank - Rank.KING) * 6.5
+        ? 18 + (pattern.mainRank - Rank.KING) * 14
         : -75 + pattern.mainRank * 3.5;
     }
     return 28;
@@ -887,7 +889,7 @@ export function pickRolloutMove(
         else if (m.mainRank <= Rank.NINE) sc -= 18;
       }
       if (minOppCards === 1 && !(teammate !== null && teammateCards === 1) && m.type === 'SINGLE') {
-        sc += m.mainRank >= Rank.KING ? 14 + (m.mainRank - Rank.KING) * 5 : -50;
+        sc += m.mainRank >= Rank.KING ? 14 + (m.mainRank - Rank.KING) * 12 : -50;
       }
     } else {
       sc -= (m.mainRank - prev.mainRank) * 1.1;

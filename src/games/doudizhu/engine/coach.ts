@@ -1,8 +1,11 @@
 import { Card, GameState, HandPattern, RANK_LABELS, Rank, Seat } from './types';
 import { applyPassTurn, applyPlayCards, nextSeat } from './gameLoop';
 import { decomposeHand } from './decomposer';
-import { chooseBestMove, getPlayerPosition, solveEndgameAlphaBeta } from './ai';
+import { chooseBestMove, generateCandidateMoves, getPlayerPosition, solveEndgameAlphaBeta } from './ai';
 import { computeExternalRemainingCounts, isBossPattern } from './cardCounter';
+import { cardsToActiveBits, encodeDouZeroState, getDouZeroRole } from './douzeroEncoder';
+import { evaluateDouZeroCandidates } from './douzeroModel';
+import { getLoadedDouZeroModel } from './douzeroRegistry';
 
 export interface WinRateEvaluation {
   landlordWinRate: number;
@@ -115,6 +118,45 @@ export function evaluateWinRate(state: GameState, perspectiveSeat: Seat = 0): Wi
         perspectiveWinRate: isLandlordPerspective ? landlordWinRate : farmerWinRate,
         advantage: landlordWinRate - 50,
       };
+    }
+  }
+
+  // Neural win-rate evaluation via loaded DouZero-WP model
+  if (state.phase === 'PLAYING' && state.landlordSeat !== null) {
+    const actingSeat = state.currentTurn;
+    const actingRole = getDouZeroRole(actingSeat, state.landlordSeat);
+    const neuralModel = getLoadedDouZeroModel(actingRole);
+    if (neuralModel) {
+      const prevPattern = state.lastPlay?.pattern ?? null;
+      const actionBits = generateCandidateMoves(state.hands[actingSeat], prevPattern).map((p) =>
+        cardsToActiveBits(p.cards),
+      );
+      if (prevPattern !== null) {
+        actionBits.push([]);
+      }
+      if (actionBits.length > 0) {
+        const encoded = encodeDouZeroState(state, actingSeat, true);
+        const qValues = evaluateDouZeroCandidates(
+          neuralModel,
+          encoded.z,
+          encoded.xNoAction,
+          actionBits,
+        );
+        let maxQ = -Infinity;
+        for (let i = 0; i < qValues.length; i++) {
+          if (qValues[i] > maxQ) maxQ = qValues[i];
+        }
+        const actingWinRate = clamp(((maxQ + 1) / 2) * 100, 2, 98);
+        const landlordWinRate =
+          Math.round((actingRole === 'landlord' ? actingWinRate : 100 - actingWinRate) * 10) / 10;
+        const farmerWinRate = Math.round((100 - landlordWinRate) * 10) / 10;
+        return {
+          landlordWinRate,
+          farmerWinRate,
+          perspectiveWinRate: isLandlordPerspective ? landlordWinRate : farmerWinRate,
+          advantage: Math.round((landlordWinRate - 50) * 10) / 10,
+        };
+      }
     }
   }
 

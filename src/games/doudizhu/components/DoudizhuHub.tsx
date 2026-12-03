@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowLeft,
   Award,
   Brain,
   Coins,
+  Cpu,
   Flame,
   History,
   Megaphone,
@@ -14,7 +15,12 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { AIDifficulty } from '../engine';
+import {
+  AIDifficulty,
+  getNeuralWarmupStatus,
+  subscribeNeuralWarmupStatus,
+  warmupDoudizhuNeuralAI,
+} from '../engine';
 import { FullscreenButton } from '../../../shared/components';
 import { GameStageShell } from '../../../shared/stage';
 import { getRankTier, usePlayerStore } from '../../../shared/store/playerStore';
@@ -26,9 +32,9 @@ const DIFFICULTY_OPTIONS: Array<{
   title: string;
   desc: string;
 }> = [
-  { id: 'casual', title: '休闲局', desc: '轻松娱乐，AI 偶有让步，适合热身' },
-  { id: 'intermediate', title: '进阶局', desc: '完整手牌拆解 + 守门员顶牌配合' },
-  { id: 'master', title: '大师局', desc: '全记牌推演 + 残局 Alpha-Beta 算杀' },
+  { id: 'casual', title: '休闲局', desc: 'DouZero 轻量神经网络 · 温和采样，适合热身练习' },
+  { id: 'intermediate', title: '进阶局', desc: 'DouZero FP16 神经网络 · 攻守均衡，顶牌配合' },
+  { id: 'master', title: '大师局', desc: 'DouZero FP16 巅峰模型 + 残局 Alpha-Beta 算杀' },
 ];
 
 const ROOM_TIERS = [
@@ -63,6 +69,14 @@ export const DoudizhuHub: React.FC<DoudizhuHubProps> = ({ onExitToLobby }) => {
   const startMatch = useDoudizhuGameStore((s) => s.startMatch);
   const openPuzzlesScreen = useDoudizhuGameStore((s) => s.openPuzzlesScreen);
   const openReplayScreen = useDoudizhuGameStore((s) => s.openReplayScreen);
+
+  const [neuralStatus, setNeuralStatus] = useState(() => getNeuralWarmupStatus());
+
+  useEffect(() => {
+    const unsubscribe = subscribeNeuralWarmupStatus(setNeuralStatus);
+    void warmupDoudizhuNeuralAI().then(setNeuralStatus);
+    return unsubscribe;
+  }, []);
 
   const tier = getRankTier(rankPoints);
   const totalMatches = doudizhuStats?.matches ?? 0;
@@ -183,9 +197,21 @@ export const DoudizhuHub: React.FC<DoudizhuHubProps> = ({ onExitToLobby }) => {
         <section className="rounded-2xl border border-amber-300/35 bg-black/35 p-3.5 shadow-2xl backdrop-blur-md">
           <div className="grid grid-cols-[1.1fr_1fr] gap-4 items-stretch">
             <div>
-              <h2 className="flex items-center gap-2 text-lg font-black text-amber-200">
-                <Brain className="h-5 w-5 text-amber-300" /> 选择 AI 对手强度
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="flex items-center gap-2 text-lg font-black text-amber-200">
+                  <Brain className="h-5 w-5 text-amber-300" /> 选择 AI 对手强度
+                </h2>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-bold ${
+                    neuralStatus.ready
+                      ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
+                      : 'border-amber-400/35 bg-amber-500/15 text-amber-200'
+                  }`}
+                >
+                  <Cpu className="h-3.5 w-3.5" />
+                  {neuralStatus.ready ? 'DouZero FP16 神经网络已就绪' : '加载神经模型中...'}
+                </span>
+              </div>
               <div className="mt-2 grid grid-cols-3 gap-2">
                 {DIFFICULTY_OPTIONS.map((opt) => {
                   const active = difficulty === opt.id;

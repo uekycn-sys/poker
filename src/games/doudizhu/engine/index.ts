@@ -9,3 +9,6 @@ export * from './ai';
 export * from './coach';
 export * from './aiClient';
 export * from './puzzles';
+export * from './douzeroModel';
+export * from './douzeroEncoder';
+export * from './douzeroRegistry';

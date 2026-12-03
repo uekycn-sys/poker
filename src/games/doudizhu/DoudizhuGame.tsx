@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { GameEntryProps } from '../types';
+import { warmupDoudizhuNeuralAI } from './engine';
 import { useDoudizhuGameStore } from './store/doudizhuGameStore';
 import { DoudizhuHub } from './components/DoudizhuHub';
 import { GameTable } from './components/GameTable';
@@ -13,6 +14,10 @@ export const DoudizhuGame: React.FC<GameEntryProps> = ({ onExitToLobby, launchOp
   const openReplayScreen = useDoudizhuGameStore((s) => s.openReplayScreen);
   const returnToHub = useDoudizhuGameStore((s) => s.returnToHub);
   const resetSession = useDoudizhuGameStore((s) => s.resetSession);
+
+  useEffect(() => {
+    void warmupDoudizhuNeuralAI();
+  }, []);
 
   useEffect(() => {
     const view = launchOptions?.initialView;
