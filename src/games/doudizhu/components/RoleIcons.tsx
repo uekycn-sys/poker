@@ -1,8 +1,8 @@
 import React, { useId, useState } from 'react';
 import { Clock } from 'lucide-react';
-import charLeftBoyImg from '../../../assets/images/ddz_char_left_boy_1796105796873.jpg';
-import charRightGirlImg from '../../../assets/images/ddz_char_right_girl_1796105798240.jpg';
-import charHeroModernImg from '../../../assets/images/ddz_char_hero_modern_1796105799550.jpg';
+import charLeftBoyImg from '../../../assets/images/ddz_char_left_boy_1796105796873.webp';
+import charRightGirlImg from '../../../assets/images/ddz_char_right_girl_1796105798240.webp';
+import charHeroModernImg from '../../../assets/images/ddz_char_hero_modern_1796105799550.webp';
 import { useChromaKeyImage } from '../utils/chromaKey';
 
 export type DoudizhuRole = 'landlord' | 'farmer' | 'pending';
@@ -89,30 +89,33 @@ export const GoldenAlarmClock: React.FC<{
   );
 };
 
-const LANDLORD_SPARKLES = [
-  { top: '6%', left: '14%', size: 14, delay: '0s' },
-  { top: '12%', right: '14%', size: 16, delay: '0.45s' },
-  { top: '30%', left: '6%', size: 12, delay: '0.9s' },
-  { top: '28%', right: '8%', size: 13, delay: '1.35s' },
-  { top: '48%', left: '10%', size: 11, delay: '0.3s' },
-  { top: '44%', right: '12%', size: 12, delay: '1.05s' },
-  { top: '2%', left: '46%', size: 13, delay: '0.7s' },
+const LANDLORD_SPARKLES_A = [
+  { cx: 18, cy: 11 },
+  { cx: 10, cy: 34 },
+  { cx: 14, cy: 52 },
+  { cx: 50, cy: 7 },
+] as const;
+
+const LANDLORD_SPARKLES_B = [
+  { cx: 82, cy: 17 },
+  { cx: 88, cy: 32 },
+  { cx: 84, cy: 48 },
 ] as const;
 
 /**
  * Shimmering golden halo + rotating rays + twinkling starlight particles behind Landlord figure.
  */
-const LandlordGoldenAura: React.FC = () => (
+const LandlordGoldenAura: React.FC = React.memo(() => (
   <div
     aria-hidden="true"
     className="pointer-events-none absolute -inset-x-4 -top-4 bottom-6 z-0 overflow-visible"
   >
-    {/* Outer Warm Radial Golden Glow */}
+    {/* Outer Warm Radial Golden Glow (gradient fades naturally without expensive blur filter) */}
     <div
-      className="landlord-glow-pulse absolute inset-2 rounded-full blur-xl"
+      className="landlord-glow-pulse absolute inset-0 rounded-full"
       style={{
         background:
-          'radial-gradient(circle at 50% 38%, rgba(254, 240, 138, 0.92) 0%, rgba(251, 191, 36, 0.62) 38%, rgba(217, 119, 6, 0.22) 68%, transparent 85%)',
+          'radial-gradient(circle at 50% 38%, rgba(254, 240, 138, 0.85) 0%, rgba(251, 191, 36, 0.48) 36%, rgba(217, 119, 6, 0.16) 64%, transparent 82%)',
       }}
     />
 
@@ -121,7 +124,7 @@ const LandlordGoldenAura: React.FC = () => (
       className="landlord-aura-spin absolute left-1/2 top-[38%] h-[144px] w-[144px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-75"
       style={{
         background:
-          'repeating-conic-gradient(from 0deg, rgba(254, 249, 195, 0.45) 0deg 10deg, transparent 10deg 26deg)',
+          'repeating-conic-gradient(from 0deg, rgba(254, 249, 195, 0.42) 0deg 10deg, transparent 10deg 26deg)',
         WebkitMaskImage:
           'radial-gradient(circle, rgba(0,0,0,0.95) 28%, rgba(0,0,0,0.5) 56%, transparent 74%)',
         maskImage:
@@ -130,33 +133,38 @@ const LandlordGoldenAura: React.FC = () => (
     />
 
     {/* Inner Crisp Golden Ring Halo */}
-    <div className="landlord-glow-pulse absolute left-1/2 top-[38%] h-[112px] w-[112px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-amber-200/70 bg-gradient-to-b from-amber-200/30 via-yellow-400/20 to-transparent shadow-[0_0_24px_rgba(251,191,36,0.75)]" />
+    <div className="landlord-glow-pulse absolute left-1/2 top-[38%] h-[112px] w-[112px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-amber-200/70 bg-gradient-to-b from-amber-200/30 via-yellow-400/20 to-transparent shadow-[0_0_20px_rgba(251,191,36,0.65)]" />
 
-    {/* Twinkling Four-Point Starlight Particles */}
-    {LANDLORD_SPARKLES.map((star, idx) => (
-      <svg
-        key={idx}
-        viewBox="0 0 24 24"
-        style={{
-          top: star.top,
-          left: 'left' in star ? star.left : undefined,
-          right: 'right' in star ? star.right : undefined,
-          width: star.size,
-          height: star.size,
-          animationDelay: star.delay,
-        }}
-        className="landlord-star-twinkle absolute drop-shadow-[0_0_6px_rgba(254,240,138,0.95)]"
+    {/* Single Composite SVG Layer for Twinkling Four-Point Starlight Particles */}
+    <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full overflow-visible">
+      <g className="landlord-star-twinkle" style={{ transformOrigin: '50% 30%' }}>
+        {LANDLORD_SPARKLES_A.map((s, idx) => (
+          <path
+            key={idx}
+            d={`M${s.cx} ${s.cy - 5} L${s.cx + 1.4} ${s.cy - 1.4} L${s.cx + 5} ${s.cy} L${s.cx + 1.4} ${s.cy + 1.4} L${s.cx} ${s.cy + 5} L${s.cx - 1.4} ${s.cy + 1.4} L${s.cx - 5} ${s.cy} L${s.cx - 1.4} ${s.cy - 1.4} Z`}
+            fill="#fef9c3"
+            stroke="#f59e0b"
+            strokeWidth="0.6"
+          />
+        ))}
+      </g>
+      <g
+        className="landlord-star-twinkle"
+        style={{ transformOrigin: '50% 30%', animationDelay: '1.1s' }}
       >
-        <path
-          d="M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4 Z"
-          fill="#fef9c3"
-          stroke="#f59e0b"
-          strokeWidth="0.9"
-        />
-      </svg>
-    ))}
+        {LANDLORD_SPARKLES_B.map((s, idx) => (
+          <path
+            key={idx}
+            d={`M${s.cx} ${s.cy - 5.5} L${s.cx + 1.5} ${s.cy - 1.5} L${s.cx + 5.5} ${s.cy} L${s.cx + 1.5} ${s.cy + 1.5} L${s.cx} ${s.cy + 5.5} L${s.cx - 1.5} ${s.cy + 1.5} L${s.cx - 5.5} ${s.cy} L${s.cx - 1.5} ${s.cy - 1.5} Z`}
+            fill="#fef9c3"
+            stroke="#f59e0b"
+            strokeWidth="0.6"
+          />
+        ))}
+      </g>
+    </svg>
   </div>
-);
+));
 
 interface ChromaCharacterFigureProps {
   src: string;
@@ -168,18 +176,15 @@ interface ChromaCharacterFigureProps {
   imgClassName?: string;
 }
 
-const ChromaCharacterFigure: React.FC<ChromaCharacterFigureProps> = ({
+const ChromaCharacterFigure: React.FC<ChromaCharacterFigureProps> = React.memo(({
   src,
   alt,
   role,
-  isCurrentTurn,
-  isAlarm = false,
   className = '',
   imgClassName = '',
 }) => {
   const { resolvedSrc, isProcessed } = useChromaKeyImage(src);
   const [imgFailed, setImgFailed] = useState(false);
-  const isLandlord = role === 'landlord';
 
   if (imgFailed) {
     return (
@@ -193,22 +198,15 @@ const ChromaCharacterFigure: React.FC<ChromaCharacterFigureProps> = ({
     <img
       src={resolvedSrc}
       alt={alt}
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setImgFailed(true)}
       className={`h-full w-full object-cover object-top transition-opacity duration-200 ${
         isProcessed ? 'opacity-100' : 'opacity-0'
-      } ${
-        isAlarm
-          ? 'drop-shadow-[0_0_18px_rgba(244,63,94,0.75)]'
-          : isLandlord
-            ? 'drop-shadow-[0_0_20px_rgba(251,191,36,0.78)]'
-            : isCurrentTurn
-              ? 'drop-shadow-[0_0_16px_rgba(253,224,71,0.52)]'
-              : 'drop-shadow-[0_10px_18px_rgba(15,23,42,0.48)]'
       } ${imgClassName} ${className}`}
     />
   );
-};
+});
 
 interface OpponentTableFigureProps {
   seat: 1 | 2;
@@ -221,7 +219,7 @@ interface OpponentTableFigureProps {
 /**
  * Waist-up half-body opponent tucked snugly behind the elliptical table rim.
  */
-export const OpponentTableFigure: React.FC<OpponentTableFigureProps> = ({
+export const OpponentTableFigure: React.FC<OpponentTableFigureProps> = React.memo(({
   seat,
   role,
   isCurrentTurn,
@@ -245,12 +243,15 @@ export const OpponentTableFigure: React.FC<OpponentTableFigureProps> = ({
       {/* Landlord Shimmering Golden Aura + Starlight Particles */}
       {isLandlord && <LandlordGoldenAura />}
 
-      {/* Active-Turn / Alarm Subtle Halo When Not Landlord */}
-      {!isLandlord && isCurrentTurn && (
+      {/* Active-Turn / Alarm Subtle Radial Halo When Not Landlord (no expensive blur filter) */}
+      {!isLandlord && (isCurrentTurn || isAlarm) && (
         <div
-          className={`absolute inset-x-4 top-2 bottom-8 rounded-full blur-xl transition-opacity duration-300 ${
-            isAlarm ? 'bg-rose-400/40' : 'bg-sky-200/35'
-          }`}
+          className="absolute inset-x-2 top-0 bottom-6 rounded-full transition-opacity duration-300"
+          style={{
+            background: isAlarm
+              ? 'radial-gradient(circle at 50% 42%, rgba(244, 63, 94, 0.48) 0%, rgba(244, 63, 94, 0.16) 52%, transparent 78%)'
+              : 'radial-gradient(circle at 50% 42%, rgba(253, 224, 71, 0.42) 0%, rgba(186, 230, 253, 0.22) 52%, transparent 78%)',
+          }}
         />
       )}
 
@@ -266,7 +267,7 @@ export const OpponentTableFigure: React.FC<OpponentTableFigureProps> = ({
       </div>
     </div>
   );
-};
+});
 
 interface HeroTableFigureProps {
   role: DoudizhuRole;
@@ -278,7 +279,7 @@ interface HeroTableFigureProps {
 /**
  * Waist-up half-body protagonist anchored flush at the bottom-left foreground edge.
  */
-export const HeroTableFigure: React.FC<HeroTableFigureProps> = ({
+export const HeroTableFigure: React.FC<HeroTableFigureProps> = React.memo(({
   role,
   isCurrentTurn,
   isAlarm = false,
@@ -296,11 +297,14 @@ export const HeroTableFigure: React.FC<HeroTableFigureProps> = ({
       {/* Landlord Shimmering Golden Aura + Starlight Particles */}
       {isLandlord && <LandlordGoldenAura />}
 
-      {!isLandlord && isCurrentTurn && (
+      {!isLandlord && (isCurrentTurn || isAlarm) && (
         <div
-          className={`absolute inset-x-4 top-2 bottom-6 rounded-full blur-xl ${
-            isAlarm ? 'bg-rose-400/40' : 'bg-sky-200/30'
-          }`}
+          className="absolute inset-x-2 top-0 bottom-4 rounded-full"
+          style={{
+            background: isAlarm
+              ? 'radial-gradient(circle at 50% 44%, rgba(244, 63, 94, 0.48) 0%, rgba(244, 63, 94, 0.16) 52%, transparent 78%)'
+              : 'radial-gradient(circle at 50% 44%, rgba(253, 224, 71, 0.38) 0%, rgba(186, 230, 253, 0.2) 52%, transparent 78%)',
+          }}
         />
       )}
 
@@ -316,7 +320,7 @@ export const HeroTableFigure: React.FC<HeroTableFigureProps> = ({
       </div>
     </div>
   );
-};
+});
 
 interface BackgroundRoleCharacterProps {
   seat?: 0 | 1 | 2;

@@ -10,7 +10,7 @@ import {
   BoardTexture,
   getPostflopPositionInfo,
 } from './boardTexture';
-import { analyzeOuts, calculateRangeEquity, OutsAnalysis } from './equity';
+import { analyzeOuts, calculateRangeEquity, EquityResult, OutsAnalysis } from './equity';
 import { GtoMatrixCell, lookupPreflopGto, scorePreflopStrength } from './gtoRanges';
 import { AiPersona } from './personas';
 import { inferActiveOpponentRanges, WeightedHandRange } from './rangeModel';
@@ -399,6 +399,137 @@ export function analyzeCoachSpot(
     recommendedLabelZh,
     explanationZh,
     computeMs: mc.elapsedMs,
+  };
+}
+
+/**
+ * Strictly <2ms rule/outs fallback equity estimate (never runs Monte Carlo on main thread).
+ */
+export function evaluateEquityQuickFallback(
+  heroCards: readonly HandState['players'][number]['holeCards'][number][],
+  boardCards: readonly HandState['communityCards'][number][],
+): EquityResult {
+  const t0 = performance.now();
+  if (boardCards.length === 0) {
+    const score = scorePreflopStrength(heroCards);
+    const eq = Math.max(0.28, Math.min(0.84, score));
+    return {
+      equity: eq,
+      winRate: eq * 0.94,
+      tieRate: eq * 0.06,
+      iterations: 0,
+      elapsedMs: Math.round((performance.now() - t0) * 10) / 10,
+    };
+  }
+  const outs = analyzeOuts(heroCards, boardCards);
+  const eq = Math.max(0.18, Math.min(0.82, 0.28 + outs.ruleOf2And4Pct / 100));
+  return {
+    equity: eq,
+    winRate: eq * 0.95,
+    tieRate: eq * 0.05,
+    iterations: 0,
+    elapsedMs: Math.round((performance.now() - t0) * 10) / 10,
+  };
+}
+
+/**
+ * Strictly <5ms GTO/outs quick coach fallback (never blocks main thread with Monte Carlo).
+ */
+export function analyzeCoachQuickFallback(state: HandState, heroSeat: number): CoachAnalysis {
+  const t0 = performance.now();
+  const hero = state.players.find((p) => p.seat === heroSeat)!;
+  const legal = getLegalActions(state, heroSeat);
+  const street = state.street === 'showdown' ? 'river' : state.street;
+  const toCall = legal.callAmount;
+  const potSize = state.pot;
+  const potOdds = toCall > 0 ? toCall / Math.max(1, potSize + toCall) : 0;
+  const potOddsPct = Math.round(potOdds * 100);
+  const effectiveStack = Math.min(
+    hero.stack,
+    Math.max(0, ...state.players.filter((p) => p.seat !== heroSeat && !p.folded).map((p) => p.stack)),
+  );
+  const spr = Number((effectiveStack / Math.max(1, potSize)).toFixed(1));
+  const outs = analyzeOuts(hero.holeCards, state.communityCards);
+
+  if (street === 'preflop') {
+    const facingRaise = state.currentBet > state.bigBlind;
+    const preflopCell = lookupPreflopGto(hero.holeCards, hero.position, facingRaise);
+    const strength = scorePreflopStrength(hero.holeCards);
+    const heroEquityPct = Math.round(Math.max(25, Math.min(85, strength * 100)));
+    let recommendedAction: ActionType = preflopCell.action;
+    let recommendedAmount: number | undefined;
+    if (recommendedAction === 'raise' && !legal.canRaise) {
+      recommendedAction = legal.canCall ? 'call' : legal.canCheck ? 'check' : 'all_in';
+    } else if (recommendedAction === 'raise') {
+      const target = facingRaise ? Math.round(state.currentBet * 3) : Math.round(state.bigBlind * 2.5);
+      recommendedAmount = Math.max(legal.minRaiseTo, Math.min(legal.maxRaiseTo, target));
+    } else if ((recommendedAction === 'call' || recommendedAction === 'fold') && toCall === 0) {
+      recommendedAction = 'check';
+    }
+    const recommendedLabelZh =
+      recommendedAction === 'raise'
+        ? `加注至 ${recommendedAmount}`
+        : recommendedAction === 'call'
+          ? `跟注 ${toCall}`
+          : recommendedAction === 'check'
+            ? '过牌看翻牌'
+            : '弃牌';
+    return {
+      street,
+      heroEquityPct,
+      potOddsPct,
+      requiredEquityPct: potOddsPct,
+      toCall,
+      potSize,
+      spr,
+      outs,
+      preflopCell,
+      impliedOddsZh: `极速规则建议（SPR=${spr}）：参考翻前位置范围矩阵决策。`,
+      exploitativeTipZh: '极速规则模式：可稍后重析获取完整范围蒙特卡洛赔率。',
+      recommendedAction,
+      recommendedAmount,
+      recommendedLabelZh,
+      explanationZh: `${preflopCell.handKey} 在 ${hero.position} 位参考策略：${preflopCell.reasonZh}`,
+      computeMs: Math.round((performance.now() - t0) * 10) / 10,
+    };
+  }
+
+  const boardTexture = analyzeBoardTexture(state.communityCards);
+  const posInfo = getPostflopPositionInfo(state, heroSeat);
+  const quickEq = evaluateEquityQuickFallback(hero.holeCards, state.communityCards);
+  const heroEquityPct = Math.round(quickEq.equity * 100);
+  let recommendedAction: ActionType = legal.canCheck ? 'check' : 'fold';
+  let recommendedAmount: number | undefined;
+  let recommendedLabelZh = legal.canCheck ? '过牌控池' : '弃牌';
+  if (toCall > 0) {
+    if (quickEq.equity >= potOdds) {
+      recommendedAction = 'call';
+      recommendedLabelZh = `跟注 ${toCall}`;
+    }
+  } else if (outs.totalOuts >= 9 && legal.canRaise) {
+    recommendedAction = 'raise';
+    recommendedAmount = Math.max(legal.minRaiseTo, Math.min(legal.maxRaiseTo, Math.round(potSize * 0.5)));
+    recommendedLabelZh = `半池下注 ${recommendedAmount}`;
+  }
+  return {
+    street,
+    heroEquityPct,
+    potOddsPct,
+    requiredEquityPct: potOddsPct,
+    toCall,
+    potSize,
+    spr,
+    outs,
+    preflopCell: null,
+    boardTexture,
+    isIp: posInfo.isIp,
+    impliedOddsZh: outs.totalOuts >= 8 ? `当前有 ${outs.totalOuts} 张 Outs（二四法则约 ${outs.ruleOf2And4Pct}%）。` : `当前有效 SPR=${spr}，注意底池控制。`,
+    exploitativeTipZh: '极速规则建议：基于即时 Outs 与底池赔率计算。',
+    recommendedAction,
+    recommendedAmount,
+    recommendedLabelZh,
+    explanationZh: `极速规则建议：底池赔率需 ${potOddsPct}%，估算胜率约 ${heroEquityPct}%（${outs.totalOuts} Outs）。`,
+    computeMs: Math.round((performance.now() - t0) * 10) / 10,
   };
 }
 

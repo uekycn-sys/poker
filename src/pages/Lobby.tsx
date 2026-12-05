@@ -34,6 +34,7 @@ import {
   usePlayerStore,
 } from '../shared';
 import { GAME_REGISTRY, GameLaunchOptions, GameModuleMeta } from '../games';
+import { APP_VERSION } from '../shared/version';
 import { useDoudizhuProfileStore } from '../games/doudizhu/store/doudizhuProfileStore';
 import { useHoldemProfileStore } from '../games/texas-holdem/store/holdemProfileStore';
 
@@ -366,7 +367,7 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.18 }}
-              className={`card-sheen relative grid h-full w-full grid-cols-[1fr_1.08fr] gap-6 items-stretch overflow-hidden rounded-3xl border-2 ${cardFrameClass} p-5 shadow-[0_24px_60px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,240,180,0.2)] backdrop-blur-md`}
+              className={`card-sheen relative grid h-full w-full grid-cols-[1fr_1.08fr] gap-6 items-stretch overflow-hidden rounded-3xl border-2 ${cardFrameClass} p-5 shadow-[0_24px_60px_rgba(0,0,0,0.72),inset_0_1px_0_rgba(255,240,180,0.2)]`}
             >
               {/* Left Showcase Column */}
               <div className="flex min-w-0 flex-col justify-between gap-2.5">
@@ -651,6 +652,13 @@ export const Lobby: React.FC<LobbyProps> = ({ onLaunchGame }) => {
             </div>
           </StagePortal>
         )}
+
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-1.5 right-3 z-20 select-none font-mono text-[10px] font-bold text-white/40"
+        >
+          {APP_VERSION}
+        </div>
       </div>
     </GameStageShell>
   );

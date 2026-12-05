@@ -33,7 +33,9 @@ import { PlayingCard, STAGE_CARD_WIDTHS } from '../../../shared/cards/PlayingCar
 import { TableEffects } from '../../../shared/effects/TableEffects';
 import { ChipBalancePill, FullscreenButton } from '../../../shared/components';
 import { isTextInputFocused } from '../../../shared/hooks/keyboard';
-import { GameStageShell } from '../../../shared/stage';
+import { GameStageShell, useStage } from '../../../shared/stage';
+import { bindInstantPress } from '../../../shared/utils/instantPress';
+import { APP_VERSION } from '../../../shared/version';
 import { usePlayerStore } from '../../../shared/store/playerStore';
 import { useDoudizhuProfileStore } from '../store/doudizhuProfileStore';
 import { useDoudizhuGameStore } from '../store/doudizhuGameStore';
@@ -50,13 +52,18 @@ import {
   RoleEmblemIcon,
 } from './RoleIcons';
 import { SettlementModal } from './SettlementModal';
-import riversidePromenadeBgImg from '../../../assets/images/ddz_riverside_promenade_bg_1796105797906.jpg';
+import riversidePromenadeBgImg from '../../../assets/images/ddz_riverside_promenade_bg_1796105797906.webp';
 
 const DIFFICULTY_LABELS = {
   casual: '休闲 AI',
   intermediate: '进阶 AI',
   master: '大师 AI',
 };
+
+const TurnAlarmClock: React.FC = React.memo(() => {
+  const turnSecondsLeft = useDoudizhuGameStore((s) => s.turnSecondsLeft);
+  return <GoldenAlarmClock seconds={turnSecondsLeft} urgent={turnSecondsLeft <= 5} size="sm" />;
+});
 
 interface GameTableProps {
   onExitToLobby: () => void;
@@ -74,18 +81,30 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
   const activeBlindQuiz = useDoudizhuGameStore((s) => s.activeBlindQuiz);
   const activeFx = useDoudizhuGameStore((s) => s.activeFx);
   const liveWinRate = useDoudizhuGameStore((s) => s.liveWinRate);
+  const toolsOpen = useDoudizhuGameStore((s) => s.toolsPanelOpen);
   const coachPanelOpen = useDoudizhuGameStore((s) => s.coachPanelOpen);
   const coachAdvice = useDoudizhuGameStore((s) => s.coachAdvice);
   const coachLoading = useDoudizhuGameStore((s) => s.coachLoading);
-  const turnSecondsLeft = useDoudizhuGameStore((s) => s.turnSecondsLeft);
 
   const returnToHub = useDoudizhuGameStore((s) => s.returnToHub);
   const openPuzzlesScreen = useDoudizhuGameStore((s) => s.openPuzzlesScreen);
   const resetActivePuzzle = useDoudizhuGameStore((s) => s.resetActivePuzzle);
   const startMatch = useDoudizhuGameStore((s) => s.startMatch);
+  const setToolsOpen = useDoudizhuGameStore((s) => s.setToolsPanelOpen);
+  const { scale } = useStage();
+  const minTopStage = Math.max(18, Math.ceil(30 / Math.max(0.25, scale)));
   const [showPuzzleHint, setShowPuzzleHint] = useState(false);
   const [counterOpen, setCounterOpen] = useState(false);
-  const [toolsOpen, setToolsOpen] = useState(false);
+  const [tapDebug, setTapDebug] = useState<{ count: number; label: string } | null>(null);
+  const [pressedBtn, setPressedBtn] = useState<string | null>(null);
+
+  const recordTap = (label: string) => {
+    setTapDebug((prev) => ({ count: (prev?.count ?? 0) + 1, label }));
+    setPressedBtn(label);
+    setTimeout(() => {
+      setPressedBtn((cur) => (cur === label ? null : cur));
+    }, 200);
+  };
 
   const humanBid = useDoudizhuGameStore((s) => s.humanBid);
   const humanMingpai = useDoudizhuGameStore((s) => s.humanMingpai);
@@ -239,6 +258,7 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
           <img
             src={riversidePromenadeBgImg}
             alt=""
+            decoding="async"
             referrerPolicy="no-referrer"
             className="h-full w-full scale-[1.02] object-cover object-center"
           />
@@ -249,31 +269,38 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
         {/* Dynamic Particle Effects Canvas */}
         <TableEffects fx={activeFx} onComplete={clearActiveFx} />
 
-        {/* Top Floating HUD Row (42px) */}
+        {/* Top Floating HUD Row (dynamically guarantees top >= 28px CSS on all scales) */}
         <header
           style={{
-            paddingLeft: 'max(12px, min(var(--stage-safe-left, 0px), 34px))',
-            paddingRight: 'max(12px, min(var(--stage-safe-right, 0px), 34px))',
-            paddingTop: 'max(4px, var(--stage-safe-top, 0px))',
+            paddingLeft: 'max(14px, min(var(--stage-safe-left, 0px), 110px))',
+            paddingRight: 'max(14px, min(var(--stage-safe-right, 0px), 110px))',
+            paddingTop: `max(${minTopStage}px, var(--stage-safe-top, 0px))`,
           }}
-          className="relative z-30 flex h-[42px] shrink-0 items-start justify-between gap-2"
+          className="relative z-40 flex shrink-0 items-start justify-between gap-3"
         >
           {/* Left Navigation & Card Counter Toggle */}
-          <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
+          <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
             <button
               type="button"
-              onClick={onExitToLobby}
+              {...bindInstantPress(onExitToLobby, () => recordTap('大厅'))}
               title="返回大厅"
-              className="ddz-hud-glass flex min-h-[34px] items-center gap-1.5 rounded-xl px-2.5 text-sm font-black text-sky-50 transition hover:border-amber-300/75 cursor-pointer"
+              className={`ios-hit-extend ddz-hud-glass flex min-h-[52px] touch-manipulation select-none items-center gap-1.5 rounded-xl px-3.5 text-sm font-black text-sky-50 transition-colors active:scale-95 hover:border-amber-300/75 cursor-pointer ${
+                pressedBtn === '大厅' ? 'ring-2 ring-amber-300/90 scale-95' : ''
+              }`}
             >
               <Home className="h-4 w-4 text-amber-300" />
               <span>大厅</span>
             </button>
             <button
               type="button"
-              onClick={matchMode === 'puzzle' ? openPuzzlesScreen : returnToHub}
+              {...bindInstantPress(
+                matchMode === 'puzzle' ? openPuzzlesScreen : returnToHub,
+                () => recordTap(matchMode === 'puzzle' ? '残局' : '专区'),
+              )}
               title={matchMode === 'puzzle' ? '残局列表' : '斗地主专区'}
-              className="ddz-hud-glass flex min-h-[34px] items-center gap-1.5 rounded-xl px-2.5 text-sm font-black text-white transition hover:border-amber-300/75 cursor-pointer"
+              className={`ios-hit-extend ddz-hud-glass flex min-h-[52px] touch-manipulation select-none items-center gap-1.5 rounded-xl px-3.5 text-sm font-black text-white transition-colors active:scale-95 hover:border-amber-300/75 cursor-pointer ${
+                pressedBtn === '专区' || pressedBtn === '残局' ? 'ring-2 ring-amber-300/90 scale-95' : ''
+              }`}
             >
               <ArrowLeft className="h-4 w-4" />
               <span>{matchMode === 'puzzle' ? '残局' : '专区'}</span>
@@ -281,17 +308,20 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
             {matchMode !== 'puzzle' && (
               <button
                 type="button"
-                onClick={() => {
-                  setCounterOpen((prev) => !prev);
-                  setToolsOpen(false);
-                }}
+                {...bindInstantPress(
+                  () => {
+                    setCounterOpen((prev) => !prev);
+                    setToolsOpen(false);
+                  },
+                  () => recordTap('记牌器'),
+                )}
                 aria-expanded={counterOpen}
                 title="展开或收起记牌器"
-                className={`flex min-h-[34px] items-center gap-1.5 rounded-xl px-2.5 text-sm font-black transition cursor-pointer ${
+                className={`ios-hit-extend flex min-h-[52px] touch-manipulation select-none items-center gap-1.5 rounded-xl px-3.5 text-sm font-black transition-colors active:scale-95 cursor-pointer ${
                   counterOpen
                     ? 'game-btn-gold'
                     : 'ddz-hud-glass text-sky-50 hover:border-amber-300/75'
-                }`}
+                } ${pressedBtn === '记牌器' ? 'ring-2 ring-amber-300/90 scale-95' : ''}`}
               >
                 <ClipboardList className="h-4 w-4 text-amber-300" />
                 <span>记牌器</span>
@@ -299,33 +329,36 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
             )}
           </div>
 
-          {/* Center Flush Recessed Bottom-Cards Dock (Matches Top-Center Tray in Reference) */}
-          <div className="-mt-1 flex min-w-0 items-center justify-center">
+          {/* Center Flush Bottom-Cards Dock */}
+          <div className="flex min-w-0 items-center justify-center">
             {matchMode === 'puzzle' && activePuzzle ? (
-              <div className="ddz-hud-glass flex h-[38px] items-center gap-2 rounded-b-2xl border-t-0 px-3">
+              <div className="ddz-hud-glass flex h-[40px] items-center gap-2 rounded-2xl px-3">
                 <span className="whitespace-nowrap text-sm font-black text-amber-100">
                   残局 #{activePuzzle.number} · {activePuzzle.title}
                 </span>
                 <button
                   type="button"
-                  onClick={() => {
-                    setShowPuzzleHint(false);
-                    resetActivePuzzle();
-                  }}
-                  className="flex min-h-[28px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-white/10 px-2.5 text-xs font-black text-amber-100 hover:bg-white/20 cursor-pointer"
+                  {...bindInstantPress(
+                    () => {
+                      setShowPuzzleHint(false);
+                      resetActivePuzzle();
+                    },
+                    () => recordTap('重置'),
+                  )}
+                  className="ios-hit-extend flex min-h-[34px] shrink-0 touch-manipulation items-center gap-1 whitespace-nowrap rounded-lg bg-white/10 px-2.5 text-xs font-black text-amber-100 hover:bg-white/20 cursor-pointer"
                 >
                   <RotateCcw className="h-3.5 w-3.5" /> 重置
                 </button>
                 <button
                   type="button"
-                  onClick={() => setShowPuzzleHint((p) => !p)}
-                  className="flex min-h-[28px] shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-sky-500/25 px-2.5 text-xs font-black text-sky-100 hover:bg-sky-500/35 cursor-pointer"
+                  {...bindInstantPress(() => setShowPuzzleHint((p) => !p), () => recordTap('解析'))}
+                  className="ios-hit-extend flex min-h-[34px] shrink-0 touch-manipulation items-center gap-1 whitespace-nowrap rounded-lg bg-sky-500/25 px-2.5 text-xs font-black text-sky-100 hover:bg-sky-500/35 cursor-pointer"
                 >
                   <BookOpen className="h-3.5 w-3.5" /> {showPuzzleHint ? '收起' : '解析'}
                 </button>
               </div>
             ) : (
-              <div className="flex h-[40px] shrink-0 items-center gap-2 rounded-b-2xl border-x border-b border-sky-200/40 bg-[#1f3b6e]/88 px-3 shadow-[0_8px_20px_rgba(15,23,42,0.4)] backdrop-blur-md whitespace-nowrap">
+              <div className="flex h-[40px] shrink-0 items-center gap-2 rounded-2xl border border-sky-200/40 bg-[#1a3466]/95 px-3 shadow-[0_8px_20px_rgba(15,23,42,0.4)] whitespace-nowrap">
                 <span className="text-xs font-black text-sky-100/90">底牌</span>
                 <div className="flex items-center gap-1">
                   {gameState.bottomCards.map((c) =>
@@ -352,62 +385,78 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
             )}
           </div>
 
-          {/* Right Controls: Auto-Play + Coach + Tools Drawer */}
-          <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
-            <button
-              type="button"
-              onClick={toggleAutoPlay}
-              title={autoPlay ? '关闭自动托管（或点击任意手牌/按钮取消）' : '开启托管（轮到您时自动代打）'}
-              className={`flex min-h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-sm font-black transition cursor-pointer ${
-                autoPlay
-                  ? 'border border-sky-300 bg-sky-500/45 text-white shadow animate-pulse'
-                  : 'ddz-hud-glass text-sky-50 hover:border-amber-300/75'
-              }`}
-            >
-              <Bot className="h-4 w-4 text-sky-300" />
-              <span>{autoPlay ? '托管中' : '托管'}</span>
-            </button>
+          {/* Balanced Right Spacer so Bottom-Cards Dock Stays Centered */}
+          <div aria-hidden="true" className="hidden w-[220px] shrink-0 sm:block" />
+        </header>
 
-            <button
-              type="button"
-              onClick={() => {
+        {/* Right Upper-Middle Vertical Floating Dock: Auto-Play + Coach + Tools (outside iOS top/corner dead zones) */}
+        <div
+          data-floating-dock="right"
+          style={{
+            right: 'max(16px, min(var(--stage-safe-right, 0px), 88px))',
+            top: `max(21%, calc(${minTopStage}px + var(--stage-safe-top, 0px) + 64px))`,
+          }}
+          className="absolute z-40 flex flex-col items-end gap-3"
+        >
+          <button
+            type="button"
+            {...bindInstantPress(toggleAutoPlay, () => recordTap('托管'))}
+            title={autoPlay ? '关闭自动托管（或点击任意手牌/按钮取消）' : '开启托管（轮到您时自动代打）'}
+            className={`ios-hit-extend flex min-h-[54px] min-w-[92px] shrink-0 touch-manipulation select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 text-sm font-black transition-colors active:scale-95 cursor-pointer ${
+              autoPlay
+                ? 'border border-sky-300 bg-sky-500/80 text-white shadow'
+                : 'ddz-hud-glass text-sky-50 hover:border-amber-300/75'
+            } ${pressedBtn === '托管' ? 'ring-2 ring-amber-300/90 scale-95' : ''}`}
+          >
+            <Bot className={`h-4 w-4 text-sky-200 ${autoPlay ? 'animate-pulse' : ''}`} />
+            <span>{autoPlay ? '托管中' : '托管'}</span>
+          </button>
+
+          <button
+            type="button"
+            {...bindInstantPress(
+              () => {
                 if (!coachPanelOpen) {
                   setCounterOpen(false);
                   setToolsOpen(false);
                 }
                 toggleCoachPanel();
-              }}
-              aria-expanded={coachPanelOpen}
-              title="AI 教练出牌分析"
-              className={`flex min-h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-sm font-black transition cursor-pointer ${
-                coachPanelOpen
-                  ? 'game-btn-gold'
-                  : 'ddz-hud-glass text-amber-100 hover:border-amber-300/75'
-              }`}
-            >
-              <Brain className="h-4 w-4" />
-              <span>教练</span>
-            </button>
+              },
+              () => recordTap('教练'),
+            )}
+            aria-expanded={coachPanelOpen}
+            title="AI 教练出牌分析"
+            className={`ios-hit-extend flex min-h-[54px] min-w-[92px] shrink-0 touch-manipulation select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 text-sm font-black transition-colors active:scale-95 cursor-pointer ${
+              coachPanelOpen
+                ? 'game-btn-gold'
+                : 'ddz-hud-glass text-amber-100 hover:border-amber-300/75'
+            } ${pressedBtn === '教练' ? 'ring-2 ring-amber-300/90 scale-95' : ''}`}
+          >
+            <Brain className="h-4 w-4" />
+            <span>教练</span>
+          </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                setToolsOpen((prev) => !prev);
+          <button
+            type="button"
+            {...bindInstantPress(
+              () => {
+                setToolsOpen(!toolsOpen);
                 setCounterOpen(false);
-              }}
-              aria-expanded={toolsOpen}
-              title="设置、胜率与音效工具"
-              className={`flex min-h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-sm font-black transition cursor-pointer ${
-                toolsOpen
-                  ? 'game-btn-gold'
-                  : 'ddz-hud-glass text-amber-100 hover:border-amber-300/75'
-              }`}
-            >
-              <SlidersHorizontal className="h-4 w-4 text-amber-300" />
-              <span>工具</span>
-            </button>
-          </div>
-        </header>
+              },
+              () => recordTap('工具'),
+            )}
+            aria-expanded={toolsOpen}
+            title="设置、胜率与音效工具"
+            className={`ios-hit-extend flex min-h-[54px] min-w-[92px] shrink-0 touch-manipulation select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 text-sm font-black transition-colors active:scale-95 cursor-pointer ${
+              toolsOpen
+                ? 'game-btn-gold'
+                : 'ddz-hud-glass text-amber-100 hover:border-amber-300/75'
+            } ${pressedBtn === '工具' ? 'ring-2 ring-amber-300/90 scale-95' : ''}`}
+          >
+            <SlidersHorizontal className="h-4 w-4 text-amber-300" />
+            <span>工具</span>
+          </button>
+        </div>
 
         {/* Collapsible Card Counter Popover */}
         <AnimatePresence>
@@ -416,7 +465,8 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              className="absolute left-1/2 top-[48px] z-40 -translate-x-1/2"
+              style={{ top: minTopStage + 58 }}
+              className="absolute left-1/2 z-45 -translate-x-1/2"
             >
               <CardCounterBar onClose={() => setCounterOpen(false)} />
             </motion.div>
@@ -427,16 +477,26 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
         <AnimatePresence>
           {toolsOpen && (
             <motion.div
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              className="ddz-hud-glass absolute right-3 top-[48px] z-40 w-[300px] space-y-3 rounded-2xl p-4 shadow-2xl"
+              initial={{ opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 10 }}
+              style={{
+                right: 'max(122px, calc(min(var(--stage-safe-right, 0px), 88px) + 108px))',
+                top: '20%',
+              }}
+              className="ddz-hud-glass absolute z-45 w-[300px] space-y-3 rounded-2xl p-4 shadow-2xl"
             >
               <div className="flex items-center justify-between border-b border-white/10 pb-2">
-                <span className="text-base font-black text-amber-200">牌桌工具与胜率</span>
+                <span className="text-base font-black text-amber-200">
+                  牌桌工具与胜率
+                  <span className="ml-2 font-mono text-[10px] text-sky-200/70">
+                    {APP_VERSION}
+                    {tapDebug ? ` · #${tapDebug.count}` : ''}
+                  </span>
+                </span>
                 <button
                   type="button"
-                  onClick={() => setToolsOpen(false)}
+                  {...bindInstantPress(() => setToolsOpen(false), () => recordTap('关闭工具'))}
                   aria-label="关闭工具栏"
                   className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-amber-100 hover:bg-white/20 cursor-pointer"
                 >
@@ -666,13 +726,19 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
                 initial={{ opacity: 0, y: -12 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -12 }}
-                className="ddz-hud-glass absolute left-1/2 top-[48px] z-35 max-h-[108px] w-[440px] max-w-[calc(100%-260px)] -translate-x-1/2 overflow-y-auto rounded-2xl px-3.5 py-2 shadow-xl transition-colors"
+                style={{ top: minTopStage + 58 }}
+                className="ddz-hud-glass absolute left-1/2 z-35 max-h-[112px] w-[440px] max-w-[calc(100%-290px)] -translate-x-1/2 overflow-y-auto rounded-2xl px-3.5 py-2 shadow-xl transition-colors"
               >
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <div className="flex items-center gap-1.5">
                     <span className="inline-flex items-center gap-1 text-sm font-black text-amber-300">
                       <Brain className="h-4 w-4" /> AI 教练
                     </span>
+                    {tapDebug && (
+                      <span className="font-mono text-[10px] font-bold text-emerald-200/80">
+                        #{tapDebug.count}
+                      </span>
+                    )}
                     {coachAdvice && (
                       <>
                         <span className="font-mono tabular-nums text-xs font-black text-sky-200">
@@ -756,7 +822,7 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
           <div className="pointer-events-none absolute inset-x-[18%] bottom-[154px] z-30 flex h-[42px] items-center justify-center [&>*]:pointer-events-auto">
             {gameState.phase === 'BIDDING' && isHumanTurn ? (
               <div className="flex items-center justify-center gap-2.5 whitespace-nowrap">
-                <GoldenAlarmClock seconds={turnSecondsLeft} urgent={turnSecondsLeft <= 5} size="sm" />
+                <TurnAlarmClock />
                 <button
                   type="button"
                   onClick={() => humanBid('PASS')}
@@ -785,7 +851,7 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
               </div>
             ) : gameState.phase === 'DOUBLING' && isHumanTurn && gameState.doubleChoices[0] === null ? (
               <div className="flex items-center justify-center gap-2.5 whitespace-nowrap">
-                <GoldenAlarmClock seconds={turnSecondsLeft} urgent={turnSecondsLeft <= 5} size="sm" />
+                <TurnAlarmClock />
                 <button
                   type="button"
                   onClick={() => humanDouble(1)}
@@ -821,11 +887,7 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
                     <span>托管代打中 · 取消</span>
                   </button>
                 ) : (
-                  <GoldenAlarmClock
-                    seconds={turnSecondsLeft}
-                    urgent={turnSecondsLeft <= 5}
-                    size="sm"
-                  />
+                  <TurnAlarmClock />
                 )}
 
                 {matchMode !== 'puzzle' &&
@@ -972,12 +1034,19 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
               className="flex h-[24px] items-center gap-1 rounded-lg border border-sky-200/35 bg-white/10 px-2 text-xs font-black text-sky-50 hover:bg-white/20 cursor-pointer whitespace-nowrap"
             >
               <ArrowUpDown className="h-3 w-3 text-amber-300" />
-              <span>{sortMode === 'rank' ? '按点数' : '按牌型'}</span>
+              <span>{sortMode === 'rank' ? '排序:点数' : '排序:牌型'}</span>
             </button>
           </div>
         </div>
 
         {/* Modals rendered cleanly inside StagePortal */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1.5 left-1/2 z-20 -translate-x-1/2 select-none font-mono text-[10px] font-bold text-white/50"
+        >
+          {APP_VERSION}
+          {tapDebug ? ` · ${tapDebug.label}#${tapDebug.count}` : ''}
+        </div>
         <BlindQuizModal />
 
         {gameState.phase === 'FINISHED' && (

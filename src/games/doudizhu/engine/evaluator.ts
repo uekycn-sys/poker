@@ -21,6 +21,13 @@ export interface ChooseMoveOptions {
   openHand?: boolean;
 }
 
+export interface SearchCandidateStat {
+  isPass: boolean;
+  pattern: HandPattern | null;
+  meanWinProb: number;
+  meanUtility: number;
+}
+
 export interface AIMoveDecision {
   isPass: boolean;
   cards: Card[];
@@ -30,6 +37,15 @@ export interface AIMoveDecision {
   solvedOutcome?: 'WIN' | 'LOSS' | 'UNKNOWN';
   usedNeuralModel?: boolean;
   neuralWinProb?: number;
+  neuralObjective?: 'WP' | 'ADP';
+  neuralRawQ?: number;
+  usedNeuralSearch?: boolean;
+  neuralSearchOverrodePrior?: boolean;
+  searchMeanWinProb?: number;
+  searchCvarWinProb?: number;
+  searchMeanUtility?: number;
+  searchAvgPlies?: number;
+  searchCandidateStats?: SearchCandidateStat[];
 }
 
 export interface FarmerRoleAssessment {

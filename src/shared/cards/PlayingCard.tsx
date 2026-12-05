@@ -322,7 +322,7 @@ function RoyalCourtArtwork({
   );
 }
 
-export const PlayingCard: React.FC<PlayingCardProps> = ({
+export const PlayingCard: React.FC<PlayingCardProps> = React.memo(({
   card,
   faceDown = false,
   size = 'lg',
@@ -637,4 +637,4 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({
       )}
     </div>
   );
-};
+});

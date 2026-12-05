@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import zlib from 'node:zlib';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -11,24 +12,39 @@ const OUTPUT_DIR = path.join(REPO_ROOT, 'public', 'models', 'douzero');
 const DF16_MAGIC = 0x36314644; // "DF16" little-endian
 const DF16_VERSION = 1;
 
+const VARIANT_ARG = process.argv.find((a) => a.startsWith('--variant='));
+const VARIANT = (VARIANT_ARG ? VARIANT_ARG.split('=')[1] : 'adp').toLowerCase();
+if (VARIANT !== 'adp' && VARIANT !== 'wp') {
+  throw new Error(`Unknown --variant=${VARIANT}; expected 'adp' or 'wp'`);
+}
+const OBJECTIVE_ID = VARIANT === 'adp' ? 1 : 0;
+
 const ROLES = [
   {
     name: 'landlord',
     roleId: 0,
     xDim: 373,
-    url: 'https://raw.githubusercontent.com/Sanotsu/landlord/main/assets/models/douzero_wp/landlord.onnx',
+    wpUrl: 'https://raw.githubusercontent.com/Sanotsu/landlord/main/assets/models/douzero_wp/landlord.onnx',
+    adpUrl:
+      'https://raw.githubusercontent.com/Netease-Games-AI-Lab-Guangzhou/PerfectDou/main/perfectdou/model/douzero/douzero_ADP/landlord.ckpt',
   },
   {
     name: 'landlord_up',
     roleId: 1,
     xDim: 484,
-    url: 'https://raw.githubusercontent.com/Sanotsu/landlord/main/assets/models/douzero_wp/landlord_up.onnx',
+    wpUrl:
+      'https://raw.githubusercontent.com/Sanotsu/landlord/main/assets/models/douzero_wp/landlord_up.onnx',
+    adpUrl:
+      'https://raw.githubusercontent.com/Netease-Games-AI-Lab-Guangzhou/PerfectDou/main/perfectdou/model/douzero/douzero_ADP/landlord_up.ckpt',
   },
   {
     name: 'landlord_down',
     roleId: 2,
     xDim: 484,
-    url: 'https://raw.githubusercontent.com/Sanotsu/landlord/main/assets/models/douzero_wp/landlord_down.onnx',
+    wpUrl:
+      'https://raw.githubusercontent.com/Sanotsu/landlord/main/assets/models/douzero_wp/landlord_down.onnx',
+    adpUrl:
+      'https://raw.githubusercontent.com/Netease-Games-AI-Lab-Guangzhou/PerfectDou/main/perfectdou/model/douzero/douzero_ADP/landlord_down.ckpt',
   },
 ];
 
@@ -259,6 +275,262 @@ function extractDouZeroTensors(buf, expectedXDim) {
   };
 }
 
+// --- Pure-Node PyTorch .ckpt (ZIP + Pickle Protocol 2) Extractor ---
+
+function parseZipEntries(buf) {
+  let eocd = buf.length - 22;
+  while (eocd >= 0 && buf.readUInt32LE(eocd) !== 0x06054b50) {
+    eocd--;
+  }
+  if (eocd < 0) {
+    throw new Error('Invalid PyTorch ckpt: missing ZIP End-of-Central-Directory');
+  }
+  const cdOff = buf.readUInt32LE(eocd + 16);
+  const cdCount = buf.readUInt16LE(eocd + 10);
+  const map = new Map();
+  let p = cdOff;
+
+  for (let i = 0; i < cdCount; i++) {
+    const method = buf.readUInt16LE(p + 10);
+    const compSize = buf.readUInt32LE(p + 20);
+    const nameLen = buf.readUInt16LE(p + 28);
+    const extraLen = buf.readUInt16LE(p + 30);
+    const commentLen = buf.readUInt16LE(p + 32);
+    const localOff = buf.readUInt32LE(p + 42);
+    const name = buf.subarray(p + 46, p + 46 + nameLen).toString('utf8');
+
+    const lNameLen = buf.readUInt16LE(localOff + 26);
+    const lExtraLen = buf.readUInt16LE(localOff + 28);
+    const dataStart = localOff + 30 + lNameLen + lExtraLen;
+    const raw = buf.subarray(dataStart, dataStart + compSize);
+    map.set(name, method === 0 ? raw : zlib.inflateRawSync(raw));
+
+    p += 46 + nameLen + extraLen + commentLen;
+  }
+  return map;
+}
+
+function unpickleTorchStateDict(pkl, storages) {
+  let pos = 0;
+  const stack = [];
+  const memo = new Map();
+  const MARK = Symbol('MARK');
+
+  const readLine = () => {
+    const s = pos;
+    while (pkl[pos] !== 0x0a) pos++;
+    const line = pkl.subarray(s, pos).toString('utf8');
+    pos++;
+    return line;
+  };
+
+  const popToMark = () => {
+    const idx = stack.lastIndexOf(MARK);
+    if (idx < 0) throw new Error('Pickle stack underflow looking for MARK');
+    const items = stack.slice(idx + 1);
+    stack.length = idx;
+    return items;
+  };
+
+  while (pos < pkl.length) {
+    const op = pkl[pos++];
+    if (op === 0x80) {
+      pos++; // PROTO version
+    } else if (op === 0x28) {
+      stack.push(MARK);
+    } else if (op === 0x7d) {
+      stack.push({});
+    } else if (op === 0x5d || op === 0x29) {
+      stack.push([]);
+    } else if (op === 0x4e) {
+      stack.push(null);
+    } else if (op === 0x88) {
+      stack.push(true);
+    } else if (op === 0x89) {
+      stack.push(false);
+    } else if (op === 0x4b) {
+      stack.push(pkl[pos++]);
+    } else if (op === 0x4d) {
+      stack.push(pkl.readUInt16LE(pos));
+      pos += 2;
+    } else if (op === 0x4a) {
+      stack.push(pkl.readInt32LE(pos));
+      pos += 4;
+    } else if (op === 0x58) {
+      const len = pkl.readUInt32LE(pos);
+      pos += 4;
+      stack.push(pkl.subarray(pos, pos + len).toString('utf8'));
+      pos += len;
+    } else if (op === 0x8c || op === 0x55) {
+      const len = pkl[pos++];
+      stack.push(pkl.subarray(pos, pos + len).toString('utf8'));
+      pos += len;
+    } else if (op === 0x63) {
+      stack.push({ __global: `${readLine()}.${readLine()}` });
+    } else if (op === 0x71) {
+      memo.set(pkl[pos++], stack[stack.length - 1]);
+    } else if (op === 0x72) {
+      memo.set(pkl.readUInt32LE(pos), stack[stack.length - 1]);
+      pos += 4;
+    } else if (op === 0x68) {
+      stack.push(memo.get(pkl[pos++]));
+    } else if (op === 0x6a) {
+      stack.push(memo.get(pkl.readUInt32LE(pos)));
+      pos += 4;
+    } else if (op === 0x85) {
+      stack.push([stack.pop()]);
+    } else if (op === 0x86) {
+      const b = stack.pop();
+      const a = stack.pop();
+      stack.push([a, b]);
+    } else if (op === 0x87) {
+      const c = stack.pop();
+      const b = stack.pop();
+      const a = stack.pop();
+      stack.push([a, b, c]);
+    } else if (op === 0x74) {
+      stack.push(popToMark());
+    } else if (op === 0x51) {
+      stack.push({ __storage: stack.pop() });
+    } else if (op === 0x52) {
+      const args = stack.pop();
+      const fn = stack.pop();
+      if (fn?.__global === 'collections.OrderedDict') {
+        stack.push({});
+      } else if (fn?.__global === 'torch._utils._rebuild_tensor_v2') {
+        const [storageObj, offset, size, stride] = args;
+        const storageKey = storageObj.__storage[2];
+        const raw = storages.get(storageKey);
+        if (!raw) throw new Error(`Missing tensor storage ${storageKey}`);
+        const f32 = new Float32Array(raw.buffer, raw.byteOffset, raw.byteLength / 4);
+        const total = size.reduce((a, b) => a * b, 1);
+        const out = new Float32Array(total);
+        if (size.length === 2) {
+          const [rows, cols] = size;
+          const [sr, sc] = stride;
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              out[r * cols + c] = f32[offset + r * sr + c * sc];
+            }
+          }
+        } else if (size.length === 1) {
+          const len = size[0];
+          const s0 = stride[0] ?? 1;
+          for (let k = 0; k < len; k++) {
+            out[k] = f32[offset + k * s0];
+          }
+        } else {
+          throw new Error(`Unsupported tensor rank ${size.length}`);
+        }
+        stack.push({ size, data: out });
+      } else {
+        stack.push({ __reduced: fn, args });
+      }
+    } else if (op === 0x73) {
+      const val = stack.pop();
+      const key = stack.pop();
+      stack[stack.length - 1][key] = val;
+    } else if (op === 0x75) {
+      const items = popToMark();
+      const dict = stack[stack.length - 1];
+      for (let k = 0; k < items.length; k += 2) {
+        dict[items[k]] = items[k + 1];
+      }
+    } else if (op === 0x62) {
+      stack.pop(); // OrderedDict BUILD noop
+    } else if (op === 0x2e) {
+      break;
+    } else {
+      throw new Error(`Unsupported pickle opcode 0x${op.toString(16)} at pos ${pos - 1}`);
+    }
+  }
+
+  return stack[stack.length - 1];
+}
+
+function permuteLstmGatesPyTorchToOnnx(src, cols) {
+  // PyTorch nn.LSTM stores gates as [i, f, g, o]; ONNX runtime / douzeroModel uses [i, o, f, c]
+  const out = new Float32Array(512 * cols);
+  const slotMap = [
+    [0, 0], // i <- i
+    [1, 3], // o <- o
+    [2, 1], // f <- f
+    [3, 2], // c <- g
+  ];
+  for (const [onnxSlot, ptSlot] of slotMap) {
+    out.set(
+      src.subarray(ptSlot * 128 * cols, (ptSlot + 1) * 128 * cols),
+      onnxSlot * 128 * cols,
+    );
+  }
+  return out;
+}
+
+function extractDouZeroCkptTensors(buf, expectedXDim) {
+  const entries = parseZipEntries(buf);
+  const pklEntry = [...entries.entries()].find(([k]) => k.endsWith('/data.pkl') || k === 'data.pkl');
+  if (!pklEntry) {
+    throw new Error('PyTorch ckpt archive missing data.pkl');
+  }
+  const storages = new Map();
+  for (const [k, v] of entries) {
+    const m = k.match(/\/data\/(.+)$/);
+    if (m) storages.set(m[1], v);
+  }
+
+  const sd = unpickleTorchStateDict(pklEntry[1], storages);
+  const wIh = sd['lstm.weight_ih_l0'];
+  const wHh = sd['lstm.weight_hh_l0'];
+  const bIh = sd['lstm.bias_ih_l0'];
+  const bHh = sd['lstm.bias_hh_l0'];
+  if (!wIh || !wHh || !bIh || !bHh) {
+    throw new Error('Missing LSTM state_dict entries in ckpt');
+  }
+  if (wIh.size.join(',') !== '512,162' || wHh.size.join(',') !== '512,128') {
+    throw new Error(`Unexpected ckpt LSTM shapes: ih=${wIh.size}, hh=${wHh.size}`);
+  }
+
+  const lstmW = permuteLstmGatesPyTorchToOnnx(wIh.data, 162);
+  const lstmR = permuteLstmGatesPyTorchToOnnx(wHh.data, 128);
+  const bSum = new Float32Array(512);
+  for (let i = 0; i < 512; i++) {
+    bSum[i] = bIh.data[i] + bHh.data[i];
+  }
+  const lstmB = permuteLstmGatesPyTorchToOnnx(bSum, 1);
+
+  const expectedDenseDims = [
+    [512, 128 + expectedXDim],
+    [512, 512],
+    [512, 512],
+    [512, 512],
+    [512, 512],
+    [1, 512],
+  ];
+
+  const denses = expectedDenseDims.map(([expOut, expIn], idx) => {
+    const layer = idx + 1;
+    const w = sd[`dense${layer}.weight`];
+    const b = sd[`dense${layer}.bias`];
+    if (!w || !b) {
+      throw new Error(`Missing dense${layer} weight or bias in ckpt`);
+    }
+    if (w.size[0] !== expOut || w.size[1] !== expIn) {
+      throw new Error(`dense${layer}.weight expected [${expOut},${expIn}], got [${w.size}]`);
+    }
+    if (b.size.length !== 1 || b.size[0] !== expOut) {
+      throw new Error(`dense${layer}.bias expected [${expOut}], got [${b.size}]`);
+    }
+    return {
+      rows: expOut,
+      cols: expIn,
+      weight: w.data,
+      bias: b.data,
+    };
+  });
+
+  return { lstmW, lstmR, lstmB, denses };
+}
+
 // --- IEEE 754 FP16 Conversion (Round-to-Nearest-Even) & Binary Writer ---
 
 const _f32Scratch = new Float32Array(1);
@@ -366,7 +638,7 @@ function buildDf16Buffer(roleMeta, tensors) {
     512,
     162,
     128,
-    0,
+    OBJECTIVE_ID,
   ]);
   pushAligned(header);
 
@@ -577,6 +849,9 @@ function verifyConversion(roleMeta, fp32Model, df16Bytes) {
 
   let maxAbsErr = 0;
   let sumAbsErr = 0;
+  let maxRelErr = 0;
+  let sumRelErr = 0;
+  let maxMag = 0;
   let totalVals = 0;
   let top1Match = 0;
   const numStates = 20;
@@ -592,8 +867,13 @@ function verifyConversion(roleMeta, fp32Model, df16Bytes) {
       const vFp = forwardSingle(fp32Model, z, candidates[c]);
       const vQ = forwardSingle(qModel, z, candidates[c]);
       const err = Math.abs(vFp - vQ);
+      const mag = Math.abs(vFp);
+      const rel = err / Math.max(1, mag);
       if (err > maxAbsErr) maxAbsErr = err;
+      if (rel > maxRelErr) maxRelErr = rel;
+      if (mag > maxMag) maxMag = mag;
       sumAbsErr += err;
+      sumRelErr += rel;
       totalVals++;
       if (vFp > bestFp) {
         bestFp = vFp;
@@ -608,16 +888,26 @@ function verifyConversion(roleMeta, fp32Model, df16Bytes) {
   }
 
   const meanAbsErr = sumAbsErr / totalVals;
+  const meanRelErr = sumRelErr / totalVals;
   const top1Agreement = top1Match / numStates;
   console.log(
-    `[Verify ${roleMeta.name}] bytes=${df16Bytes.byteLength} (${(df16Bytes.byteLength / 1024 / 1024).toFixed(2)} MB) | maxAbsErr=${maxAbsErr.toFixed(6)} | meanAbsErr=${meanAbsErr.toFixed(6)} | top1=${(top1Agreement * 100).toFixed(1)}%`,
+    `[Verify ${roleMeta.name}] bytes=${df16Bytes.byteLength} (${(df16Bytes.byteLength / 1024 / 1024).toFixed(2)} MiB) | max|Q|=${maxMag.toFixed(2)} | maxAbsErr=${maxAbsErr.toFixed(6)} (maxRel=${maxRelErr.toFixed(6)}) | meanAbsErr=${meanAbsErr.toFixed(6)} (meanRel=${meanRelErr.toFixed(6)}) | top1=${(top1Agreement * 100).toFixed(1)}%`,
   );
 
-  if (maxAbsErr >= 0.008) {
-    throw new Error(`${roleMeta.name} maxAbsErr ${maxAbsErr} >= 0.008`);
-  }
-  if (meanAbsErr >= 0.002) {
-    throw new Error(`${roleMeta.name} meanAbsErr ${meanAbsErr} >= 0.002`);
+  if (VARIANT === 'adp') {
+    if (maxRelErr >= 0.05) {
+      throw new Error(`${roleMeta.name} maxRelErr ${maxRelErr} >= 0.05`);
+    }
+    if (meanRelErr >= 0.003) {
+      throw new Error(`${roleMeta.name} meanRelErr ${meanRelErr} >= 0.003`);
+    }
+  } else {
+    if (maxAbsErr >= 0.008) {
+      throw new Error(`${roleMeta.name} maxAbsErr ${maxAbsErr} >= 0.008`);
+    }
+    if (meanAbsErr >= 0.002) {
+      throw new Error(`${roleMeta.name} meanAbsErr ${meanAbsErr} >= 0.002`);
+    }
   }
   if (top1Agreement < 0.99) {
     throw new Error(`${roleMeta.name} top1Agreement ${top1Agreement} < 0.99`);
@@ -628,16 +918,21 @@ function verifyConversion(roleMeta, fp32Model, df16Bytes) {
 
 function main() {
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'douzero-onnx-'));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), `douzero-${VARIANT}-`));
 
   try {
     let totalBytes = 0;
     for (const role of ROLES) {
-      const onnxPath = path.join(tmpDir, `${role.name}.onnx`);
-      console.log(`Downloading ${role.name}.onnx...`);
-      execFileSync('curl.exe', ['-sSL', '-o', onnxPath, role.url], { stdio: 'inherit' });
-      const onnxBuf = fs.readFileSync(onnxPath);
-      const tensors = extractDouZeroTensors(onnxBuf, role.xDim);
+      const ext = VARIANT === 'adp' ? 'ckpt' : 'onnx';
+      const url = VARIANT === 'adp' ? role.adpUrl : role.wpUrl;
+      const srcPath = path.join(tmpDir, `${role.name}.${ext}`);
+      console.log(`Downloading ${VARIANT.toUpperCase()} ${role.name}.${ext}...`);
+      execFileSync('curl.exe', ['-sSL', '-o', srcPath, url], { stdio: 'inherit' });
+      const rawBuf = fs.readFileSync(srcPath);
+      const tensors =
+        VARIANT === 'adp'
+          ? extractDouZeroCkptTensors(rawBuf, role.xDim)
+          : extractDouZeroTensors(rawBuf, role.xDim);
       const df16Bytes = buildDf16Buffer(role, tensors);
       verifyConversion(role, tensors, df16Bytes);
 
@@ -646,7 +941,7 @@ function main() {
       totalBytes += df16Bytes.byteLength;
     }
     console.log(
-      `All 3 DouZero-WP FP16 (.df16) models written to ${OUTPUT_DIR} (total ${(totalBytes / 1024 / 1024).toFixed(2)} MB).`,
+      `All 3 DouZero-${VARIANT.toUpperCase()} FP16 (.df16) models written to ${OUTPUT_DIR} (total ${(totalBytes / 1024 / 1024).toFixed(2)} MB).`,
     );
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });

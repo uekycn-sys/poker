@@ -11,29 +11,34 @@ import {
   BlunderReport,
   CoachAdvice,
   WinRateEvaluation,
-  analyzeCoachRecommendation,
-  analyzeMatchBlunders,
-  evaluateWinRate,
+  analyzeCoachQuickFallback,
+  evaluateWinRateQuickFallback,
 } from './coach';
 import {
   NeuralWarmupStatus,
   getLoadedDouZeroRoles,
   isDouZeroReady,
-  warmupDouZeroModels,
 } from './douzeroRegistry';
 import {
   createResilientWorkerClient,
   type WorkerRequestOptions,
 } from '../../../shared/workers/resilientWorker';
 import type { AIWorkerRequest, AIWorkerResponse } from './ai.worker';
+import type { CoachWorkerRequest, CoachWorkerResponse } from './coach.worker';
 
 export type DoudizhuAIRequestOptions = WorkerRequestOptions;
 
-const WORKER_TIMEOUT_MS = 10000;
+const WORKER_TIMEOUT_MS = 18000;
+const COACH_WORKER_TIMEOUT_MS = 3500;
 
 const workerClient = createResilientWorkerClient<AIWorkerRequest, AIWorkerResponse>(
   () => new Worker(new URL('./ai.worker.ts', import.meta.url), { type: 'module' }),
   WORKER_TIMEOUT_MS,
+);
+
+const coachWorkerClient = createResilientWorkerClient<CoachWorkerRequest, CoachWorkerResponse>(
+  () => new Worker(new URL('./coach.worker.ts', import.meta.url), { type: 'module' }),
+  COACH_WORKER_TIMEOUT_MS,
 );
 
 function getModelBaseUrl(): string {
@@ -96,11 +101,6 @@ export function warmupDoudizhuNeuralAI(): Promise<NeuralWarmupStatus> {
       { timeoutMs: 25000 },
     )
     .then(async (status) => {
-      if (!status.ready && typeof Worker === 'undefined') {
-        const direct = await warmupDouZeroModels(modelBaseUrl);
-        notifyWarmupStatus(direct);
-        return direct;
-      }
       notifyWarmupStatus(status);
       return status;
     })
@@ -113,11 +113,15 @@ export function warmupDoudizhuNeuralAI(): Promise<NeuralWarmupStatus> {
 }
 
 export function cancelDoudizhuAIRequests(): number {
-  return workerClient.cancelPendingRequests({ terminateBusyWorker: true });
+  return (
+    workerClient.cancelPendingRequests({ terminateBusyWorker: true }) +
+    coachWorkerClient.cancelPendingRequests({ terminateBusyWorker: false })
+  );
 }
 
 export function resetDoudizhuAIWorker(): void {
   workerClient.resetWorker();
+  coachWorkerClient.resetWorker();
 }
 
 export function requestAIMove(
@@ -130,7 +134,8 @@ export function requestAIMove(
   const modelBaseUrl = getModelBaseUrl();
   return workerClient.call(
     (id) => ({ id, type: 'CHOOSE_MOVE', state, seat, difficulty, options, modelBaseUrl }),
-    () => chooseBestMove(state, seat, difficulty, Math.random, options),
+    // Never run synchronous PIMC on the main thread if the worker times out
+    () => chooseBestMove(state, seat, 'casual', Math.random, options),
     requestOptions,
   );
 }
@@ -144,7 +149,7 @@ export function requestAIBid(
   const modelBaseUrl = getModelBaseUrl();
   return workerClient.call(
     (id) => ({ id, type: 'DECIDE_BID', state, seat, difficulty, modelBaseUrl }),
-    () => decideBidAction(state, seat, difficulty),
+    () => decideBidAction(state, seat, 'casual'),
     requestOptions,
   );
 }
@@ -158,7 +163,7 @@ export function requestAIDouble(
   const modelBaseUrl = getModelBaseUrl();
   return workerClient.call(
     (id) => ({ id, type: 'DECIDE_DOUBLE', state, seat, difficulty, modelBaseUrl }),
-    () => decideDoubleChoice(state, seat, difficulty),
+    () => decideDoubleChoice(state, seat, 'casual'),
     requestOptions,
   );
 }
@@ -168,11 +173,10 @@ export function requestWinRate(
   perspectiveSeat: Seat = 0,
   requestOptions?: DoudizhuAIRequestOptions,
 ): Promise<WinRateEvaluation> {
-  const modelBaseUrl = getModelBaseUrl();
-  return workerClient.call(
-    (id) => ({ id, type: 'EVALUATE_WIN_RATE', state, perspectiveSeat, modelBaseUrl }),
-    () => evaluateWinRate(state, perspectiveSeat),
-    { supersedingKey: 'doudizhu-win-rate', ...requestOptions },
+  return coachWorkerClient.call(
+    (id) => ({ id, type: 'EVALUATE_WIN_RATE', state, perspectiveSeat }),
+    () => evaluateWinRateQuickFallback(state, perspectiveSeat),
+    { supersedingKey: 'doudizhu-win-rate', timeoutMs: 2500, ...requestOptions },
   );
 }
 
@@ -181,11 +185,10 @@ export function requestCoachAdvice(
   seat: Seat = 0,
   requestOptions?: DoudizhuAIRequestOptions,
 ): Promise<CoachAdvice> {
-  const modelBaseUrl = getModelBaseUrl();
-  return workerClient.call(
-    (id) => ({ id, type: 'COACH_ANALYZE', state, seat, modelBaseUrl }),
-    () => analyzeCoachRecommendation(state, seat),
-    { supersedingKey: 'doudizhu-coach', ...requestOptions },
+  return coachWorkerClient.call(
+    (id) => ({ id, type: 'COACH_ANALYZE', state, seat }),
+    () => analyzeCoachQuickFallback(state, seat),
+    { supersedingKey: 'doudizhu-coach', timeoutMs: 3500, ...requestOptions },
   );
 }
 
@@ -198,7 +201,7 @@ export function requestBlunders(
   const modelBaseUrl = getModelBaseUrl();
   return workerClient.call(
     (id) => ({ id, type: 'ANALYZE_BLUNDERS', state, targetSeat, maxBlunders, modelBaseUrl }),
-    () => analyzeMatchBlunders(state, targetSeat, maxBlunders),
+    () => [],
     { supersedingKey: 'doudizhu-blunders', ...requestOptions },
   );
 }

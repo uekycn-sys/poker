@@ -1,4 +1,5 @@
 export type DouZeroRole = 'landlord' | 'landlord_up' | 'landlord_down';
+export type DouZeroObjective = 'WP' | 'ADP';
 
 export const DF16_MAGIC = 0x36314644; // "DF16" little-endian
 export const DF16_VERSION = 1;
@@ -9,6 +10,11 @@ const ROLE_BY_ID: Record<number, DouZeroRole> = {
   2: 'landlord_down',
 };
 
+const OBJECTIVE_BY_ID: Record<number, DouZeroObjective> = {
+  0: 'WP',
+  1: 'ADP',
+};
+
 const HIDDEN_DIM = 512;
 const LSTM_IN = 162;
 const LSTM_HIDDEN = 128;
@@ -16,6 +22,7 @@ const ACTION_DIM = 54;
 
 export interface DouZeroModel {
   role: DouZeroRole;
+  objective: DouZeroObjective;
   xDim: number;
   stateDim: number;
   lstmW: Float32Array; // [512 * 162]
@@ -35,6 +42,42 @@ export interface DouZeroModel {
   w6: Float32Array; // [512]
   b6: number;
 }
+
+/** Wide-clip raw Q for candidate ranking without destroying ADP bomb-multiplier scale. */
+export function normalizeDouZeroRankingQ(rawQ: number, objective: DouZeroObjective): number {
+  return objective === 'ADP'
+    ? Math.max(-16, Math.min(16, rawQ))
+    : Math.max(-1, Math.min(1, rawQ));
+}
+
+/** Map raw DouZero Q into calibrated win-advantage value in [-1, 1] for saturation gating & win-rate display. */
+export function douZeroQToWinValue(
+  rawQ: number,
+  objective: DouZeroObjective,
+  currentBombs = 0,
+): number {
+  if (objective === 'WP') {
+    return Math.max(-1, Math.min(1, rawQ));
+  }
+  const mult = Math.pow(2, Math.max(0, Math.min(8, currentBombs)));
+  return Math.tanh((1.4 * rawQ) / mult);
+}
+
+/** Map raw DouZero Q into calibrated win probability in [0.01, 0.99]. */
+export function douZeroQToWinProb(
+  rawQ: number,
+  objective: DouZeroObjective,
+  currentBombs = 0,
+): number {
+  const winVal = douZeroQToWinValue(rawQ, objective, currentBombs);
+  return Math.max(0.01, Math.min(0.99, (winVal + 1) / 2));
+}
+
+const IS_LITTLE_ENDIAN = (() => {
+  const buf = new ArrayBuffer(2);
+  new DataView(buf).setUint16(0, 0x0102, true);
+  return new Uint8Array(buf)[0] === 0x02;
+})();
 
 let fp16Lut: Float32Array | null = null;
 
@@ -105,6 +148,7 @@ export function parseDouZeroModel(buffer: ArrayBuffer | Uint8Array): DouZeroMode
   const hiddenDim = view.getUint32(16, true);
   const lstmIn = view.getUint32(20, true);
   const lstmHidden = view.getUint32(24, true);
+  const objectiveId = view.getUint32(28, true);
 
   if (magic !== DF16_MAGIC) {
     throw new Error(`Invalid DF16 magic: 0x${magic.toString(16)}`);
@@ -115,6 +159,10 @@ export function parseDouZeroModel(buffer: ArrayBuffer | Uint8Array): DouZeroMode
   const role = ROLE_BY_ID[roleId];
   if (!role) {
     throw new Error(`Unknown DF16 roleId: ${roleId}`);
+  }
+  const objective = OBJECTIVE_BY_ID[objectiveId];
+  if (!objective) {
+    throw new Error(`Unknown DF16 objectiveId: ${objectiveId}`);
   }
   if (hiddenDim !== HIDDEN_DIM || lstmIn !== LSTM_IN || lstmHidden !== LSTM_HIDDEN) {
     throw new Error(`Unexpected DF16 dims: hidden=${hiddenDim}, lstmIn=${lstmIn}, lstmHidden=${lstmHidden}`);
@@ -133,8 +181,13 @@ export function parseDouZeroModel(buffer: ArrayBuffer | Uint8Array): DouZeroMode
       throw new Error(`Unexpected EOF reading Float32[${count}] at offset ${off}`);
     }
     const out = new Float32Array(count);
-    for (let i = 0; i < count; i++) {
-      out[i] = view.getFloat32(off + i * 4, true);
+    const absOff = bytes.byteOffset + off;
+    if (IS_LITTLE_ENDIAN && (absOff & 3) === 0) {
+      out.set(new Float32Array(bytes.buffer, absOff, count));
+    } else {
+      for (let i = 0; i < count; i++) {
+        out[i] = view.getFloat32(off + i * 4, true);
+      }
     }
     off = align4(off + byteLen);
     return out;
@@ -146,8 +199,16 @@ export function parseDouZeroModel(buffer: ArrayBuffer | Uint8Array): DouZeroMode
       throw new Error(`Unexpected EOF reading Float16[${count}] at offset ${off}`);
     }
     const out = new Float32Array(count);
-    for (let i = 0; i < count; i++) {
-      out[i] = lut[view.getUint16(off + i * 2, true)];
+    const absOff = bytes.byteOffset + off;
+    if (IS_LITTLE_ENDIAN && (absOff & 1) === 0) {
+      const src = new Uint16Array(bytes.buffer, absOff, count);
+      for (let i = 0; i < count; i++) {
+        out[i] = lut[src[i]];
+      }
+    } else {
+      for (let i = 0; i < count; i++) {
+        out[i] = lut[view.getUint16(off + i * 2, true)];
+      }
     }
     off = align4(off + byteLen);
     return out;
@@ -199,6 +260,7 @@ export function parseDouZeroModel(buffer: ArrayBuffer | Uint8Array): DouZeroMode
 
   return {
     role,
+    objective,
     xDim,
     stateDim,
     lstmW,
@@ -229,6 +291,8 @@ const scratchH = new Float32Array(LSTM_HIDDEN);
 const scratchC = new Float32Array(LSTM_HIDDEN);
 const scratchGates = new Float32Array(HIDDEN_DIM);
 const scratchStateVec = new Float32Array(LSTM_HIDDEN + 430);
+const scratchActiveZ = new Uint16Array(LSTM_IN);
+const scratchActiveStateIdx = new Uint16Array(LSTM_HIDDEN + 430);
 const scratchBase1 = new Float32Array(HIDDEN_DIM);
 const scratchBufA = new Float32Array(HIDDEN_DIM);
 const scratchBufB = new Float32Array(HIDDEN_DIM);
@@ -245,12 +309,21 @@ export function runDouZeroLSTM(model: DouZeroModel, z: Float32Array): Float32Arr
   for (let t = 0; t < 5; t++) {
     const zOff = t * LSTM_IN;
     // Collect active non-zero indices in z[t] to skip ~95% of multiplications
+    let activeZCount = 0;
+    for (let i = 0; i < LSTM_IN; i++) {
+      if (z[zOff + i] !== 0) {
+        scratchActiveZ[activeZCount++] = i;
+      }
+    }
+
     for (let g = 0; g < HIDDEN_DIM; g++) {
       let sum = lstmB[g];
-      const wBase = g * LSTM_IN;
-      for (let i = 0; i < LSTM_IN; i++) {
-        const zi = z[zOff + i];
-        if (zi !== 0) sum += lstmW[wBase + i] * zi;
+      if (activeZCount > 0) {
+        const wBase = g * LSTM_IN;
+        for (let k = 0; k < activeZCount; k++) {
+          const i = scratchActiveZ[k];
+          sum += lstmW[wBase + i] * z[zOff + i];
+        }
       }
       const rBase = g * LSTM_HIDDEN;
       for (let j = 0; j < LSTM_HIDDEN; j++) {
@@ -317,14 +390,20 @@ export function evaluateDouZeroCandidates(
   scratchStateVec.set(h, 0);
   scratchStateVec.set(xNoAction, LSTM_HIDDEN);
 
-  // Compute state prefix of dense1 once
+  // Compute state prefix of dense1 once using only non-zero state entries
   const { w1State, w1ActionT, b1, w2T, b2, w3T, b3, w4T, b4, w5T, b5, w6, b6 } = model;
+  let activeStateCount = 0;
+  for (let c = 0; c < stateTotalCols; c++) {
+    if (scratchStateVec[c] !== 0) {
+      scratchActiveStateIdx[activeStateCount++] = c;
+    }
+  }
   for (let o = 0; o < HIDDEN_DIM; o++) {
     let sum = b1[o];
     const rowOff = o * stateTotalCols;
-    for (let c = 0; c < stateTotalCols; c++) {
-      const vc = scratchStateVec[c];
-      if (vc !== 0) sum += w1State[rowOff + c] * vc;
+    for (let k = 0; k < activeStateCount; k++) {
+      const c = scratchActiveStateIdx[k];
+      sum += w1State[rowOff + c] * scratchStateVec[c];
     }
     scratchBase1[o] = sum;
   }

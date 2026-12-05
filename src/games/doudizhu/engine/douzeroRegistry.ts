@@ -105,7 +105,9 @@ export async function warmupDouZeroModels(baseUrl?: string): Promise<NeuralWarmu
   if (baseUrl) configureDouZeroBaseUrl(baseUrl);
 
   try {
-    await Promise.all(ALL_ROLES.map((r) => ensureDouZeroModel(r)));
+    for (const role of ALL_ROLES) {
+      await ensureDouZeroModel(role);
+    }
     const loadedRoles = getLoadedDouZeroRoles();
     return {
       ready: loadedRoles.length === ALL_ROLES.length,

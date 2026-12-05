@@ -8,6 +8,28 @@ export interface SpeechOptions {
 
 class SpeechEngine {
   private enabled = true;
+  private cachedZhVoice: SpeechSynthesisVoice | null | undefined = undefined;
+  private voiceListenerAttached = false;
+
+  private resolveZhVoice(synth: SpeechSynthesis): SpeechSynthesisVoice | null {
+    if (!this.voiceListenerAttached && typeof synth.addEventListener === 'function') {
+      this.voiceListenerAttached = true;
+      synth.addEventListener('voiceschanged', () => {
+        this.cachedZhVoice = undefined;
+      });
+    }
+    if (this.cachedZhVoice !== undefined) {
+      return this.cachedZhVoice;
+    }
+    const voices = typeof synth.getVoices === 'function' ? synth.getVoices() : [];
+    if (voices.length === 0) return null;
+    const zhVoice =
+      voices.find((v) => v.lang.toLowerCase() === 'zh-cn') ??
+      voices.find((v) => v.lang.toLowerCase().startsWith('zh')) ??
+      null;
+    this.cachedZhVoice = zhVoice;
+    return zhVoice;
+  }
 
   public setEnabled(enabled: boolean): void {
     this.enabled = enabled;
@@ -23,7 +45,10 @@ class SpeechEngine {
   public cancel(): void {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       try {
-        window.speechSynthesis.cancel();
+        const synth = window.speechSynthesis;
+        if (synth.speaking || synth.pending) {
+          synth.cancel();
+        }
       } catch {
         // Ignore speech synthesis errors in restricted environments
       }
@@ -36,7 +61,7 @@ class SpeechEngine {
     }
     try {
       const synth = window.speechSynthesis;
-      if (!options.queue) {
+      if (!options.queue && (synth.speaking || synth.pending)) {
         synth.cancel();
       }
       const utter = new SpeechSynthesisUtterance(text);
@@ -45,10 +70,7 @@ class SpeechEngine {
       utter.pitch = options.pitch ?? 1.0;
       utter.volume = options.volume ?? 0.95;
 
-      const voices = typeof synth.getVoices === 'function' ? synth.getVoices() : [];
-      const zhVoice =
-        voices.find((v) => v.lang.toLowerCase() === 'zh-cn') ??
-        voices.find((v) => v.lang.toLowerCase().startsWith('zh'));
+      const zhVoice = this.resolveZhVoice(synth);
       if (zhVoice) {
         utter.voice = zhVoice;
       }

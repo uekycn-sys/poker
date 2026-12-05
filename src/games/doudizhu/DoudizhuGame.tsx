@@ -1,11 +1,26 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { GameEntryProps } from '../types';
 import { warmupDoudizhuNeuralAI } from './engine';
 import { useDoudizhuGameStore } from './store/doudizhuGameStore';
-import { DoudizhuHub } from './components/DoudizhuHub';
-import { GameTable } from './components/GameTable';
-import { PuzzleLobby } from './components/PuzzleLobby';
-import { ReplayScreen } from './components/ReplayScreen';
+
+const DoudizhuHub = lazy(() =>
+  import('./components/DoudizhuHub').then((m) => ({ default: m.DoudizhuHub })),
+);
+const GameTable = lazy(() =>
+  import('./components/GameTable').then((m) => ({ default: m.GameTable })),
+);
+const PuzzleLobby = lazy(() =>
+  import('./components/PuzzleLobby').then((m) => ({ default: m.PuzzleLobby })),
+);
+const ReplayScreen = lazy(() =>
+  import('./components/ReplayScreen').then((m) => ({ default: m.ReplayScreen })),
+);
+
+const ScreenFallback = (
+  <div className="casino-room-bg fixed inset-0 flex items-center justify-center text-sm font-bold text-amber-200/80">
+    正在进入牌桌…
+  </div>
+);
 
 export const DoudizhuGame: React.FC<GameEntryProps> = ({ onExitToLobby, launchOptions }) => {
   const screen = useDoudizhuGameStore((s) => s.screen);
@@ -47,11 +62,11 @@ export const DoudizhuGame: React.FC<GameEntryProps> = ({ onExitToLobby, launchOp
   ]);
 
   return (
-    <>
+    <Suspense fallback={ScreenFallback}>
       {screen === 'hub' && <DoudizhuHub onExitToLobby={onExitToLobby} />}
       {screen === 'table' && <GameTable onExitToLobby={onExitToLobby} />}
       {screen === 'puzzles' && <PuzzleLobby onExitToLobby={onExitToLobby} />}
       {screen === 'replay' && <ReplayScreen onExitToLobby={onExitToLobby} />}
-    </>
+    </Suspense>
   );
 };

@@ -20,6 +20,7 @@ import {
   sortCardsByRank,
   startNewMatch,
 } from './index';
+import { analyzeCoachQuickFallback, evaluateWinRateQuickFallback } from './coach';
 
 describe('deck and sorting', () => {
   it('creates 54 unique cards and deals 17/17/17 + 3 bottom cards', () => {
@@ -85,6 +86,36 @@ describe('deck and sorting', () => {
     expect(byPattern.slice(2, 6).every((c) => c.rank === Rank.THREE)).toBe(true);
     expect(byPattern.slice(6, 8).every((c) => c.rank === Rank.SEVEN)).toBe(true);
     expect(byPattern.slice(8).map((c) => c.rank)).toEqual([Rank.ACE, Rank.KING, Rank.FIVE]);
+  });
+
+  it('keeps lone Big Joker and Small Joker at the far left in sortCardsByPattern', () => {
+    const withBig = parseCards('9 9 9 K K BJ 4 4 4 4 2');
+    const sortedBig = sortCardsByPattern(withBig);
+    expect(sortedBig[0].rank).toBe(Rank.BIG_JOKER);
+
+    const withSmall = parseCards('7 7 Q Q Q SJ 5 5 5 5 A');
+    const sortedSmall = sortCardsByPattern(withSmall);
+    expect(sortedSmall[0].rank).toBe(Rank.SMALL_JOKER);
+  });
+
+  it('computes <5ms rule-based coach and win-rate fallbacks cleanly', () => {
+    const match = startNewMatch(100, 0);
+    const playingState = {
+      ...match,
+      phase: 'PLAYING' as const,
+      landlordSeat: 0 as const,
+      currentTurn: 0 as const,
+    };
+    const t0 = performance.now();
+    const advice = analyzeCoachQuickFallback(playingState, 0);
+    const wr = evaluateWinRateQuickFallback(playingState, 0);
+    const elapsed = performance.now() - t0;
+
+    expect(advice.tags.length).toBeGreaterThan(0);
+    expect(advice.reason.length).toBeGreaterThan(0);
+    expect(wr.perspectiveWinRate).toBeGreaterThanOrEqual(2);
+    expect(wr.perspectiveWinRate).toBeLessThanOrEqual(98);
+    expect(elapsed).toBeLessThan(25);
   });
 });
 

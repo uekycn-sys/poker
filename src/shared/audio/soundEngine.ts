@@ -1,5 +1,6 @@
 class SoundEngine {
   private ctx: AudioContext | null = null;
+  private noiseBuffer: AudioBuffer | null = null;
   private enabled = true;
 
   public setEnabled(enabled: boolean): void {
@@ -18,11 +19,26 @@ class SoundEngine {
     if (!AudioCtx) return null;
     if (!this.ctx) {
       this.ctx = new AudioCtx();
+      this.noiseBuffer = null;
     }
     if (this.ctx.state === 'suspended') {
       void this.ctx.resume().catch(() => {});
     }
     return this.ctx;
+  }
+
+  private getNoiseBuffer(ctx: AudioContext): AudioBuffer {
+    if (this.noiseBuffer && this.noiseBuffer.sampleRate === ctx.sampleRate) {
+      return this.noiseBuffer;
+    }
+    const sampleCount = Math.floor(ctx.sampleRate * 0.65);
+    const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < sampleCount; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    this.noiseBuffer = buffer;
+    return buffer;
   }
 
   private playTone(
@@ -59,16 +75,11 @@ class SoundEngine {
   ): void {
     const ctx = this.getContext();
     if (!ctx) return;
-    const sampleCount = Math.floor(ctx.sampleRate * duration);
-    const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < sampleCount; i++) {
-      data[i] = Math.random() * 2 - 1;
-    }
 
     const now = ctx.currentTime + delay;
     const src = ctx.createBufferSource();
-    src.buffer = buffer;
+    src.buffer = this.getNoiseBuffer(ctx);
+    src.loop = true;
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'bandpass';

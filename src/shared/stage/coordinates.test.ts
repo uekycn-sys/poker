@@ -52,9 +52,9 @@ describe('Virtual Stage Engine coordinates & metrics', () => {
       );
       expect(forced.stageSafeInsets).toEqual({
         top: 0,
-        right: Math.round(59 / forced.scale),
+        right: Math.round(34 / forced.scale),
         bottom: 0,
-        left: Math.round(34 / forced.scale),
+        left: Math.round(59 / forced.scale),
       });
     });
 

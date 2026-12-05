@@ -194,12 +194,11 @@ body,
 
 /* Crisp Royal-Slate Translucent HUD Glass for Sunny Daytime Contrast */
 .ddz-hud-glass {
-  background: linear-gradient(180deg, rgba(20, 39, 76, 0.82) 0%, rgba(12, 25, 52, 0.9) 100%);
+  background: linear-gradient(180deg, rgba(18, 36, 70, 0.9) 0%, rgba(10, 22, 46, 0.95) 100%);
   border: 1px solid rgba(191, 219, 254, 0.38);
   box-shadow:
-    0 8px 24px rgba(15, 23, 42, 0.34),
+    0 6px 18px rgba(15, 23, 42, 0.32),
     inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  backdrop-filter: blur(10px);
 }
 
 /* Bold Stylized Callout Text ("不叫" / "叫地主" / "不要") */
@@ -295,12 +294,11 @@ body,
 
 /* Commercial HUD Glass & Borders */
 .hud-glass {
-  background: linear-gradient(180deg, rgba(10, 28, 21, 0.84) 0%, rgba(4, 15, 11, 0.9) 100%);
+  background: linear-gradient(180deg, rgba(9, 26, 20, 0.91) 0%, rgba(4, 15, 11, 0.95) 100%);
   border: 1px solid rgba(212, 175, 55, 0.34);
   box-shadow:
-    0 14px 36px rgba(0, 0, 0, 0.55),
+    0 10px 28px rgba(0, 0, 0, 0.5),
     inset 0 1px 0 rgba(253, 230, 138, 0.16);
-  backdrop-filter: blur(12px);
 }
 
 .gold-card-border {
@@ -332,6 +330,7 @@ body,
 .game-btn-gold {
   position: relative;
   overflow: hidden;
+  touch-action: manipulation;
   background: linear-gradient(180deg, #fde68a 0%, #f59e0b 52%, #d97706 100%);
   color: #1c1002;
   border: 1px solid rgba(254, 243, 199, 0.75);
@@ -339,10 +338,12 @@ body,
     0 3px 0 #92400e,
     0 8px 20px rgba(245, 158, 11, 0.38),
     inset 0 1px 0 rgba(255, 255, 255, 0.72);
-  transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.1s ease;
+  transition: transform 0.1s ease;
 }
-.game-btn-gold:hover:not(:disabled) {
-  filter: brightness(1.06);
+@media (hover: hover) {
+  .game-btn-gold:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
 }
 .game-btn-gold:active:not(:disabled) {
   transform: translateY(2px);
@@ -355,6 +356,7 @@ body,
 .game-btn-emerald {
   position: relative;
   overflow: hidden;
+  touch-action: manipulation;
   background: linear-gradient(180deg, #34d399 0%, #10b981 52%, #047857 100%);
   color: #022c22;
   border: 1px solid rgba(167, 243, 208, 0.6);
@@ -362,10 +364,12 @@ body,
     0 3px 0 #064e3b,
     0 8px 18px rgba(16, 185, 129, 0.32),
     inset 0 1px 0 rgba(255, 255, 255, 0.55);
-  transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.1s ease;
+  transition: transform 0.1s ease;
 }
-.game-btn-emerald:hover:not(:disabled) {
-  filter: brightness(1.06);
+@media (hover: hover) {
+  .game-btn-emerald:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
 }
 .game-btn-emerald:active:not(:disabled) {
   transform: translateY(2px);
@@ -375,6 +379,7 @@ body,
 .game-btn-sky {
   position: relative;
   overflow: hidden;
+  touch-action: manipulation;
   background: linear-gradient(180deg, #7dd3fc 0%, #0ea5e9 54%, #0369a1 100%);
   color: #f8fafc;
   border: 1px solid rgba(186, 230, 253, 0.55);
@@ -382,10 +387,12 @@ body,
     0 3px 0 #0c4a6e,
     0 8px 18px rgba(14, 165, 233, 0.32),
     inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.1s ease;
+  transition: transform 0.1s ease;
 }
-.game-btn-sky:hover:not(:disabled) {
-  filter: brightness(1.08);
+@media (hover: hover) {
+  .game-btn-sky:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
 }
 .game-btn-sky:active:not(:disabled) {
   transform: translateY(2px);
@@ -395,6 +402,7 @@ body,
 .game-btn-crimson {
   position: relative;
   overflow: hidden;
+  touch-action: manipulation;
   background: linear-gradient(180deg, #fb7185 0%, #e11d48 52%, #9f1239 100%);
   color: #fff1f2;
   border: 1px solid rgba(254, 205, 211, 0.55);
@@ -402,10 +410,12 @@ body,
     0 3px 0 #881337,
     0 8px 20px rgba(225, 29, 72, 0.38),
     inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.1s ease;
+  transition: transform 0.1s ease;
 }
-.game-btn-crimson:hover:not(:disabled) {
-  filter: brightness(1.07);
+@media (hover: hover) {
+  .game-btn-crimson:hover:not(:disabled) {
+    filter: brightness(1.07);
+  }
 }
 .game-btn-crimson:active:not(:disabled) {
   transform: translateY(2px);
@@ -415,6 +425,7 @@ body,
 .game-btn-slate {
   position: relative;
   overflow: hidden;
+  touch-action: manipulation;
   background: linear-gradient(180deg, #475569 0%, #334155 55%, #1e293b 100%);
   color: #f1f5f9;
   border: 1px solid rgba(148, 163, 184, 0.42);
@@ -422,10 +433,12 @@ body,
     0 3px 0 #0f172a,
     0 6px 14px rgba(0, 0, 0, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.1s ease;
+  transition: transform 0.1s ease;
 }
-.game-btn-slate:hover:not(:disabled) {
-  filter: brightness(1.1);
+@media (hover: hover) {
+  .game-btn-slate:hover:not(:disabled) {
+    filter: brightness(1.1);
+  }
 }
 .game-btn-slate:active:not(:disabled) {
   transform: translateY(2px);
@@ -504,17 +517,19 @@ body,
 
 @keyframes sirenPulse {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.8);
-    transform: scale(1);
+    transform: scale3d(1, 1, 1);
+    opacity: 0.92;
   }
   50% {
-    box-shadow: 0 0 14px 4px rgba(244, 63, 94, 0.9);
-    transform: scale(1.06);
+    transform: scale3d(1.06, 1.06, 1);
+    opacity: 1;
   }
 }
 
 .siren-pulse {
+  box-shadow: 0 0 12px 2px rgba(244, 63, 94, 0.78);
   animation: sirenPulse 1s ease-in-out infinite;
+  will-change: transform, opacity;
 }
 
 @keyframes landlordAuraSpin {
@@ -542,6 +557,20 @@ body,
 .landlord-glow-pulse {
   animation: landlordGlowPulse 2.6s ease-in-out infinite;
   will-change: transform, opacity;
+}
+
+.ios-hit-extend {
+  position: relative;
+}
+
+.ios-hit-extend::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  right: -4px;
+  bottom: -26px;
+  pointer-events: auto;
 }
 
 @keyframes landlordStarTwinkle {

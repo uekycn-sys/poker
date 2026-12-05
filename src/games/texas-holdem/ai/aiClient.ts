@@ -1,13 +1,14 @@
 import { HandState, HoldemCard } from '../engine/types';
-import { CoachAnalysis, analyzeCoachSpot } from './coach';
+import { CoachAnalysis, analyzeCoachQuickFallback, evaluateEquityQuickFallback } from './coach';
 import { AiDecision, decideAiAction } from './decision';
-import { EquityResult, calculateEquity } from './equity';
+import { EquityResult } from './equity';
 import { AiPersona } from './personas';
 import {
   createResilientWorkerClient,
   type WorkerRequestOptions,
 } from '../../../shared/workers/resilientWorker';
 import type { HoldemWorkerRequest, HoldemWorkerResponse } from './ai.worker';
+import type { HoldemCoachWorkerRequest, HoldemCoachWorkerResponse } from './coach.worker';
 
 export type HoldemAIRequestOptions = WorkerRequestOptions;
 
@@ -16,14 +17,27 @@ const workerClient = createResilientWorkerClient<HoldemWorkerRequest, HoldemWork
     new Worker(new URL('./ai.worker.ts', import.meta.url), {
       type: 'module',
     }),
+  12000,
+);
+
+const coachWorkerClient = createResilientWorkerClient<HoldemCoachWorkerRequest, HoldemCoachWorkerResponse>(
+  () =>
+    new Worker(new URL('./coach.worker.ts', import.meta.url), {
+      type: 'module',
+    }),
+  3500,
 );
 
 export function cancelHoldemAIRequests(): number {
-  return workerClient.cancelPendingRequests({ terminateBusyWorker: true });
+  return (
+    workerClient.cancelPendingRequests({ terminateBusyWorker: true }) +
+    coachWorkerClient.cancelPendingRequests({ terminateBusyWorker: false })
+  );
 }
 
 export function resetHoldemAIWorker(): void {
   workerClient.resetWorker();
+  coachWorkerClient.resetWorker();
 }
 
 export function requestAiDecision(
@@ -35,7 +49,8 @@ export function requestAiDecision(
 ): Promise<AiDecision> {
   return workerClient.call(
     (id) => ({ id, type: 'DECIDE_AI', state, seat, persona, iterations }),
-    () => decideAiAction(state, seat, persona, { iterations }),
+    // Never run heavy Monte Carlo on main thread on Worker timeout
+    () => decideAiAction(state, seat, persona, { iterations: 12 }),
     requestOptions,
   );
 }
@@ -47,10 +62,10 @@ export function requestCoachAnalysis(
   iterations = 1200,
   requestOptions?: HoldemAIRequestOptions,
 ): Promise<CoachAnalysis> {
-  return workerClient.call(
+  return coachWorkerClient.call(
     (id) => ({ id, type: 'COACH_ANALYZE', state, heroSeat, personasBySeat, iterations }),
-    () => analyzeCoachSpot(state, heroSeat, personasBySeat, iterations),
-    { supersedingKey: 'holdem-coach', ...requestOptions },
+    () => analyzeCoachQuickFallback(state, heroSeat),
+    { supersedingKey: 'holdem-coach', timeoutMs: 3500, ...requestOptions },
   );
 }
 
@@ -61,7 +76,7 @@ export function requestEquity(
   iterations = 1200,
   requestOptions?: HoldemAIRequestOptions,
 ): Promise<EquityResult> {
-  return workerClient.call(
+  return coachWorkerClient.call(
     (id) => ({
       id,
       type: 'CALC_EQUITY',
@@ -70,7 +85,7 @@ export function requestEquity(
       numOpponents,
       iterations,
     }),
-    () => calculateEquity(heroCards, boardCards, numOpponents, iterations),
-    requestOptions,
+    () => evaluateEquityQuickFallback(heroCards, boardCards),
+    { supersedingKey: 'holdem-equity', timeoutMs: 3500, ...requestOptions },
   );
 }

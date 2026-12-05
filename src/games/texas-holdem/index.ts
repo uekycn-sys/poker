@@ -1,5 +1,9 @@
+import { lazy } from 'react';
 import { GameModuleMeta } from '../types';
-import { TexasHoldemGame } from './TexasHoldemGame';
+
+const LazyTexasHoldemGame = lazy(() =>
+  import('./TexasHoldemGame').then((m) => ({ default: m.TexasHoldemGame })),
+);
 
 export const texasHoldemMeta: GameModuleMeta = {
   id: 'texas-holdem',
@@ -25,7 +29,5 @@ export const texasHoldemMeta: GameModuleMeta = {
     { id: 'quiz', label: 'Outs 盲测', view: 'quiz' },
     { id: 'replay', label: 'EV 复盘', view: 'replay' },
   ],
-  component: TexasHoldemGame,
+  component: LazyTexasHoldemGame,
 };
-
-export { TexasHoldemGame };

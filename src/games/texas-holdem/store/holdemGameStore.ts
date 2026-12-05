@@ -253,11 +253,12 @@ export const useHoldemGameStore = create<HoldemGameStoreState>((set, get) => {
   const prepareHeroTurn = async (state: HandState, myToken: number) => {
     set({ coachLoading: true });
     try {
+      const trials = useHoldemProfileStore.getState().hudEnabled ? 1200 : 500;
       const analysis = await requestCoachAnalysis(
         state,
         0,
         AI_PERSONAS_BY_SEAT,
-        1200,
+        trials,
       );
       if (turnToken !== myToken) return;
 

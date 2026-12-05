@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { createDebouncedJsonStorage } from '../../../shared/utils/debouncedStorage';
 import { AIDifficulty, Card, GameState, MatchSettlement, MoveRecord, Seat } from '../engine';
 
 export interface SavedMatchRecord {
@@ -35,6 +36,7 @@ interface DoudizhuProfileState {
     initialHands?: [Card[], Card[], Card[]],
   ) => void;
   toggleSortMode: () => void;
+  setSortMode: (mode: SortMode) => void;
   setCardCounterMode: (mode: CardCounterMode) => void;
   setDifficulty: (difficulty: AIDifficulty) => void;
   setBaseScore: (baseScore: number) => void;
@@ -81,7 +83,7 @@ export const useDoudizhuProfileStore = create<DoudizhuProfileState>()(
       landlordWins: legacy.landlordWins ?? 0,
       springCount: legacy.springCount ?? 0,
       antiSpringCount: legacy.antiSpringCount ?? 0,
-      sortMode: legacy.sortMode ?? 'rank',
+      sortMode: 'rank',
       cardCounterMode: legacy.cardCounterMode ?? 'assist',
       difficulty: legacy.difficulty ?? 'intermediate',
       baseScore: legacy.baseScore ?? 100,
@@ -121,6 +123,8 @@ export const useDoudizhuProfileStore = create<DoudizhuProfileState>()(
       toggleSortMode: () =>
         set((prev) => ({ sortMode: prev.sortMode === 'rank' ? 'pattern' : 'rank' })),
 
+      setSortMode: (sortMode) => set({ sortMode }),
+
       setCardCounterMode: (cardCounterMode) => set({ cardCounterMode }),
 
       setDifficulty: (difficulty) => set({ difficulty }),
@@ -136,6 +140,11 @@ export const useDoudizhuProfileStore = create<DoudizhuProfileState>()(
     }),
     {
       name: STORAGE_KEY,
+      storage: createDebouncedJsonStorage(),
+      partialize: (state) => {
+        const { sortMode: _sortMode, ...persisted } = state;
+        return persisted;
+      },
     },
   ),
 );

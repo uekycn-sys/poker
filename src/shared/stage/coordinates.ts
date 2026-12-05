@@ -88,10 +88,12 @@ export function computeStageMetrics(input: ComputeStageMetricsInput): StageMetri
 
   const stageSafeInsets: SafeAreaInsets = rotated
     ? {
-        top: Math.round(safeInsets.left / scale),
-        right: Math.round(safeInsets.top / scale),
-        bottom: Math.round(safeInsets.right / scale),
-        left: Math.round(safeInsets.bottom / scale),
+        // Stage is rotated 90deg clockwise: stage-left -> device top, stage-top -> device right,
+        // stage-right -> device bottom, stage-bottom -> device left.
+        top: Math.round(safeInsets.right / scale),
+        right: Math.round(safeInsets.bottom / scale),
+        bottom: Math.round(safeInsets.left / scale),
+        left: Math.round(safeInsets.top / scale),
       }
     : {
         top: Math.round(safeInsets.top / scale),

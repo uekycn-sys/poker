@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import {
   BankruptcyAidModal,
   LandscapeHintOverlay,
-  StageDebugOverlay,
   StageProvider,
   soundEngine,
   speechEngine,
@@ -10,6 +9,19 @@ import {
 } from './shared';
 import { GameLaunchOptions, getGameById } from './games';
 import { Lobby } from './pages/Lobby';
+
+const LazyStageDebugOverlay = lazy(() =>
+  import('./shared/stage/StageDebugOverlay').then((m) => ({ default: m.StageDebugOverlay })),
+);
+
+function isDebugLayoutActive(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return new URLSearchParams(window.location.search).get('debug') === 'layout';
+  } catch {
+    return false;
+  }
+}
 
 function parseHashGameId(): string | null {
   if (typeof window === 'undefined') return null;
@@ -67,18 +79,31 @@ export function App() {
   const activeGame = getGameById(activeGameId);
   const ActiveComponent =
     activeGame && activeGame.status === 'available' ? activeGame.component : undefined;
+  const showDebugOverlay = isDebugLayoutActive();
 
   return (
     <StageProvider>
       <div id="app-stage">
         {ActiveComponent ? (
-          <ActiveComponent onExitToLobby={handleExitToLobby} launchOptions={launchOptions} />
+          <Suspense
+            fallback={
+              <div className="casino-room-bg fixed inset-0 flex items-center justify-center text-sm font-bold text-amber-200/80">
+                正在加载游戏模块…
+              </div>
+            }
+          >
+            <ActiveComponent onExitToLobby={handleExitToLobby} launchOptions={launchOptions} />
+          </Suspense>
         ) : (
           <Lobby onLaunchGame={handleLaunchGame} />
         )}
         <BankruptcyAidModal />
         <LandscapeHintOverlay />
-        <StageDebugOverlay />
+        {showDebugOverlay && (
+          <Suspense fallback={null}>
+            <LazyStageDebugOverlay />
+          </Suspense>
+        )}
       </div>
     </StageProvider>
   );

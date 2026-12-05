@@ -1,10 +1,23 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { GameEntryProps } from '../types';
-import { HoldemHub } from './components/HoldemHub';
-import { HoldemReplayScreen } from './components/HandReviewModal';
-import { HoldemTable } from './components/HoldemTable';
 import { useHoldemGameStore } from './store/holdemGameStore';
 import { useHoldemProfileStore } from './store/holdemProfileStore';
+
+const HoldemHub = lazy(() =>
+  import('./components/HoldemHub').then((m) => ({ default: m.HoldemHub })),
+);
+const HoldemTable = lazy(() =>
+  import('./components/HoldemTable').then((m) => ({ default: m.HoldemTable })),
+);
+const HoldemReplayScreen = lazy(() =>
+  import('./components/HandReviewModal').then((m) => ({ default: m.HoldemReplayScreen })),
+);
+
+const ScreenFallback = (
+  <div className="casino-room-bg fixed inset-0 flex items-center justify-center text-sm font-bold text-amber-200/80">
+    正在进入牌桌…
+  </div>
+);
 
 export const TexasHoldemGame: React.FC<GameEntryProps> = ({
   onExitToLobby,
@@ -51,7 +64,7 @@ export const TexasHoldemGame: React.FC<GameEntryProps> = ({
   ]);
 
   return (
-    <>
+    <Suspense fallback={ScreenFallback}>
       {screen === 'hub' && <HoldemHub onExitToLobby={onExitToLobby} />}
       {screen === 'table' && <HoldemTable onExitToLobby={onExitToLobby} />}
       {screen === 'replay' && (
@@ -63,6 +76,6 @@ export const TexasHoldemGame: React.FC<GameEntryProps> = ({
           onBack={openHub}
         />
       )}
-    </>
+    </Suspense>
   );
 };

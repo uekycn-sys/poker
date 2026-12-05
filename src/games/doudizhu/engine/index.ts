@@ -12,3 +12,4 @@ export * from './puzzles';
 export * from './douzeroModel';
 export * from './douzeroEncoder';
 export * from './douzeroRegistry';
+export * from './neuralSearch';

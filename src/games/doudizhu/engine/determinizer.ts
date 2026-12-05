@@ -1,6 +1,12 @@
 import { Card, GameState, Rank, Seat } from './types';
 import { createDeck, sortCardsByRank } from './deck';
-import { computeExternalRemainingCounts, ExternalCardCounts } from './cardCounter';
+import {
+  computeExternalRemainingCounts,
+  ExternalCardCounts,
+  getExternalBombRanks,
+  hasExternalRocket,
+} from './cardCounter';
+import { nextSeat } from './gameLoop';
 
 export type SeatRankWeights = [Record<Rank, number>, Record<Rank, number>, Record<Rank, number>];
 
@@ -374,4 +380,198 @@ export function sampleDeterminizedHands(
   }
 
   return samples;
+}
+
+function pickWeightedOpponent(
+  eligible: Seat[],
+  hands: [Card[], Card[], Card[]],
+  doubleChoices: GameState['doubleChoices'],
+  rng: () => number,
+): Seat {
+  let sumW = 0;
+  const weights = eligible.map((o) => {
+    const w = (doubleChoices[o] ?? 1) * hands[o].length;
+    sumW += w;
+    return w;
+  });
+  let pick = rng() * Math.max(1e-9, sumW);
+  for (let k = 0; k < eligible.length; k++) {
+    pick -= weights[k];
+    if (pick <= 0) return eligible[k];
+  }
+  return eligible[0];
+}
+
+function swapCardsBetweenSeats(
+  hands: [Card[], Card[], Card[]],
+  fromSeat: Seat,
+  toSeat: Seat,
+  cardsToMove: Card[],
+  swapBackPredicate: (card: Card, toHand: Card[]) => boolean,
+): boolean {
+  if (cardsToMove.length === 0) return false;
+  const toHand = hands[toSeat];
+  const swapBack = toHand.filter((c) => swapBackPredicate(c, toHand)).slice(0, cardsToMove.length);
+  if (swapBack.length !== cardsToMove.length) return false;
+
+  const moveIds = new Set(cardsToMove.map((c) => c.id));
+  const backIds = new Set(swapBack.map((c) => c.id));
+  hands[fromSeat] = sortCardsByRank([
+    ...hands[fromSeat].filter((c) => !moveIds.has(c.id)),
+    ...swapBack,
+  ]);
+  hands[toSeat] = sortCardsByRank([
+    ...hands[toSeat].filter((c) => !backIds.has(c.id)),
+    ...cardsToMove,
+  ]);
+  return true;
+}
+
+/**
+ * Apply Bayesian survival-adjusted late-game bomb and rocket clustering to sampled worlds.
+ * Strictly zero-peeking: relies solely on public card counts, moveHistory, and doubleChoices.
+ */
+export function applyLateGameBombBeliefClustering(
+  state: GameState,
+  observerSeat: Seat,
+  samples: Array<[Card[], Card[], Card[]]>,
+  rng: () => number = Math.random,
+): Array<[Card[], Card[], Card[]]> {
+  const landlord = state.landlordSeat;
+  if (landlord === null || samples.length === 0) return samples;
+
+  const opps: Seat[] =
+    observerSeat === landlord
+      ? [nextSeat(landlord), nextSeat(nextSeat(landlord))]
+      : [landlord];
+  const unknownOpps = opps.filter(
+    (s) => s !== observerSeat && !state.mingpaiSeats.includes(s),
+  );
+  const totalRemaining =
+    state.hands[0].length + state.hands[1].length + state.hands[2].length;
+  const playedCount = 54 - totalRemaining;
+  if (unknownOpps.length !== 2 || playedCount < 20) {
+    return samples;
+  }
+
+  const ext = computeExternalRemainingCounts(state.hands[observerSeat], state.moveHistory);
+  const bombRanks = getExternalBombRanks(ext);
+  const extRocket = hasExternalRocket(ext);
+  if (bombRanks.length === 0 && !extRocket) {
+    return samples;
+  }
+
+  const anyOppDoubled = unknownOpps.some((o) => (state.doubleChoices[o] ?? 1) >= 2);
+  const lateFactor = Math.min(1, (playedCount - 18) / 18);
+
+  // Cluster intact 4-of-a-kind bombs according to survival-adjusted posterior share
+  if (bombRanks.length > 0) {
+    const targetBombShare = Math.min(0.55, 0.14 + 0.14 * lateFactor + (anyOppDoubled ? 0.22 : 0));
+    const targetBombWorlds = Math.round(samples.length * targetBombShare);
+    const hasIntactOppBomb = (h: [Card[], Card[], Card[]]) =>
+      unknownOpps.some((o) =>
+        bombRanks.some((r) => h[o].filter((c) => c.rank === r).length === 4),
+      );
+
+    let existingBombs = 0;
+    for (const h of samples) {
+      if (hasIntactOppBomb(h)) existingBombs++;
+    }
+
+    for (let i = 0; i < samples.length && existingBombs < targetBombWorlds; i++) {
+      const h = samples[i];
+      if (hasIntactOppBomb(h)) continue;
+      const r = bombRanks[i % bombRanks.length];
+      const eligible = unknownOpps.filter((o) => h[o].length >= 4);
+      if (eligible.length === 0) continue;
+
+      const targetSeat = pickWeightedOpponent(eligible, h, state.doubleChoices, rng);
+      const otherSeat = unknownOpps.find((o) => o !== targetSeat);
+      if (otherSeat === undefined) continue;
+
+      const toMove = h[otherSeat].filter((c) => c.rank === r);
+      if (
+        swapCardsBetweenSeats(
+          h,
+          otherSeat,
+          targetSeat,
+          toMove,
+          (c) => c.rank !== r && c.rank < Rank.SMALL_JOKER,
+        ) ||
+        swapCardsBetweenSeats(h, otherSeat, targetSeat, toMove, (c) => c.rank !== r)
+      ) {
+        existingBombs++;
+      }
+    }
+  }
+
+  // Symmetrically cluster unplayed Rocket (SJ + BJ) when both jokers remain outside
+  if (extRocket) {
+    const targetRocketShare = Math.min(
+      0.48,
+      0.12 + 0.12 * lateFactor + (anyOppDoubled ? 0.2 : 0),
+    );
+    const targetRocketWorlds = Math.round(samples.length * targetRocketShare);
+    const hasIntactOppRocket = (h: [Card[], Card[], Card[]]) =>
+      unknownOpps.some(
+        (o) =>
+          h[o].some((c) => c.rank === Rank.SMALL_JOKER) &&
+          h[o].some((c) => c.rank === Rank.BIG_JOKER),
+      );
+
+    let existingRockets = 0;
+    for (const h of samples) {
+      if (hasIntactOppRocket(h)) existingRockets++;
+    }
+
+    for (let i = 0; i < samples.length && existingRockets < targetRocketWorlds; i++) {
+      const h = samples[i];
+      if (hasIntactOppRocket(h)) continue;
+      const eligible = unknownOpps.filter((o) => h[o].length >= 2);
+      if (eligible.length === 0) continue;
+
+      const targetSeat = pickWeightedOpponent(eligible, h, state.doubleChoices, rng);
+      const otherSeat = unknownOpps.find((o) => o !== targetSeat);
+      if (otherSeat === undefined) continue;
+
+      const toMove = h[otherSeat].filter(
+        (c) => c.rank === Rank.SMALL_JOKER || c.rank === Rank.BIG_JOKER,
+      );
+      if (
+        swapCardsBetweenSeats(
+          h,
+          otherSeat,
+          targetSeat,
+          toMove,
+          (c, toHand) =>
+            c.rank < Rank.SMALL_JOKER && toHand.filter((x) => x.rank === c.rank).length < 4,
+        ) ||
+        swapCardsBetweenSeats(
+          h,
+          otherSeat,
+          targetSeat,
+          toMove,
+          (c) => c.rank < Rank.SMALL_JOKER,
+        )
+      ) {
+        existingRockets++;
+      }
+    }
+  }
+
+  return samples;
+}
+
+/**
+ * Sample belief-calibrated plausible 3-hand worlds combining public move/bid/double
+ * inference with Bayesian late-game bomb/rocket survival clustering.
+ */
+export function sampleBeliefHands(
+  state: GameState,
+  observerSeat: Seat,
+  sampleCount: number,
+  rng: () => number = Math.random,
+): Array<[Card[], Card[], Card[]]> {
+  const baseSamples = sampleDeterminizedHands(state, observerSeat, sampleCount, rng);
+  return applyLateGameBombBeliefClustering(state, observerSeat, baseSamples, rng);
 }

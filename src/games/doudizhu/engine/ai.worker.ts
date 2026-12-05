@@ -9,12 +9,60 @@ import {
   evaluateWinRate,
 } from './coach';
 import { getDouZeroRole } from './douzeroEncoder';
+import type { DouZeroRole } from './douzeroModel';
 import {
   NeuralWarmupStatus,
   configureDouZeroBaseUrl,
   ensureDouZeroModel,
+  getLoadedDouZeroModel,
+  isDouZeroReady,
   warmupDouZeroModels,
 } from './douzeroRegistry';
+
+function waitBounded<T>(promise: Promise<T>, maxWaitMs: number): Promise<T | null> {
+  return new Promise((resolve) => {
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        resolve(null);
+      }
+    }, maxWaitMs);
+    promise.then(
+      (val) => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          resolve(val);
+        }
+      },
+      () => {
+        if (!settled) {
+          settled = true;
+          clearTimeout(timer);
+          resolve(null);
+        }
+      },
+    );
+  });
+}
+
+async function prepareRoleModelNonBlocking(
+  role: DouZeroRole,
+  baseUrl?: string,
+  maxWaitMs = 2000,
+): Promise<void> {
+  if (baseUrl) configureDouZeroBaseUrl(baseUrl);
+  if (!isDouZeroReady()) {
+    void warmupDouZeroModels(baseUrl);
+  }
+  if (getLoadedDouZeroModel(role)) return;
+  if (maxWaitMs <= 0) {
+    void ensureDouZeroModel(role, baseUrl);
+    return;
+  }
+  await waitBounded(ensureDouZeroModel(role, baseUrl), maxWaitMs);
+}
 
 export type AIWorkerRequest =
   | { id: number; type: 'WARMUP'; modelBaseUrl: string }
@@ -50,7 +98,8 @@ self.onmessage = async (event: MessageEvent<AIWorkerRequest>) => {
       }
       case 'CHOOSE_MOVE': {
         if (req.state.landlordSeat !== null) {
-          await ensureDouZeroModel(getDouZeroRole(req.seat, req.state.landlordSeat), req.modelBaseUrl);
+          const role = getDouZeroRole(req.seat, req.state.landlordSeat);
+          await prepareRoleModelNonBlocking(role, req.modelBaseUrl, 2000);
         }
         const result = chooseBestMove(req.state, req.seat, req.difficulty, Math.random, req.options);
         self.postMessage({ id: req.id, type: req.type, result } satisfies AIWorkerResponse);
@@ -58,7 +107,7 @@ self.onmessage = async (event: MessageEvent<AIWorkerRequest>) => {
       }
       case 'DECIDE_BID': {
         if (req.difficulty !== 'casual') {
-          await ensureDouZeroModel('landlord', req.modelBaseUrl);
+          await prepareRoleModelNonBlocking('landlord', req.modelBaseUrl, 1800);
         }
         const result = decideBidAction(req.state, req.seat, req.difficulty);
         self.postMessage({ id: req.id, type: req.type, result } satisfies AIWorkerResponse);
@@ -66,7 +115,7 @@ self.onmessage = async (event: MessageEvent<AIWorkerRequest>) => {
       }
       case 'DECIDE_DOUBLE': {
         if (req.difficulty !== 'casual' && req.state.landlordSeat === req.seat) {
-          await ensureDouZeroModel('landlord', req.modelBaseUrl);
+          await prepareRoleModelNonBlocking('landlord', req.modelBaseUrl, 1500);
         }
         const result = decideDoubleChoice(req.state, req.seat, req.difficulty);
         self.postMessage({ id: req.id, type: req.type, result } satisfies AIWorkerResponse);
@@ -74,9 +123,10 @@ self.onmessage = async (event: MessageEvent<AIWorkerRequest>) => {
       }
       case 'EVALUATE_WIN_RATE': {
         if (req.state.phase === 'PLAYING' && req.state.landlordSeat !== null) {
-          await ensureDouZeroModel(
+          await prepareRoleModelNonBlocking(
             getDouZeroRole(req.state.currentTurn, req.state.landlordSeat),
             req.modelBaseUrl,
+            0,
           );
         }
         const result = evaluateWinRate(req.state, req.perspectiveSeat);
@@ -85,13 +135,11 @@ self.onmessage = async (event: MessageEvent<AIWorkerRequest>) => {
       }
       case 'COACH_ANALYZE': {
         if (req.state.landlordSeat !== null) {
-          await Promise.all([
-            ensureDouZeroModel(getDouZeroRole(req.seat, req.state.landlordSeat), req.modelBaseUrl),
-            ensureDouZeroModel(
-              getDouZeroRole(req.state.currentTurn, req.state.landlordSeat),
-              req.modelBaseUrl,
-            ),
-          ]);
+          await prepareRoleModelNonBlocking(
+            getDouZeroRole(req.seat, req.state.landlordSeat),
+            req.modelBaseUrl,
+            0,
+          );
         }
         const result = analyzeCoachRecommendation(req.state, req.seat);
         self.postMessage({ id: req.id, type: req.type, result } satisfies AIWorkerResponse);
@@ -99,9 +147,10 @@ self.onmessage = async (event: MessageEvent<AIWorkerRequest>) => {
       }
       case 'ANALYZE_BLUNDERS': {
         if (req.state.landlordSeat !== null) {
-          await ensureDouZeroModel(
+          await prepareRoleModelNonBlocking(
             getDouZeroRole(req.targetSeat, req.state.landlordSeat),
             req.modelBaseUrl,
+            3000,
           );
         }
         const result = analyzeMatchBlunders(req.state, req.targetSeat, req.maxBlunders);

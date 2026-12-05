@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { createDebouncedJsonStorage } from '../../../shared/utils/debouncedStorage';
 import { HandReviewReport } from '../ai/coach';
 import { BettingStreet, HandState, StreetSnapshot } from '../engine/types';
 
@@ -75,6 +76,7 @@ export const useHoldemProfileStore = create<HoldemProfileState>()(
     }),
     {
       name: STORAGE_KEY,
+      storage: createDebouncedJsonStorage(),
     },
   ),
 );

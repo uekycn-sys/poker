@@ -17,7 +17,9 @@ import { PlayingCard } from '../../../shared/cards/PlayingCard';
 import { ChipBalancePill, ChipStack, FullscreenButton } from '../../../shared/components';
 import { TableEffects } from '../../../shared/effects/TableEffects';
 import { isTextInputFocused } from '../../../shared/hooks/keyboard';
-import { GameStageShell, StagePortal } from '../../../shared/stage';
+import { GameStageShell, StagePortal, useStage } from '../../../shared/stage';
+import { bindInstantPress } from '../../../shared/utils/instantPress';
+import { APP_VERSION } from '../../../shared/version';
 import { usePlayerStore } from '../../../shared/store/playerStore';
 import { AI_PERSONAS_BY_SEAT } from '../ai/personas';
 import { calculateSidePots } from '../engine/sidePots';
@@ -57,6 +59,19 @@ const STREET_TITLES: Record<string, string> = {
 };
 
 export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
+  const { scale } = useStage();
+  const minTopStage = Math.max(18, Math.ceil(30 / Math.max(0.25, scale)));
+  const [tapDebug, setTapDebug] = useState<{ count: number; label: string } | null>(null);
+  const [pressedBtn, setPressedBtn] = useState<string | null>(null);
+
+  const recordTap = (label: string) => {
+    setTapDebug((prev) => ({ count: (prev?.count ?? 0) + 1, label }));
+    setPressedBtn(label);
+    setTimeout(() => {
+      setPressedBtn((cur) => (cur === label ? null : cur));
+    }, 200);
+  };
+
   const chips = usePlayerStore((s) => s.chips);
   const lastChipDelta = usePlayerStore((s) => s.lastChipDelta);
   const humanAvatarId = usePlayerStore((s) => s.avatarId);
@@ -162,27 +177,32 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
           )}
         </AnimatePresence>
 
-        {/* Top Floating Casino HUD Bar (50px) */}
+        {/* Top Floating Casino HUD Bar (dynamically guarantees top >= 28px CSS on all scales) */}
         <header
           style={{
-            paddingLeft: 'max(12px, min(var(--stage-safe-left, 0px), 44px))',
-            paddingRight: 'max(12px, min(var(--stage-safe-right, 0px), 44px))',
+            paddingLeft: 'max(14px, min(var(--stage-safe-left, 0px), 110px))',
+            paddingRight: 'max(18px, min(var(--stage-safe-right, 0px), 110px))',
+            paddingTop: `max(${minTopStage}px, var(--stage-safe-top, 0px))`,
           }}
-          className="relative z-30 flex h-[50px] w-full shrink-0 items-center justify-between gap-2 pt-1.5"
+          className="relative z-40 flex w-full shrink-0 items-center justify-between gap-3"
         >
-        <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
+        <div className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
           <button
             type="button"
-            onClick={openHub}
-            className="hud-glass inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3 text-base font-black text-amber-100 hover:border-amber-300/60 cursor-pointer"
+            {...bindInstantPress(openHub, () => recordTap('专区'))}
+            className={`ios-hit-extend hud-glass inline-flex min-h-[50px] touch-manipulation select-none items-center gap-1.5 rounded-xl px-3.5 text-base font-black text-amber-100 transition-colors active:scale-95 hover:border-amber-300/60 cursor-pointer ${
+              pressedBtn === '专区' ? 'ring-2 ring-amber-300/90 scale-95' : ''
+            }`}
           >
             <ArrowLeft className="h-4.5 w-4.5" />
             <span>专区</span>
           </button>
           <button
             type="button"
-            onClick={onExitToLobby}
-            className="hud-glass inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3 text-base font-black text-emerald-100 hover:border-amber-300/60 cursor-pointer"
+            {...bindInstantPress(onExitToLobby, () => recordTap('大厅'))}
+            className={`ios-hit-extend hud-glass inline-flex min-h-[50px] touch-manipulation select-none items-center gap-1.5 rounded-xl px-3.5 text-base font-black text-emerald-100 transition-colors active:scale-95 hover:border-amber-300/60 cursor-pointer ${
+              pressedBtn === '大厅' ? 'ring-2 ring-amber-300/90 scale-95' : ''
+            }`}
           >
             <Home className="h-4.5 w-4.5" />
             <span>大厅</span>
@@ -203,17 +223,17 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
+        <div className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
           <ChipBalancePill chips={chips} lastDelta={lastChipDelta} compact />
 
           <button
             type="button"
-            onClick={toggleDisplayInBb}
-            className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl border px-3 text-base font-black transition cursor-pointer ${
+            {...bindInstantPress(toggleDisplayInBb, () => recordTap('筹码'))}
+            className={`ios-hit-extend inline-flex min-h-[50px] shrink-0 touch-manipulation select-none items-center gap-1.5 rounded-xl border px-3 text-base font-black transition-colors active:scale-95 cursor-pointer ${
               displayInBb
                 ? 'border-amber-300/75 bg-amber-400/25 text-amber-200 shadow'
                 : 'hud-glass text-amber-100 hover:border-amber-300/50'
-            }`}
+            } ${pressedBtn === '筹码' ? 'ring-2 ring-amber-300/90 scale-95' : ''}`}
             aria-label="切换筹码或 BB 显示"
             title="一键切换筹码数值 / 大盲倍数 (BB) 显示"
           >
@@ -223,16 +243,19 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
 
           <button
             type="button"
-            onClick={() => {
-              toggleHud();
-              setToolsOpen(false);
-            }}
+            {...bindInstantPress(
+              () => {
+                toggleHud();
+                setToolsOpen(false);
+              },
+              () => recordTap('GTO教练'),
+            )}
             aria-expanded={hudEnabled}
-            className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-base font-black transition cursor-pointer ${
+            className={`ios-hit-extend inline-flex min-h-[50px] shrink-0 touch-manipulation select-none items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 text-base font-black transition-colors active:scale-95 cursor-pointer ${
               hudEnabled
                 ? 'game-btn-gold'
                 : 'hud-glass text-amber-100 hover:border-amber-300/50'
-            }`}
+            } ${pressedBtn === 'GTO教练' ? 'ring-2 ring-amber-300/90 scale-95' : ''}`}
           >
             <BrainCircuit className="h-4.5 w-4.5" />
             <span>GTO 教练</span>
@@ -240,13 +263,13 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
 
           <button
             type="button"
-            onClick={() => setToolsOpen((p) => !p)}
+            {...bindInstantPress(() => setToolsOpen((p) => !p), () => recordTap('工具'))}
             aria-expanded={toolsOpen}
-            className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 text-base font-black transition cursor-pointer ${
+            className={`ios-hit-extend inline-flex min-h-[50px] shrink-0 touch-manipulation select-none items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 text-base font-black transition-colors active:scale-95 cursor-pointer ${
               toolsOpen
                 ? 'game-btn-gold'
                 : 'hud-glass text-amber-100 hover:border-amber-300/50'
-            }`}
+            } ${pressedBtn === '工具' ? 'ring-2 ring-amber-300/90 scale-95' : ''}`}
           >
             <SlidersHorizontal className="h-4.5 w-4.5 text-amber-300" />
             <span>工具</span>
@@ -261,13 +284,23 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="hud-glass absolute right-3 top-[54px] z-40 w-[290px] space-y-3 rounded-2xl p-4 shadow-2xl"
+            style={{
+              right: 'max(18px, min(var(--stage-safe-right, 0px), 110px))',
+              top: minTopStage + 56,
+            }}
+            className="hud-glass absolute z-45 w-[290px] space-y-3 rounded-2xl p-4 shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-white/10 pb-2">
-              <span className="text-base font-black text-amber-200">牌桌工具与盲测</span>
+              <span className="text-base font-black text-amber-200">
+                牌桌工具与盲测
+                <span className="ml-2 font-mono text-[10px] text-emerald-200/70">
+                  {APP_VERSION}
+                  {tapDebug ? ` · #${tapDebug.count}` : ''}
+                </span>
+              </span>
               <button
                 type="button"
-                onClick={() => setToolsOpen(false)}
+                {...bindInstantPress(() => setToolsOpen(false), () => recordTap('关闭工具'))}
                 aria-label="关闭工具栏"
                 className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-amber-100 hover:bg-white/20 cursor-pointer"
               >
@@ -335,7 +368,7 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
         {/* Stadium Table Container */}
         <div className="relative flex min-h-0 w-full flex-1 items-center justify-center">
           {/* Multi-Layer 3D Walnut -> Leather Armrest -> Brushed Brass -> Emerald Speed Cloth */}
-          <div className="holdem-rail-outer absolute inset-x-[176px] top-[44px] bottom-[62px] rounded-[999px] p-[5px]">
+          <div className="holdem-rail-outer absolute inset-x-[176px] top-[30px] bottom-[54px] rounded-[999px] p-[5px]">
             <div className="holdem-leather-rail relative h-full w-full rounded-[999px] p-[10px]">
               {/* Stitched Leather Inner Seam */}
               <div className="pointer-events-none absolute inset-[4px] rounded-[999px] border border-dashed border-amber-200/15" />
@@ -543,6 +576,14 @@ export const HoldemTable: React.FC<HoldemTableProps> = ({ onExitToLobby }) => {
       )}
 
       <TableEffects fx={tableFx} onComplete={clearTableFx} />
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1.5 left-1/2 z-20 -translate-x-1/2 select-none font-mono text-[10px] font-bold text-white/50"
+      >
+        {APP_VERSION}
+        {tapDebug ? ` · ${tapDebug.label}#${tapDebug.count}` : ''}
+      </div>
     </GameStageShell>
   );
 };

@@ -19,7 +19,7 @@ interface PlayerSeatProps {
   difficultyLabel?: string;
 }
 
-export const PlayerSeat: React.FC<PlayerSeatProps> = ({
+export const PlayerSeat: React.FC<PlayerSeatProps> = React.memo(({
   name,
   align,
   role,
@@ -55,7 +55,7 @@ export const PlayerSeat: React.FC<PlayerSeatProps> = ({
         }`}
       >
         <div
-          className={`flex flex-col items-center gap-0.5 rounded-lg border px-2.5 py-1 backdrop-blur-md transition-all shadow-lg ${
+          className={`flex flex-col items-center gap-0.5 rounded-lg border px-2.5 py-1 transition-colors shadow-lg ${
             isLandlord
               ? 'border-amber-300/85 bg-amber-950/88 shadow-[0_4px_16px_rgba(251,191,36,0.4)]'
               : isCurrentTurn
@@ -92,7 +92,7 @@ export const PlayerSeat: React.FC<PlayerSeatProps> = ({
       {/* Mingpai Open Hand Docked In Upper Open Area Beside Opponent */}
       {isMingpai && mingpaiSorted.length > 0 && (
         <div
-          className={`pointer-events-none absolute top-[2%] z-26 flex max-w-[152px] flex-wrap gap-y-1 rounded-xl border border-sky-200/35 bg-slate-950/72 px-1.5 py-1 backdrop-blur-md shadow-xl ${
+          className={`pointer-events-none absolute top-[2%] z-26 flex max-w-[152px] flex-wrap gap-y-1 rounded-xl border border-sky-200/35 bg-slate-950/88 px-1.5 py-1 shadow-xl ${
             isLeft ? 'left-[29.5%] justify-start' : 'right-[29.5%] justify-end'
           }`}
         >
@@ -168,4 +168,4 @@ export const PlayerSeat: React.FC<PlayerSeatProps> = ({
       </AnimatePresence>
     </>
   );
-};
+});

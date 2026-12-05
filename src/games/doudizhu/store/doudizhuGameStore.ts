@@ -138,6 +138,7 @@ interface DoudizhuGameStoreState {
   autoPlay: boolean;
   activeFx: TableFxEvent | null;
   liveWinRate: WinRateEvaluation;
+  toolsPanelOpen: boolean;
   coachPanelOpen: boolean;
   coachAdvice: CoachAdvice | null;
   coachLoading: boolean;
@@ -164,6 +165,7 @@ interface DoudizhuGameStoreState {
   humanPlaySelected: () => void;
   humanPass: () => void;
   tickTurnTimer: () => void;
+  setToolsPanelOpen: (open: boolean) => void;
   toggleCoachPanel: () => void;
   requestLiveCoach: () => void;
   selectCoachCards: () => void;
@@ -373,7 +375,7 @@ export const useDoudizhuGameStore = create<DoudizhuGameStoreState>((set, get) =>
       turnSecondsLeft: nextState.phase === 'PLAYING' ? PLAY_TURN_SECONDS : BID_TURN_SECONDS,
     });
 
-    if (nextState.phase === 'PLAYING' || nextState.phase === 'FINISHED') {
+    if (get().toolsPanelOpen && (nextState.phase === 'PLAYING' || nextState.phase === 'FINISHED')) {
       void refreshWinRate(nextState, token);
     }
     maybeTriggerBlindQuiz(nextState);
@@ -399,6 +401,7 @@ export const useDoudizhuGameStore = create<DoudizhuGameStoreState>((set, get) =>
     autoPlay: false,
     activeFx: null,
     liveWinRate: DEFAULT_WIN_RATE,
+    toolsPanelOpen: false,
     coachPanelOpen: false,
     coachAdvice: null,
     coachLoading: false,
@@ -410,6 +413,7 @@ export const useDoudizhuGameStore = create<DoudizhuGameStoreState>((set, get) =>
     startMatch: (difficultyOverride, baseScoreOverride) => {
       const ddProfile = useDoudizhuProfileStore.getState();
       const player = usePlayerStore.getState();
+      if (ddProfile.sortMode !== 'rank') ddProfile.setSortMode('rank');
       if (difficultyOverride) ddProfile.setDifficulty(difficultyOverride);
       if (baseScoreOverride) ddProfile.setBaseScore(baseScoreOverride);
       const baseScore = baseScoreOverride ?? ddProfile.baseScore;
@@ -442,6 +446,7 @@ export const useDoudizhuGameStore = create<DoudizhuGameStoreState>((set, get) =>
         autoPlay: false,
         activeFx: null,
         liveWinRate: DEFAULT_WIN_RATE,
+        toolsPanelOpen: false,
         coachAdvice: null,
         coachLoading: false,
         turnSecondsLeft: BID_TURN_SECONDS,
@@ -489,6 +494,7 @@ export const useDoudizhuGameStore = create<DoudizhuGameStoreState>((set, get) =>
         autoPlay: false,
         activeFx: null,
         liveWinRate: DEFAULT_WIN_RATE,
+        toolsPanelOpen: false,
         coachPanelOpen: false,
         coachAdvice: null,
         coachLoading: false,
@@ -497,8 +503,6 @@ export const useDoudizhuGameStore = create<DoudizhuGameStoreState>((set, get) =>
         activeBlindQuiz: null,
         blindQuizFeedback: null,
       });
-
-      void refreshWinRate(puzzleState, token);
     },
 
     resetActivePuzzle: () => {
@@ -617,6 +621,7 @@ export const useDoudizhuGameStore = create<DoudizhuGameStoreState>((set, get) =>
         autoPlay: false,
         activeFx: null,
         liveWinRate: DEFAULT_WIN_RATE,
+        toolsPanelOpen: false,
         coachPanelOpen: false,
         coachAdvice: null,
         coachLoading: false,
@@ -626,7 +631,6 @@ export const useDoudizhuGameStore = create<DoudizhuGameStoreState>((set, get) =>
         blindQuizFeedback: null,
       });
 
-      void refreshWinRate(reconstructed, token);
       get().runAITurnIfNeeded();
     },
 
@@ -891,10 +895,25 @@ export const useDoudizhuGameStore = create<DoudizhuGameStoreState>((set, get) =>
       }
     },
 
+    setToolsPanelOpen: (open) => {
+      set({ toolsPanelOpen: open });
+      if (open) {
+        const { gameState, sessionToken } = get();
+        if (gameState.phase === 'PLAYING' || gameState.phase === 'FINISHED') {
+          void refreshWinRate(gameState, sessionToken);
+        }
+      }
+    },
+
     toggleCoachPanel: () => {
       const open = !get().coachPanelOpen;
       set({ coachPanelOpen: open });
-      if (open && get().gameState.phase === 'PLAYING' && get().gameState.currentTurn === 0) {
+      if (
+        open &&
+        get().coachAdvice === null &&
+        get().gameState.phase === 'PLAYING' &&
+        get().gameState.currentTurn === 0
+      ) {
         get().requestLiveCoach();
       }
     },
@@ -907,26 +926,35 @@ export const useDoudizhuGameStore = create<DoudizhuGameStoreState>((set, get) =>
         return;
       }
       set({ coachPanelOpen: true, coachLoading: true });
-      void requestCoachAdvice(gameState, 0)
-        .then((advice) => {
-          if (get().sessionToken !== sessionToken) return;
-          set((prev) => ({
-            coachAdvice: advice,
-            coachLoading: false,
-            selectedCardIds:
-              prev.selectedCardIds.length > 0
-                ? prev.selectedCardIds
-                : advice.isPass
-                  ? []
-                  : advice.cards.map((c) => c.id),
-          }));
-        })
-        .catch((err) => {
-          if (isWorkerCancelledError(err)) return;
-          if (get().sessionToken === sessionToken) {
-            set({ coachLoading: false });
-          }
-        });
+      // Defer worker dispatch until after Frame 1 paints the open Coach drawer + loading state.
+      const runAfterPaint = () => {
+        if (get().sessionToken !== sessionToken || !get().coachPanelOpen) return;
+        void requestCoachAdvice(gameState, 0)
+          .then((advice) => {
+            if (get().sessionToken !== sessionToken) return;
+            set((prev) => ({
+              coachAdvice: advice,
+              coachLoading: false,
+              selectedCardIds:
+                prev.selectedCardIds.length > 0
+                  ? prev.selectedCardIds
+                  : advice.isPass
+                    ? []
+                    : advice.cards.map((c) => c.id),
+            }));
+          })
+          .catch((err) => {
+            if (isWorkerCancelledError(err)) return;
+            if (get().sessionToken === sessionToken) {
+              set({ coachLoading: false });
+            }
+          });
+      };
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => setTimeout(runAfterPaint, 0));
+      } else {
+        setTimeout(runAfterPaint, 0);
+      }
     },
 
     selectCoachCards: () => {

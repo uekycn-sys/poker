@@ -13,7 +13,7 @@ import { useDoudizhuGameStore } from '../store/doudizhuGameStore';
 
 export { resolveCardStripIndex };
 
-export const HandBar: React.FC = () => {
+export const HandBar: React.FC = React.memo(() => {
   const hand = useDoudizhuGameStore((s) => s.gameState.hands[0]);
   const selectedCardIds = useDoudizhuGameStore((s) => s.selectedCardIds);
   const coachAdvice = useDoudizhuGameStore((s) => s.coachAdvice);
@@ -196,7 +196,6 @@ export const HandBar: React.FC = () => {
           return (
             <motion.div
               key={card.id}
-              layout
               data-card-index={index}
               onPointerDown={(e) => handlePointerDown(index, e)}
               initial={{ opacity: 0, y: 20, scale: 0.92 }}
@@ -225,4 +224,4 @@ export const HandBar: React.FC = () => {
       </div>
     </div>
   );
-};
+});

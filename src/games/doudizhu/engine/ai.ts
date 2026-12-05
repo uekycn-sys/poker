@@ -12,6 +12,7 @@ import { findBeatingPlays, matchPatternToBeat } from './rules';
 import { decomposeHand } from './decomposer';
 import { solveEndgameAlphaBeta } from './endgameSolver';
 import { runPimcSearch } from './pimc';
+import { runMasterNeuralSearch } from './neuralSearch';
 import {
   AIDifficulty,
   AIMoveDecision,
@@ -32,7 +33,11 @@ import {
   encodeOpeningLandlordState,
   getDouZeroRole,
 } from './douzeroEncoder';
-import { evaluateDouZeroCandidates } from './douzeroModel';
+import {
+  douZeroQToWinProb,
+  evaluateDouZeroCandidates,
+  normalizeDouZeroRankingQ,
+} from './douzeroModel';
 import { getLoadedDouZeroModel } from './douzeroRegistry';
 
 export type {
@@ -54,10 +59,6 @@ export {
 export function generateCandidateMoves(hand: Card[], prevPattern: HandPattern | null): HandPattern[] {
   const plays = findBeatingPlays(hand, prevPattern);
   return plays.filter((p) => matchPatternToBeat(p.cards, prevPattern) !== null);
-}
-
-function clamp(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, val));
 }
 
 function softmaxSampleIndex(
@@ -89,6 +90,7 @@ function pickNeuralCandidate(
   qValues: Float32Array,
   difficulty: AIDifficulty,
   rng: () => number,
+  qScale = 1,
 ): number {
   const n = qValues.length;
   if (n <= 1) return 0;
@@ -116,17 +118,19 @@ function pickNeuralCandidate(
   }
 
   if (difficulty === 'intermediate') {
-    if (secondIdx >= 0 && bestQ - secondQ <= 0.05) {
-      return softmaxSampleIndex([bestIdx, secondIdx], qValues, 0.035, rng);
+    if (secondIdx >= 0 && bestQ - secondQ <= 0.05 * qScale) {
+      return softmaxSampleIndex([bestIdx, secondIdx], qValues, 0.035 * qScale, rng);
     }
     return bestIdx;
   }
 
-  // casual: sample among top-4 within 0.22 Q-gap
+  // casual: sample among top-4 within scaled Q-gap
   const sorted = Array.from({ length: n }, (_, i) => i).sort((a, b) => qValues[b] - qValues[a]);
-  const pool = sorted.slice(0, Math.min(4, n)).filter((idx) => qValues[idx] >= bestQ - 0.22);
+  const pool = sorted
+    .slice(0, Math.min(4, n))
+    .filter((idx) => qValues[idx] >= bestQ - 0.22 * qScale);
   if (pool.length <= 1) return bestIdx;
-  return softmaxSampleIndex(pool, qValues, 0.14, rng);
+  return softmaxSampleIndex(pool, qValues, 0.14 * qScale, rng);
 }
 
 /** Pick up to `limit` diverse opening leads from `hand20` for fast bidding/doubling neural evaluation. */
@@ -215,7 +219,7 @@ function evaluateNeuralBidWinProb(state: GameState, seat: Seat): number | null {
     }
     const maxQ = evaluateLandlord20CardsMaxQ([...myHand, ...picked]);
     if (maxQ !== null) {
-      probSum += clamp((maxQ + 1) / 2, 0.01, 0.99);
+      probSum += douZeroQToWinProb(maxQ, model.objective, 0);
       samples++;
     }
   }
@@ -325,7 +329,8 @@ export function decideDoubleChoice(
   if (difficulty !== 'casual' && isLandlord && state.hands[seat].length >= 17) {
     const maxQ = evaluateLandlord20CardsMaxQ(state.hands[seat]);
     if (maxQ !== null) {
-      let winProb = clamp((maxQ + 1) / 2, 0.01, 0.99);
+      const landlordObj = getLoadedDouZeroModel('landlord')?.objective ?? 'WP';
+      let winProb = douZeroQToWinProb(maxQ, landlordObj, 0);
       if (state.grabCount >= 2) {
         winProb -= (state.grabCount - 1) * 0.04;
       }
@@ -486,7 +491,7 @@ export function chooseBestMove(
     };
   }
 
-  // Neural path: DouZero-WP FP16 model
+  // Neural path: DouZero FP16 model (ADP or WP)
   if (state.landlordSeat !== null) {
     const role = getDouZeroRole(seat, state.landlordSeat);
     const neuralModel = getLoadedDouZeroModel(role);
@@ -500,9 +505,62 @@ export function chooseBestMove(
         encoded.xNoAction,
         actionBits,
       );
-      const chosenIdx = pickNeuralCandidate(qValues, difficulty, rng);
-      const chosenQ = qValues[chosenIdx];
-      const winProb = clamp((chosenQ + 1) / 2, 0.01, 0.99);
+      const rankingQValues = new Float32Array(qValues.length);
+      for (let i = 0; i < qValues.length; i++) {
+        rankingQValues[i] = normalizeDouZeroRankingQ(qValues[i], neuralModel.objective);
+      }
+
+      const initBombs = state.bombCount + state.rocketCount;
+      const qScale =
+        neuralModel.objective === 'ADP' ? Math.pow(2, Math.max(0, Math.min(8, initBombs))) : 1;
+
+      let chosenIdx = pickNeuralCandidate(rankingQValues, difficulty, rng, qScale);
+      let searchMeta:
+        | {
+            usedNeuralSearch: boolean;
+            neuralSearchOverrodePrior: boolean;
+            searchMeanWinProb?: number;
+            searchCvarWinProb?: number;
+            searchMeanUtility?: number;
+            searchAvgPlies?: number;
+            searchCandidateStats?: AIMoveDecision['searchCandidateStats'];
+          }
+        | undefined;
+      if (difficulty === 'master' || difficulty === 'intermediate') {
+        const searched =
+          difficulty === 'master'
+            ? runMasterNeuralSearch(state, seat, rawActions, rankingQValues, qValues, rng)
+            : runMasterNeuralSearch(state, seat, rawActions, rankingQValues, qValues, rng, {
+                onlyWhenSaturated: true,
+                sampleCount: 6,
+                minSamples: 4,
+                minCompleted: 3,
+                budgetMs: 20,
+                hardCapMs: 50,
+                maxNodes: 90,
+                maxDecisionPlies: 8,
+              });
+        if (searched.usedNeuralSearch || difficulty === 'master') {
+          chosenIdx = searched.chosenIdx;
+        }
+        if (searched.usedNeuralSearch) {
+          searchMeta = {
+            usedNeuralSearch: true,
+            neuralSearchOverrodePrior: searched.neuralSearchOverrodePrior,
+            searchMeanWinProb: searched.searchMeanWinProb,
+            searchCvarWinProb: searched.searchCvarWinProb,
+            searchMeanUtility: searched.searchMeanUtility,
+            searchAvgPlies: searched.searchAvgPlies,
+            searchCandidateStats: searched.searchCandidateStats?.map((s) => ({
+              isPass: rawActions[s.actionIdx].isPass,
+              pattern: rawActions[s.actionIdx].pattern,
+              meanWinProb: s.meanWinProb,
+              meanUtility: s.meanUtility,
+            })),
+          };
+        }
+      }
+      const winProb = douZeroQToWinProb(qValues[chosenIdx], neuralModel.objective, initBombs);
 
       return {
         ...rawActions[chosenIdx],
@@ -510,6 +568,9 @@ export function chooseBestMove(
         usedEndgameSolver: false,
         usedNeuralModel: true,
         neuralWinProb: winProb,
+        neuralObjective: neuralModel.objective,
+        neuralRawQ: qValues[chosenIdx],
+        ...searchMeta,
       };
     }
   }

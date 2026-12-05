@@ -59,10 +59,20 @@ export function sortCardsByPattern(cards: Card[]): Card[] {
   const hasSmall = byRank.has(Rank.SMALL_JOKER);
   const hasBig = byRank.has(Rank.BIG_JOKER);
   const rocket: Card[] = [];
+  const jokers: Card[] = [];
   if (hasSmall && hasBig) {
     rocket.push(...(byRank.get(Rank.BIG_JOKER) ?? []), ...(byRank.get(Rank.SMALL_JOKER) ?? []));
     byRank.delete(Rank.BIG_JOKER);
     byRank.delete(Rank.SMALL_JOKER);
+  } else {
+    if (hasBig) {
+      jokers.push(...(byRank.get(Rank.BIG_JOKER) ?? []));
+      byRank.delete(Rank.BIG_JOKER);
+    }
+    if (hasSmall) {
+      jokers.push(...(byRank.get(Rank.SMALL_JOKER) ?? []));
+      byRank.delete(Rank.SMALL_JOKER);
+    }
   }
 
   const bombs: Card[] = [];
@@ -84,7 +94,7 @@ export function sortCardsByPattern(cards: Card[]): Card[] {
     }
   }
 
-  return [...rocket, ...bombs, ...triples, ...pairs, ...singles];
+  return [...rocket, ...jokers, ...bombs, ...triples, ...pairs, ...singles];
 }
 
 /** Deal 17 cards round-robin to each of the 3 seats (sorted descending) plus 3 bottom cards. */
