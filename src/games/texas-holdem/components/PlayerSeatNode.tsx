@@ -149,7 +149,7 @@ export const PlayerSeatNode: React.FC<PlayerSeatNodeProps> = ({
         <div className="flex flex-col items-center">
           <motion.div
             animate={isActive ? { scale: 1.04 } : { scale: 1 }}
-            className={`relative flex min-w-[154px] items-center gap-2 rounded-2xl border px-3 py-1 shadow-[0_10px_24px_rgba(0,0,0,0.75)] backdrop-blur-md ${
+            className={`relative flex min-w-[154px] items-center gap-2 rounded-2xl border px-3 py-1 shadow-[0_10px_24px_rgba(0,0,0,0.75)] ${
               isWinner
                 ? 'border-amber-300 bg-gradient-to-r from-amber-500/30 via-[#08251a]/95 to-amber-500/25 ring-2 ring-amber-300/80'
                 : isActive

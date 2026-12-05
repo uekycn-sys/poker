@@ -197,8 +197,8 @@ export const TableEffects: React.FC<TableEffectsProps> = ({ fx, onComplete }) =>
   }, [fx, onComplete, stageHeight, stageWidth]);
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-40 overflow-hidden">
-      <canvas ref={canvasRef} className="h-full w-full" />
+    <div className="pointer-events-none absolute inset-0 z-[35] overflow-hidden">
+      <canvas ref={canvasRef} className="pointer-events-none h-full w-full" />
       <AnimatePresence>
         {fx && (
           <motion.div
@@ -210,7 +210,7 @@ export const TableEffects: React.FC<TableEffectsProps> = ({ fx, onComplete }) =>
             className="absolute inset-x-0 top-[22%] flex justify-center px-4"
           >
             <div
-              className={`rounded-2xl border-2 px-8 py-3 text-center shadow-[0_18px_48px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.28)] backdrop-blur-md ${
+              className={`rounded-2xl border-2 px-8 py-3 text-center shadow-[0_18px_48px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.28)] ${
                 fx.kind === 'ROCKET'
                   ? 'border-sky-300/85 bg-gradient-to-r from-rose-900/95 via-slate-900/95 to-sky-900/95 text-sky-100'
                   : fx.kind === 'BOMB' ||

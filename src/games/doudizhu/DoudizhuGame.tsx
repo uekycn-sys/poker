@@ -31,8 +31,10 @@ export const DoudizhuGame: React.FC<GameEntryProps> = ({ onExitToLobby, launchOp
   const resetSession = useDoudizhuGameStore((s) => s.resetSession);
 
   useEffect(() => {
-    void warmupDoudizhuNeuralAI();
-  }, []);
+    if (screen === 'table') {
+      void warmupDoudizhuNeuralAI();
+    }
+  }, [screen]);
 
   useEffect(() => {
     const view = launchOptions?.initialView;

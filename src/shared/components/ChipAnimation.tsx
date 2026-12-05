@@ -116,9 +116,9 @@ export const ChipStack: React.FC<ChipStackProps> = ({
 
   return (
     <div
-      className={`inline-flex items-center gap-1.5 rounded-full border border-amber-300/45 bg-black/75 ${
+      className={`pointer-events-none inline-flex items-center gap-1.5 rounded-full border border-amber-300/45 bg-black/80 ${
         compact ? 'px-1.5 py-0.5' : 'px-2.5 py-1'
-      } shadow-[0_6px_14px_rgba(0,0,0,0.55)] backdrop-blur-sm ${className}`}
+      } shadow-[0_6px_14px_rgba(0,0,0,0.55)] ${className}`}
     >
       <div
         className="relative shrink-0"
@@ -183,9 +183,9 @@ export const ChipBalancePill: React.FC<ChipBalancePillProps> = ({
 
   return (
     <div
-      className={`relative inline-flex items-center gap-2 rounded-full border border-amber-400/50 bg-black/60 ${
+      className={`pointer-events-none relative inline-flex items-center gap-2 rounded-full border border-amber-400/50 bg-black/75 ${
         compact ? 'px-3 py-1 text-sm' : 'px-4 py-1.5 text-base'
-      } shadow-[inset_0_1px_0_rgba(253,230,138,0.18)] backdrop-blur-sm ${className}`}
+      } shadow-[inset_0_1px_0_rgba(253,230,138,0.18)] ${className}`}
     >
       <motion.div
         key={chips}

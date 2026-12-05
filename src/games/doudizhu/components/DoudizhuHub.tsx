@@ -19,7 +19,6 @@ import {
   AIDifficulty,
   getNeuralWarmupStatus,
   subscribeNeuralWarmupStatus,
-  warmupDoudizhuNeuralAI,
 } from '../engine';
 import { FullscreenButton } from '../../../shared/components';
 import { GameStageShell } from '../../../shared/stage';
@@ -74,7 +73,7 @@ export const DoudizhuHub: React.FC<DoudizhuHubProps> = ({ onExitToLobby }) => {
 
   useEffect(() => {
     const unsubscribe = subscribeNeuralWarmupStatus(setNeuralStatus);
-    void warmupDoudizhuNeuralAI().then(setNeuralStatus);
+    setNeuralStatus(getNeuralWarmupStatus());
     return unsubscribe;
   }, []);
 
@@ -209,7 +208,7 @@ export const DoudizhuHub: React.FC<DoudizhuHubProps> = ({ onExitToLobby }) => {
                   }`}
                 >
                   <Cpu className="h-3.5 w-3.5" />
-                  {neuralStatus.ready ? 'DouZero FP16 神经网络已就绪' : '加载神经模型中...'}
+                  {neuralStatus.ready ? 'DouZero FP16 神经网络已就绪' : 'DouZero FP16 · 开局按需加载'}
                 </span>
               </div>
               <div className="mt-2 grid grid-cols-3 gap-2">

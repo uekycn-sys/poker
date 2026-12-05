@@ -23,6 +23,8 @@ export interface StageContextValue extends StageMetrics {
   stageElRef: React.RefObject<HTMLDivElement | null>;
   portalContainer: HTMLElement | null;
   registerPortalContainer: (el: HTMLElement | null) => void;
+  viewportOffsetLeft: number;
+  viewportOffsetTop: number;
   simulation: StageSimulationPreset | null;
   setSimulation: (preset: StageSimulationPreset | null) => void;
   showWireframe: boolean;
@@ -44,6 +46,8 @@ const StageContext = createContext<StageContextValue>({
   stageElRef: { current: null },
   portalContainer: null,
   registerPortalContainer: () => {},
+  viewportOffsetLeft: 0,
+  viewportOffsetTop: 0,
   simulation: null,
   setSimulation: () => {},
   showWireframe: false,
@@ -62,16 +66,25 @@ function checkDebugLayoutQuery(): boolean {
   }
 }
 
-function readLiveViewportSize(): { width: number; height: number } {
+function readLiveViewportRect(): {
+  width: number;
+  height: number;
+  offsetLeft: number;
+  offsetTop: number;
+} {
   if (typeof window === 'undefined') {
-    return { width: STAGE_WIDTH, height: STAGE_HEIGHT };
+    return { width: STAGE_WIDTH, height: STAGE_HEIGHT, offsetLeft: 0, offsetTop: 0 };
   }
   const vv = window.visualViewport;
   const width = Math.round(vv?.width ?? window.innerWidth ?? STAGE_WIDTH);
   const height = Math.round(vv?.height ?? window.innerHeight ?? STAGE_HEIGHT);
+  const offsetLeft = Math.round(vv?.offsetLeft ?? 0);
+  const offsetTop = Math.round(vv?.offsetTop ?? 0);
   return {
     width: Math.max(1, width),
     height: Math.max(1, height),
+    offsetLeft,
+    offsetTop,
   };
 }
 
@@ -99,10 +112,12 @@ export const StageProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [liveSnapshot, setLiveSnapshot] = useState<{
     width: number;
     height: number;
+    offsetLeft: number;
+    offsetTop: number;
     safeInsets: SafeAreaInsets;
     isCoarsePointer: boolean;
   }>(() => ({
-    ...readLiveViewportSize(),
+    ...readLiveViewportRect(),
     safeInsets: ZERO_SAFE_INSETS,
     isCoarsePointer: readIsCoarsePointer(),
   }));
@@ -125,14 +140,16 @@ export const StageProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
 
     const measure = () => {
-      const size = readLiveViewportSize();
+      const rect = readLiveViewportRect();
       const safeInsets = readSafeInsetsFromProbe();
       const isCoarsePointer = readIsCoarsePointer();
 
       setLiveSnapshot((prev) => {
         if (
-          prev.width === size.width &&
-          prev.height === size.height &&
+          prev.width === rect.width &&
+          prev.height === rect.height &&
+          prev.offsetLeft === rect.offsetLeft &&
+          prev.offsetTop === rect.offsetTop &&
           prev.isCoarsePointer === isCoarsePointer &&
           prev.safeInsets.top === safeInsets.top &&
           prev.safeInsets.right === safeInsets.right &&
@@ -142,8 +159,10 @@ export const StageProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           return prev;
         }
         return {
-          width: size.width,
-          height: size.height,
+          width: rect.width,
+          height: rect.height,
+          offsetLeft: rect.offsetLeft,
+          offsetTop: rect.offsetTop,
           safeInsets,
           isCoarsePointer,
         };
@@ -237,6 +256,8 @@ export const StageProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       stageElRef,
       portalContainer,
       registerPortalContainer,
+      viewportOffsetLeft: simulation ? 0 : liveSnapshot.offsetLeft,
+      viewportOffsetTop: simulation ? 0 : liveSnapshot.offsetTop,
       simulation,
       setSimulation,
       showWireframe,
@@ -249,6 +270,8 @@ export const StageProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       metrics,
       portalContainer,
       registerPortalContainer,
+      liveSnapshot.offsetLeft,
+      liveSnapshot.offsetTop,
       simulation,
       showWireframe,
       isDebugLayoutEnabled,

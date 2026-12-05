@@ -13,29 +13,6 @@ const CORE_ASSETS = [
   './icon.svg',
 ];
 
-const MODEL_ASSETS = [
-  './models/douzero/landlord.df16',
-  './models/douzero/landlord_down.df16',
-  './models/douzero/landlord_up.df16',
-];
-
-async function precacheMissingModels() {
-  try {
-    const cache = await caches.open(MODEL_CACHE_NAME);
-    for (const asset of MODEL_ASSETS) {
-      const existing = await cache.match(asset);
-      if (!existing) {
-        const response = await fetch(asset);
-        if (response.ok && response.type === 'basic') {
-          await cache.put(asset, response);
-        }
-      }
-    }
-  } catch {
-    // Ignore background precache failures on constrained networks
-  }
-}
-
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
@@ -60,10 +37,7 @@ self.addEventListener('activate', (event) => {
             .map((key) => caches.delete(key)),
         ),
       )
-      .then(() => self.clients.claim())
-      .then(() => {
-        void precacheMissingModels();
-      }),
+      .then(() => self.clients.claim()),
   );
 });
 
@@ -74,23 +48,29 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Navigation requests: network-first with offline fallback to cached index.html
-  if (request.mode === 'navigate') {
+  // Navigation & HTML shell: network-first so mobile Safari/PWA never gets stuck on stale releases
+  if (
+    request.mode === 'navigate' ||
+    url.pathname.endsWith('/index.html') ||
+    url.pathname.endsWith('/')
+  ) {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-cache' })
         .then((response) => {
-          if (response.ok) {
+          if (response.ok && response.type === 'basic') {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           }
           return response;
         })
-        .catch(() => caches.match('./index.html')),
+        .catch(() =>
+          caches.open(CACHE_NAME).then((cache) => cache.match('./index.html')),
+        ),
     );
     return;
   }
 
-  // DouZero .df16 model files: dedicated cache bucket so app updates don't evict models
+  // DouZero .df16 model files: lazy runtime cache on demand after entering Doudizhu match
   if (url.pathname.endsWith('.df16')) {
     event.respondWith(
       caches.open(MODEL_CACHE_NAME).then((cache) =>
@@ -108,17 +88,36 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets: cache-first, then network & populate cache
+  // Content-hashed Vite assets: cache-first scoped to the current build bucket
+  if (url.pathname.includes('/assets/')) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(request).then((cached) => {
+          if (cached) return cached;
+          return fetch(request).then((response) => {
+            if (response.ok && response.type === 'basic') {
+              cache.put(request, response.clone());
+            }
+            return response;
+          });
+        }),
+      ),
+    );
+    return;
+  }
+
+  // Other same-origin static files (manifest, icons): network-first with current cache fallback
   event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request).then((response) => {
+    fetch(request)
+      .then((response) => {
         if (response.ok && response.type === 'basic') {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
         }
         return response;
-      });
-    }),
+      })
+      .catch(() =>
+        caches.open(CACHE_NAME).then((cache) => cache.match(request)),
+      ),
   );
 });

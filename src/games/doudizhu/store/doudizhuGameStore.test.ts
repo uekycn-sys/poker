@@ -83,4 +83,32 @@ describe('useDoudizhuGameStore interactions', () => {
     await vi.advanceTimersByTimeAsync(600);
     expect(useDoudizhuGameStore.getState().gameState.hands[0].length).toBeLessThan(2);
   });
+
+  it('recovers wedged AI thinking state via recoverAfterResume after background freeze', async () => {
+    const base = createInitialGameState(100);
+    const playingState = {
+      ...base,
+      phase: 'PLAYING' as const,
+      landlordSeat: 1 as const,
+      currentTurn: 1 as const,
+      hands: [
+        parseCards('3 4 5'),
+        parseCards('6'),
+        parseCards('7 8'),
+      ] as [ReturnType<typeof parseCards>, ReturnType<typeof parseCards>, ReturnType<typeof parseCards>],
+      playCounts: [0, 0, 0] as [number, number, number],
+    };
+
+    useDoudizhuGameStore.setState({
+      screen: 'table',
+      matchMode: 'standard',
+      gameState: playingState,
+      aiThinkingSeat: 1,
+    });
+
+    useDoudizhuGameStore.getState().recoverAfterResume();
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(useDoudizhuGameStore.getState().gameState.phase).toBe('FINISHED');
+    expect(useDoudizhuGameStore.getState().aiThinkingSeat).toBeNull();
+  });
 });

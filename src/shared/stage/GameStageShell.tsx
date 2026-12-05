@@ -41,6 +41,8 @@ export const GameStageShell: React.FC<GameStageShellProps> = ({
     centerOffsetY,
     viewportWidth,
     viewportHeight,
+    viewportOffsetLeft,
+    viewportOffsetTop,
     safeInsets,
     stageSafeInsets,
     simulation,
@@ -56,7 +58,7 @@ export const GameStageShell: React.FC<GameStageShellProps> = ({
   );
 
   const isSimulated = Boolean(isDebugLayoutEnabled && simulation);
-  const stageTransform = `translate3d(-50%, -50%, 0) rotate(${rotated ? '90deg' : '0deg'}) scale(${scale})`;
+  const stageTransform = `translate(-50%, -50%) rotate(${rotated ? '90deg' : '0deg'}) scale(${scale})`;
 
   const stageContent = (
     <>
@@ -102,7 +104,6 @@ export const GameStageShell: React.FC<GameStageShellProps> = ({
           height: `${stageHeight}px`,
           transform: stageTransform,
           transformOrigin: 'center center',
-          willChange: 'transform',
           '--stage-safe-top': `${stageSafeInsets.top}px`,
           '--stage-safe-right': `${stageSafeInsets.right}px`,
           '--stage-safe-bottom': `${stageSafeInsets.bottom}px`,
@@ -111,7 +112,7 @@ export const GameStageShell: React.FC<GameStageShellProps> = ({
         className="relative overflow-hidden select-none"
       >
         <div
-          className={`relative h-full w-full overflow-hidden ${className} ${shake ? 'table-shake' : ''}`}
+          className={`relative h-full w-full ${className} ${shake ? 'table-shake' : ''}`}
         >
           {children}
         </div>
@@ -119,7 +120,7 @@ export const GameStageShell: React.FC<GameStageShellProps> = ({
         <div
           ref={handlePortalRef}
           id="stage-portal-root"
-          className="pointer-events-none absolute inset-0 z-50 [&>*]:pointer-events-auto"
+          className="pointer-events-none absolute inset-0 z-[60] [&>*]:pointer-events-auto"
         />
 
         {isDebugLayoutEnabled && showWireframe && (
@@ -156,7 +157,15 @@ export const GameStageShell: React.FC<GameStageShellProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-10 overflow-hidden">
+    <div
+      className="fixed z-10 overflow-hidden"
+      style={{
+        left: `${viewportOffsetLeft}px`,
+        top: `${viewportOffsetTop}px`,
+        width: `${viewportWidth}px`,
+        height: `${viewportHeight}px`,
+      }}
+    >
       {stageContent}
     </div>
   );

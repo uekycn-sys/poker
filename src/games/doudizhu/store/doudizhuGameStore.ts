@@ -173,6 +173,7 @@ interface DoudizhuGameStoreState {
   cancelAutoPlay: () => void;
   clearActiveFx: () => void;
   runAITurnIfNeeded: () => void;
+  recoverAfterResume: () => void;
   triggerManualBlindQuiz: () => void;
   answerBlindQuiz: (option: string) => void;
   dismissBlindQuiz: () => void;
@@ -1166,12 +1167,65 @@ export const useDoudizhuGameStore = create<DoudizhuGameStoreState>((set, get) =>
 
           get().runAITurnIfNeeded();
         } catch (err) {
-          if (isWorkerCancelledError(err)) return;
+          if (isWorkerCancelledError(err)) {
+            if (get().sessionToken === sessionToken && isStillValid() && get().aiThinkingSeat === seat) {
+              set({ aiThinkingSeat: null });
+            }
+            return;
+          }
           if (get().sessionToken === sessionToken && get().aiThinkingSeat === seat) {
             set({ aiThinkingSeat: null });
           }
         }
       })();
     },
+
+    recoverAfterResume: () => {
+      const { screen, gameState, autoPlay, activeBlindQuiz, coachPanelOpen, coachLoading } = get();
+      if (screen !== 'table') return;
+      if (
+        gameState.phase !== 'BIDDING' &&
+        gameState.phase !== 'DOUBLING' &&
+        gameState.phase !== 'PLAYING'
+      ) {
+        return;
+      }
+
+      if (gameState.currentTurn === 0 && !autoPlay) {
+        if (get().aiThinkingSeat !== null) {
+          set({ aiThinkingSeat: null });
+        }
+        if (coachPanelOpen && coachLoading && gameState.phase === 'PLAYING') {
+          set({ coachLoading: false });
+          get().requestLiveCoach();
+        }
+        return;
+      }
+
+      if (gameState.currentTurn === 0 && activeBlindQuiz !== null) return;
+
+      cancelDoudizhuAIRequests();
+      aiTurnSeq += 1;
+      humanAutoSeq += 1;
+      set({ aiThinkingSeat: null });
+      get().runAITurnIfNeeded();
+    },
   };
 });
+
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+  let ddHiddenAt: number | null = null;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      ddHiddenAt = Date.now();
+    } else if (document.visibilityState === 'visible') {
+      const hiddenMs = ddHiddenAt !== null ? Date.now() - ddHiddenAt : 0;
+      ddHiddenAt = null;
+      if (hiddenMs >= 2000) {
+        setTimeout(() => {
+          useDoudizhuGameStore.getState().recoverAfterResume();
+        }, 120);
+      }
+    }
+  });
+}

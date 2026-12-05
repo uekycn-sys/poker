@@ -56,7 +56,7 @@ export function clearDouZeroModels(): void {
 export async function ensureDouZeroModel(
   role: DouZeroRole,
   baseUrl?: string,
-  timeoutMs = 8000,
+  timeoutMs = 15000,
 ): Promise<DouZeroModel | null> {
   const existing = modelCache.get(role);
   if (existing) return existing;

@@ -1,4 +1,5 @@
 export const DEFAULT_WORKER_TIMEOUT_MS = 3000;
+const BACKGROUND_RESET_MS = 2000;
 
 export class WorkerCancelledError extends Error {
   constructor(message = 'Worker request cancelled') {
@@ -37,6 +38,8 @@ export interface BaseWorkerResponse {
 interface PendingEntry {
   id: number;
   workerGen: number;
+  startedAt: number;
+  timeoutMs: number;
   supersedingKey?: string;
   timeoutId: ReturnType<typeof setTimeout>;
   fallback: () => unknown;
@@ -55,6 +58,7 @@ export interface ResilientWorkerClient<
   ) => Promise<T>;
   cancelPendingRequests: (options?: { terminateBusyWorker?: boolean }) => number;
   resetWorker: () => void;
+  handleResume: (hiddenDurationMs?: number) => void;
   getPendingCount: () => number;
 }
 
@@ -68,6 +72,7 @@ export function createResilientWorkerClient<
   let nextRequestId = 1;
   let workerInstance: Worker | null = null;
   let workerGeneration = 0;
+  let hiddenAt: number | null = null;
   const pending = new Map<number, PendingEntry>();
   const supersedingMap = new Map<string, number>();
 
@@ -157,6 +162,43 @@ export function createResilientWorkerClient<
     return workerInstance;
   };
 
+  const handleResume = (hiddenDurationMs = 0) => {
+    const now = Date.now();
+    const hasExpiredOrStalled = [...pending.values()].some(
+      (entry) => now - entry.startedAt >= entry.timeoutMs || hiddenDurationMs >= BACKGROUND_RESET_MS,
+    );
+
+    if (hasExpiredOrStalled) {
+      recoverFromFailure(workerGeneration, true);
+      return;
+    }
+
+    // If backgrounded long enough for iOS Jetsam to reclaim an idle worker, dispose it lazily
+    if (pending.size === 0 && hiddenDurationMs >= BACKGROUND_RESET_MS && workerInstance) {
+      terminateCurrentWorker();
+    }
+  };
+
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        hiddenAt = Date.now();
+      } else if (document.visibilityState === 'visible') {
+        const dur = hiddenAt !== null ? Date.now() - hiddenAt : 0;
+        hiddenAt = null;
+        handleResume(dur);
+      }
+    });
+  }
+
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('pageshow', () => {
+      const dur = hiddenAt !== null ? Date.now() - hiddenAt : 0;
+      hiddenAt = null;
+      handleResume(dur);
+    });
+  }
+
   const cancelRequest = (id: number) => {
     const entry = removeEntry(id);
     if (!entry) return;
@@ -214,6 +256,7 @@ export function createResilientWorkerClient<
     const id = nextRequestId++;
     const gen = workerGeneration;
     const timeoutMs = options?.timeoutMs ?? defaultTimeoutMs;
+    const startedAt = Date.now();
 
     return new Promise<T>((resolve, reject) => {
       const timeoutId = setTimeout(() => {
@@ -236,6 +279,8 @@ export function createResilientWorkerClient<
       pending.set(id, {
         id,
         workerGen: gen,
+        startedAt,
+        timeoutMs,
         supersedingKey: options?.supersedingKey,
         timeoutId,
         fallback,
@@ -256,6 +301,7 @@ export function createResilientWorkerClient<
     call,
     cancelPendingRequests,
     resetWorker,
+    handleResume,
     getPendingCount: () => pending.size,
   };
 }

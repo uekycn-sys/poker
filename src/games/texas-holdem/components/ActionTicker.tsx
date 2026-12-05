@@ -159,7 +159,7 @@ export const ActionTicker: React.FC<ActionTickerProps> = ({
           <ChevronUp className="h-4 w-4 shrink-0 text-amber-200/80" />
         </button>
       ) : (
-        <div className="hud-glass w-[256px] rounded-2xl border border-amber-300/30 bg-black/80 shadow-2xl backdrop-blur-md">
+        <div className="hud-glass w-[256px] rounded-2xl border border-amber-300/30 bg-black/90 shadow-2xl">
           <button
             type="button"
             onClick={() => setOpen(false)}

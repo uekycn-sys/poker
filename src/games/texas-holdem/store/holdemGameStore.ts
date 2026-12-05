@@ -8,6 +8,7 @@ import {
   requestAiDecision,
   requestCoachAnalysis,
 } from '../ai/aiClient';
+import { decideAiAction } from '../ai/decision';
 import {
   buildHandReviewReport,
   CoachAnalysis,
@@ -95,6 +96,7 @@ interface HoldemGameStoreState {
     street: BettingStreet,
     sourceHand?: SavedHoldemHand,
   ) => void;
+  recoverAfterResume: () => void;
   resetSession: () => void;
 }
 
@@ -331,7 +333,7 @@ export const useHoldemGameStore = create<HoldemGameStoreState>((set, get) => {
           decision = await requestAiDecision(latest, activeSeat, persona, 1000);
         } catch (err) {
           if (isWorkerCancelledError(err)) return;
-          throw err;
+          decision = decideAiAction(latest, activeSeat, persona, { iterations: 12 });
         }
         if (turnToken !== myToken) return;
 
@@ -680,6 +682,28 @@ export const useHoldemGameStore = create<HoldemGameStoreState>((set, get) => {
       driveTurn(myToken);
     },
 
+    recoverAfterResume: () => {
+      const { screen, handState, coachLoading } = get();
+      if (screen !== 'table' || !handState || handState.isHandOver) return;
+
+      if (handState.activeSeat === 0) {
+        if (coachLoading) {
+          turnToken++;
+          cancelHoldemAIRequests();
+          set({ coachLoading: false });
+          void prepareHeroTurn(handState, turnToken);
+        }
+        return;
+      }
+
+      if (handState.activeSeat !== null) {
+        turnToken++;
+        clearPendingTimers();
+        cancelHoldemAIRequests();
+        driveTurn(turnToken);
+      }
+    },
+
     resetSession: () => {
       turnToken++;
       clearPendingTimers();
@@ -697,3 +721,20 @@ export const useHoldemGameStore = create<HoldemGameStoreState>((set, get) => {
     },
   };
 });
+
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+  let holdemHiddenAt: number | null = null;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      holdemHiddenAt = Date.now();
+    } else if (document.visibilityState === 'visible') {
+      const hiddenMs = holdemHiddenAt !== null ? Date.now() - holdemHiddenAt : 0;
+      holdemHiddenAt = null;
+      if (hiddenMs >= 2000) {
+        setTimeout(() => {
+          useHoldemGameStore.getState().recoverAfterResume();
+        }, 120);
+      }
+    }
+  });
+}

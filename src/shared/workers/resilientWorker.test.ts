@@ -173,4 +173,23 @@ describe('ResilientWorkerClient', () => {
     w2.emitResult(w2.posted[0].id, 300);
     await expect(p2).resolves.toBe(300);
   });
+
+  it('recovers stalled in-flight requests and recycles worker after background resume', async () => {
+    const client = createResilientWorkerClient<MockReq, MockRes>(
+      () => new (globalThis.Worker as unknown as new () => Worker)(),
+      12000,
+    );
+
+    const fallback = vi.fn(() => 555);
+    const p1 = client.call((id) => ({ id, value: 40 }), fallback);
+    const w1 = createdWorkers[0];
+
+    // Simulate returning from >2s iOS background suspension without waiting 12s
+    client.handleResume(2500);
+
+    await expect(p1).resolves.toBe(555);
+    expect(fallback).toHaveBeenCalledTimes(1);
+    expect(w1.terminated).toBe(true);
+    expect(createdWorkers).toHaveLength(2);
+  });
 });

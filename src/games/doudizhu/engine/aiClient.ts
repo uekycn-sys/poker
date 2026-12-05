@@ -98,7 +98,7 @@ export function warmupDoudizhuNeuralAI(): Promise<NeuralWarmupStatus> {
         loadedRoles: getLoadedDouZeroRoles(),
         loadMs: 0,
       }),
-      { timeoutMs: 25000 },
+      { timeoutMs: 45000 },
     )
     .then(async (status) => {
       notifyWarmupStatus(status);
