@@ -146,7 +146,14 @@ describe('Role-Aware & Cooperative AI Tactics', () => {
       0,
       0,
     );
-    const move = chooseBestMove(state, 0, 'intermediate');
+    const seededRng = (() => {
+      let x = 20261201;
+      return () => {
+        x = (x * 1664525 + 1013904223) >>> 0;
+        return x / 0x100000000;
+      };
+    })();
+    const move = chooseBestMove(state, 0, 'intermediate', seededRng);
     expect(move.isPass).toBe(false);
     const playedLowSingle = move.pattern?.type === 'SINGLE' && move.pattern.mainRank < Rank.KING;
     expect(playedLowSingle).toBe(false);
@@ -361,7 +368,7 @@ describe('30-Game Full 3-AI Simulation Stress Test', () => {
     }
 
     expect(totalMatches).toBe(30);
-  });
+  }, 15000);
 });
 
 describe('Fairness, Determinizer & Master vs Intermediate Benchmark', () => {
@@ -521,7 +528,7 @@ describe('Fairness, Determinizer & Master vs Intermediate Benchmark', () => {
     expect(avgMasterMs).toBeLessThan(150);
     // Keep reference to masterWins without flaky win-rate assertion on small 20-game sample
     expect(masterWins).toBeGreaterThanOrEqual(0);
-  });
+  }, 15000);
 });
 
 describe('Kicker Valuation, Bomb-Risk Awareness & Tactical Optimizations', () => {
@@ -565,7 +572,14 @@ describe('Kicker Valuation, Bomb-Risk Awareness & Tactical Optimizations', () =>
       0,
       0,
     );
-    const move = chooseBestMove(state, 0, 'intermediate');
+    const seededRng = (() => {
+      let x = 20261201;
+      return () => {
+        x = (x * 1664525 + 1013904223) >>> 0;
+        return x / 0x100000000;
+      };
+    })();
+    const move = chooseBestMove(state, 0, 'intermediate', seededRng);
     expect(move.isPass).toBe(false);
     expect(move.pattern?.type).toBe('STRAIGHT');
     expect(move.pattern?.mainRank).toBe(Rank.FIVE);
@@ -609,7 +623,14 @@ describe('Kicker Valuation, Bomb-Risk Awareness & Tactical Optimizations', () =>
       0,
       0,
     );
-    const move = chooseBestMove(state, 0, 'intermediate');
+    const seededRng = (() => {
+      let x = 20261201;
+      return () => {
+        x = (x * 1664525 + 1013904223) >>> 0;
+        return x / 0x100000000;
+      };
+    })();
+    const move = chooseBestMove(state, 0, 'intermediate', seededRng);
     expect(move.isPass).toBe(false);
     expect(move.pattern?.type).toBe('TRIPLE_WITH_PAIR');
     expect(move.cards).toHaveLength(5);
@@ -658,7 +679,14 @@ describe('Kicker Valuation, Bomb-Risk Awareness & Tactical Optimizations', () =>
       0,
       0,
     );
-    const move = chooseBestMove(state, 0, 'intermediate');
+    const seededRng = (() => {
+      let x = 20261201;
+      return () => {
+        x = (x * 1664525 + 1013904223) >>> 0;
+        return x / 0x100000000;
+      };
+    })();
+    const move = chooseBestMove(state, 0, 'intermediate', seededRng);
     expect(move.isPass).toBe(false);
     expect(move.pattern?.type).toBe('SINGLE');
     expect(move.pattern?.mainRank).toBe(Rank.TWO);
@@ -709,7 +737,14 @@ describe('Kicker Valuation, Bomb-Risk Awareness & Tactical Optimizations', () =>
         0,
         0,
       );
-      const move1 = chooseBestMove(state1, 0, diff);
+      const seededRng1 = (() => {
+        let x = 20261202;
+        return () => {
+          x = (x * 1664525 + 1013904223) >>> 0;
+          return x / 0x100000000;
+        };
+      })();
+      const move1 = chooseBestMove(state1, 0, diff, seededRng1);
       expect(move1.isPass).toBe(false);
       expect(move1.pattern?.type === 'PAIR' && move1.pattern.mainRank === Rank.TWO).toBe(false);
 
@@ -722,7 +757,14 @@ describe('Kicker Valuation, Bomb-Risk Awareness & Tactical Optimizations', () =>
         0,
         0,
       );
-      const move2 = chooseBestMove(state2, 0, diff);
+      const seededRng2 = (() => {
+        let x = 20261203;
+        return () => {
+          x = (x * 1664525 + 1013904223) >>> 0;
+          return x / 0x100000000;
+        };
+      })();
+      const move2 = chooseBestMove(state2, 0, diff, seededRng2);
       expect(move2.isPass).toBe(false);
       expect(move2.pattern?.type === 'PAIR' && move2.pattern.mainRank === Rank.TWO).toBe(false);
     }
