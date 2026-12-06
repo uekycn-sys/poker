@@ -1,9 +1,8 @@
 import React, { useId, useState } from 'react';
 import { Clock } from 'lucide-react';
-import charLeftBoyImg from '../../../assets/images/ddz_char_left_boy_1796105796873.jpg';
-import charRightGirlImg from '../../../assets/images/ddz_char_right_girl_1796105798240.jpg';
-import charHeroModernImg from '../../../assets/images/ddz_char_hero_modern_1796105799550.jpg';
-import { useChromaKeyImage } from '../utils/chromaKey';
+import charLeftBoyImg from '../../../assets/images/ddz_char_left_boy_1796105796873.webp';
+import charRightGirlImg from '../../../assets/images/ddz_char_right_girl_1796105798240.webp';
+import charHeroModernImg from '../../../assets/images/ddz_char_hero_modern_1796105799550.webp';
 
 export type DoudizhuRole = 'landlord' | 'farmer' | 'pending';
 
@@ -183,7 +182,6 @@ const ChromaCharacterFigure: React.FC<ChromaCharacterFigureProps> = React.memo((
   className = '',
   imgClassName = '',
 }) => {
-  const { resolvedSrc, isProcessed } = useChromaKeyImage(src);
   const [imgFailed, setImgFailed] = useState(false);
 
   if (imgFailed) {
@@ -196,14 +194,12 @@ const ChromaCharacterFigure: React.FC<ChromaCharacterFigureProps> = React.memo((
 
   return (
     <img
-      src={resolvedSrc}
+      src={src}
       alt={alt}
       decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setImgFailed(true)}
-      className={`h-full w-full object-cover object-top transition-opacity duration-200 ${
-        isProcessed ? 'opacity-100' : 'opacity-0'
-      } ${imgClassName} ${className}`}
+      className={`h-full w-full object-cover object-top ${imgClassName} ${className}`}
     />
   );
 });
@@ -349,7 +345,6 @@ export const BackgroundRoleCharacter: React.FC<BackgroundRoleCharacterProps> = (
   const [imgFailed, setImgFailed] = useState(false);
   const resolvedSeat: 0 | 1 | 2 = seat ?? (align === 'left' ? 2 : 1);
   const portraitSrc = getSeatPortraitSrc(resolvedSeat, role);
-  const { resolvedSrc } = useChromaKeyImage(portraitSrc);
   const isLandlord = role === 'landlord';
 
   const ringBg = isAlarm
@@ -376,7 +371,7 @@ export const BackgroundRoleCharacter: React.FC<BackgroundRoleCharacterProps> = (
         <div className="relative h-full w-full overflow-hidden rounded-full bg-gradient-to-b from-sky-200 to-blue-900">
           {!imgFailed ? (
             <img
-              src={resolvedSrc}
+              src={portraitSrc}
               alt={ROLE_ALT[role]}
               referrerPolicy="no-referrer"
               onError={() => setImgFailed(true)}

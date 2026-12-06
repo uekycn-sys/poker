@@ -24,7 +24,7 @@ import { TopHudBar } from './TopHudBar';
 import { TablePlayedZone } from './TablePlayedZone';
 import { HeroActionBar } from './HeroActionBar';
 import { TableDrawers } from './TableDrawers';
-import riversidePromenadeBgImg from '../../../assets/images/ddz_riverside_promenade_bg_1796105797906.jpg';
+import riversidePromenadeBgImg from '../../../assets/images/ddz_riverside_promenade_bg_1796105797906.webp';
 
 const DIFFICULTY_LABELS = {
   casual: '休闲 AI',
