@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Brain, Megaphone, MicOff, RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
@@ -11,7 +11,8 @@ import { CardCounterBar } from './CardCounterBar';
 import { RoleEmblemIcon } from './RoleIcons';
 
 interface TableDrawersProps {
-  minTopStage: number;
+  topHudBottom: number;
+  minSideStage: number;
   counterOpen: boolean;
   onCloseCounter: () => void;
   modeLabel: string;
@@ -20,7 +21,8 @@ interface TableDrawersProps {
 }
 
 export const TableDrawers: React.FC<TableDrawersProps> = React.memo(({
-  minTopStage,
+  topHudBottom,
+  minSideStage,
   counterOpen,
   onCloseCounter,
   modeLabel,
@@ -66,7 +68,9 @@ export const TableDrawers: React.FC<TableDrawersProps> = React.memo(({
     })),
   );
 
+  const [coachExpanded, setCoachExpanded] = useState(false);
   const isHumanTurn = currentTurn === 0;
+  const drawerTop = topHudBottom + 7;
 
   return (
     <>
@@ -77,24 +81,26 @@ export const TableDrawers: React.FC<TableDrawersProps> = React.memo(({
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            style={{ top: minTopStage + 62 }}
-            className="pointer-events-auto absolute left-1/2 z-50 -translate-x-1/2"
+            transition={{ duration: 0.16, ease: 'easeOut' }}
+            style={{ top: drawerTop }}
+            className="pointer-events-auto absolute left-1/2 z-[52] -translate-x-1/2"
           >
             <CardCounterBar onClose={onCloseCounter} />
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Collapsible Secondary Tools Drawer (Win Rate, Audio, Voice, Fullscreen) */}
+      {/* Collapsible Secondary Tools Drawer Anchored Under Top-Right [工具] */}
       <AnimatePresence>
         {toolsOpen && (
           <motion.div
-            initial={{ opacity: 0, x: 10 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 10 }}
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.16, ease: 'easeOut' }}
             style={{
-              right: 'max(122px, calc(var(--stage-safe-right, 0px) + 108px))',
-              top: '20%',
+              right: `max(${minSideStage}px, var(--stage-safe-right, 0px))`,
+              top: drawerTop,
             }}
             className="ddz-hud-glass pointer-events-auto absolute z-50 w-[300px] space-y-3 rounded-2xl p-4 shadow-2xl"
           >
@@ -103,14 +109,14 @@ export const TableDrawers: React.FC<TableDrawersProps> = React.memo(({
                 牌桌工具与胜率
                 <span className="ml-2 font-mono text-[10px] text-sky-200/70">
                   {APP_VERSION}
-                  {tapDebug ? ` · #${tapDebug.count}` : ''}
+                  {tapDebug ? ` · ${tapDebug.label}#${tapDebug.count}` : ''}
                 </span>
               </span>
               <button
                 type="button"
                 {...bindInstantPress(() => setToolsOpen(false), () => onRecordTap('关闭工具'))}
                 aria-label="关闭工具栏"
-                className="ios-hit-extend flex h-11 w-11 items-center justify-center rounded-lg bg-white/10 text-amber-100 hover:bg-white/20 active:scale-95 cursor-pointer"
+                className="ios-hit-extend ios-hit-square-36 flex h-9 w-9 touch-manipulation select-none items-center justify-center rounded-lg bg-white/10 text-amber-100 hover:bg-white/20 active:brightness-90 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -141,8 +147,8 @@ export const TableDrawers: React.FC<TableDrawersProps> = React.memo(({
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={toggleSfx}
-                className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border text-base font-black cursor-pointer ${
+                {...bindInstantPress(toggleSfx, () => onRecordTap('音效'))}
+                className={`flex min-h-[42px] touch-manipulation select-none items-center justify-center gap-1.5 rounded-xl border text-base font-black cursor-pointer ${
                   sfxEnabled
                     ? 'border-sky-400/50 bg-sky-500/20 text-sky-100'
                     : 'border-white/15 bg-white/5 text-slate-300'
@@ -153,8 +159,8 @@ export const TableDrawers: React.FC<TableDrawersProps> = React.memo(({
               </button>
               <button
                 type="button"
-                onClick={toggleVoice}
-                className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border text-base font-black cursor-pointer ${
+                {...bindInstantPress(toggleVoice, () => onRecordTap('语音'))}
+                className={`flex min-h-[42px] touch-manipulation select-none items-center justify-center gap-1.5 rounded-xl border text-base font-black cursor-pointer ${
                   voiceEnabled
                     ? 'border-sky-400/50 bg-sky-500/20 text-sky-100'
                     : 'border-white/15 bg-white/5 text-slate-300'
@@ -172,90 +178,97 @@ export const TableDrawers: React.FC<TableDrawersProps> = React.memo(({
         )}
       </AnimatePresence>
 
-      {/* Translucent Non-Blocking AI Coach Card Docked in Upper-Center */}
-      <AnimatePresence>
-        {coachPanelOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            style={{ top: minTopStage + 62 }}
-            className="ddz-hud-glass pointer-events-auto absolute left-1/2 z-50 max-h-[120px] w-[440px] max-w-[calc(100%-290px)] -translate-x-1/2 overflow-y-auto rounded-2xl px-3.5 py-2 shadow-xl transition-colors"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-1.5">
-              <div className="flex items-center gap-1.5">
-                <span className="inline-flex items-center gap-1 text-sm font-black text-amber-300">
-                  <Brain className="h-4 w-4" /> AI 教练
+      {/* Compact AI Coach Overlay Docked in Sky Corridor Between Opponents Under Bottom Cards */}
+      <div
+        data-coach-overlay="true"
+        aria-hidden={!coachPanelOpen}
+        style={{
+          top: drawerTop,
+          width: 'clamp(280px, calc(40% - 76px), 430px)',
+        }}
+        className={`ddz-hud-glass-compact absolute left-1/2 z-[46] -translate-x-1/2 rounded-[12px] px-[10px] py-[6px] transition-[opacity,transform,visibility] duration-150 ease-out ${
+          coachPanelOpen
+            ? 'pointer-events-auto visible opacity-100 translate-y-0'
+            : 'pointer-events-none invisible opacity-0 -translate-y-2 [&_*]:pointer-events-none'
+        }`}
+      >
+        <div className="flex h-[24px] items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap">
+            <span className="inline-flex shrink-0 items-center gap-1 text-[12px] font-black text-amber-300">
+              <Brain className="h-3.5 w-3.5" /> AI 教练
+            </span>
+            {coachAdvice && (
+              <>
+                <span className="shrink-0 font-mono tabular-nums text-[11px] font-black text-sky-200">
+                  胜率 {Math.round(coachAdvice.projectedWinRate)}%
                 </span>
-                {tapDebug && (
-                  <span className="font-mono text-[10px] font-bold text-emerald-200/80">
-                    #{tapDebug.count}
+                {coachAdvice.tags[0] && (
+                  <span className="truncate rounded bg-sky-500/25 px-1.5 py-0.5 text-[10px] font-black leading-none text-sky-100">
+                    {coachAdvice.tags[0]}
                   </span>
                 )}
-                {coachAdvice && (
-                  <>
-                    <span className="font-mono tabular-nums text-xs font-black text-sky-200">
-                      胜率 {Math.round(coachAdvice.projectedWinRate)}%
-                    </span>
-                    <div className="flex flex-wrap items-center gap-1">
-                      {coachAdvice.tags.slice(0, 2).map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-md bg-sky-500/25 px-1.5 py-0.5 text-xs font-black text-sky-100"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </>
-                )}
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                {coachAdvice && !coachAdvice.isPass && isHumanTurn && phase === 'PLAYING' && (
-                  <button
-                    type="button"
-                    onClick={selectCoachCards}
-                    className="ios-hit-extend game-btn-emerald min-h-[38px] rounded-lg px-3 text-xs font-black cursor-pointer"
-                  >
-                    选中推荐牌
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={requestLiveCoach}
-                  className="ios-hit-extend inline-flex min-h-[38px] items-center gap-1 rounded-lg bg-amber-400/20 px-2.5 text-xs font-black text-amber-200 hover:bg-amber-400/30 cursor-pointer"
-                  title="重新分析当前局面"
-                >
-                  <RotateCcw className="h-3 w-3" /> 重析
-                </button>
-                <button
-                  type="button"
-                  onClick={toggleCoachPanel}
-                  aria-label="收起教练"
-                  className="ios-hit-extend flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg p-1 text-slate-300 hover:bg-white/10 hover:text-white cursor-pointer"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-
-            {coachLoading ? (
-              <div className="mt-1.5 text-xs text-sky-200/90 animate-pulse">
-                正在推演最佳配合与残局算杀路径…
-              </div>
-            ) : coachAdvice ? (
-              <p className="mt-1 text-xs leading-relaxed text-amber-50/95">
-                {coachAdvice.reason}
-              </p>
-            ) : (
-              <div className="mt-1 text-xs text-sky-200/85">
-                轮到您出牌时将自动生成实时战术建议。
-              </div>
+              </>
             )}
-          </motion.div>
+          </div>
+
+          <div className="relative z-10 flex shrink-0 items-center gap-2 whitespace-nowrap">
+            {coachAdvice && !coachAdvice.isPass && isHumanTurn && phase === 'PLAYING' && (
+              <button
+                type="button"
+                tabIndex={coachPanelOpen ? 0 : -1}
+                disabled={!coachPanelOpen}
+                data-coach-btn="选中"
+                {...bindInstantPress(selectCoachCards, () => onRecordTap('选中'))}
+                className="ios-hit-extend ios-hit-compact ios-hit-coach-select game-btn-emerald flex h-[24px] min-w-[42px] touch-manipulation select-none items-center justify-center rounded-md px-2 text-[11px] font-black cursor-pointer"
+              >
+                选中
+              </button>
+            )}
+            <button
+              type="button"
+              tabIndex={coachPanelOpen ? 0 : -1}
+              disabled={!coachPanelOpen}
+              data-coach-btn="重析"
+              {...bindInstantPress(requestLiveCoach, () => onRecordTap('重析'))}
+              className="ios-hit-extend ios-hit-compact inline-flex h-[24px] min-w-[56px] touch-manipulation select-none items-center justify-center gap-1 rounded-md bg-amber-400/20 px-2 text-[11px] font-black text-amber-200 hover:bg-amber-400/30 active:brightness-90 cursor-pointer"
+              title="重新分析当前局面"
+            >
+              <RotateCcw className="h-3 w-3" /> 重析
+            </button>
+            <button
+              type="button"
+              tabIndex={coachPanelOpen ? 0 : -1}
+              disabled={!coachPanelOpen}
+              data-coach-btn="收起教练"
+              {...bindInstantPress(toggleCoachPanel, () => onRecordTap('收起教练'))}
+              aria-label="收起教练"
+              className="ios-hit-extend ios-hit-compact ios-hit-compact-right flex h-[24px] w-[26px] touch-manipulation select-none items-center justify-center rounded-md text-slate-300 hover:bg-white/10 hover:text-white active:brightness-90 cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {coachLoading ? (
+          <div className="mt-[3px] truncate text-[12px] leading-[1.32] text-sky-200/90 animate-pulse">
+            正在推演最佳配合与残局算杀路径…
+          </div>
+        ) : coachAdvice ? (
+          <p
+            onClick={() => setCoachExpanded((prev) => !prev)}
+            title="点击展开或收起完整分析"
+            className={`mt-[3px] cursor-pointer text-[12px] leading-[1.32] text-amber-50/95 ${
+              coachExpanded ? '' : 'line-clamp-2'
+            }`}
+          >
+            {coachAdvice.reason}
+          </p>
+        ) : (
+          <div className="mt-[3px] truncate text-[12px] leading-[1.32] text-sky-200/85">
+            轮到您出牌时将自动生成实时战术建议。
+          </div>
         )}
-      </AnimatePresence>
+      </div>
     </>
   );
 });

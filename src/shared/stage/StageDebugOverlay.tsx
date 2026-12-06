@@ -5,6 +5,14 @@ import { StageSimulationPreset } from './types';
 
 export const DEBUG_VIEWPORT_PRESETS: StageSimulationPreset[] = [
   {
+    id: 'iphone-17e-844',
+    label: 'iPhone 17e 844×390',
+    viewportWidth: 844,
+    viewportHeight: 390,
+    safeInsets: { top: 0, right: 47, bottom: 21, left: 47 },
+    isCoarsePointer: true,
+  },
+  {
     id: 'iphone-17e-land',
     label: 'iPhone 17e 横屏+刘海',
     viewportWidth: 874,

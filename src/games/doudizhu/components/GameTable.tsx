@@ -6,7 +6,7 @@ import { calculatePublicMultiplier } from '../engine';
 import { TableEffects } from '../../../shared/effects/TableEffects';
 import { ChipBalancePill } from '../../../shared/components';
 import { GameStageShell, useStage } from '../../../shared/stage';
-import { APP_VERSION } from '../../../shared/version';
+import { bindInstantPress } from '../../../shared/utils/instantPress';
 import { usePlayerStore } from '../../../shared/store/playerStore';
 import { useDoudizhuProfileStore } from '../store/doudizhuProfileStore';
 import { useDoudizhuGameStore } from '../store/doudizhuGameStore';
@@ -65,6 +65,9 @@ const HeroCornerHud: React.FC = React.memo(() => {
     })),
   );
 
+  const { scale } = useStage();
+  const minBottomStage = Math.max(6, Math.ceil(6 / Math.max(0.25, scale)));
+
   const publicMult = calculatePublicMultiplier(
     gameState,
     gameState.settlement?.isSpring ?? false,
@@ -77,10 +80,10 @@ const HeroCornerHud: React.FC = React.memo(() => {
       {/* Compact Hero Info Strip Docked Over Hero Lower-Chest / Bottom-Left Corner */}
       <div
         style={{
-          left: 'max(10px, min(var(--stage-safe-left, 0px), 28px))',
-          bottom: 'max(8px, min(var(--stage-safe-bottom, 0px), 14px))',
+          left: 'max(12px, min(var(--stage-safe-left, 0px), 44px))',
+          bottom: `max(${minBottomStage}px, var(--stage-safe-bottom, 0px))`,
         }}
-        className="ddz-hud-glass pointer-events-none absolute z-30 flex h-[32px] items-center gap-1.5 rounded-xl px-2 whitespace-nowrap"
+        className="ddz-hud-glass-compact pointer-events-none absolute z-30 flex h-[32px] items-center gap-1.5 rounded-[10px] px-2 whitespace-nowrap"
       >
         <RoleBadge role={heroRole} size="sm" />
         <span className="text-xs font-black text-white">我</span>
@@ -103,10 +106,10 @@ const HeroCornerHud: React.FC = React.memo(() => {
       {/* Compact Bottom-Right Multiplier & Sort Controls Dock */}
       <div
         style={{
-          right: 'max(10px, min(var(--stage-safe-right, 0px), 28px))',
-          bottom: 'max(8px, min(var(--stage-safe-bottom, 0px), 14px))',
+          right: 'max(12px, min(var(--stage-safe-right, 0px), 44px))',
+          bottom: `max(${minBottomStage}px, var(--stage-safe-bottom, 0px))`,
         }}
-        className="ddz-hud-glass absolute z-30 flex h-[32px] items-center gap-2 rounded-xl px-2.5 whitespace-nowrap"
+        className="ddz-hud-glass-compact pointer-events-none absolute z-30 flex h-[32px] items-center gap-2 rounded-[10px] px-2.5 whitespace-nowrap"
       >
         <motion.div
           key={displayMultiplier}
@@ -124,9 +127,9 @@ const HeroCornerHud: React.FC = React.memo(() => {
 
         <button
           type="button"
-          onClick={toggleSortMode}
+          {...bindInstantPress(toggleSortMode)}
           title="切换手牌排序方式"
-          className="ios-hit-extend flex min-h-[32px] items-center gap-1 rounded-lg border border-sky-200/35 bg-white/10 px-2.5 text-xs font-black text-sky-50 hover:bg-white/20 cursor-pointer whitespace-nowrap"
+          className="ios-hit-extend ios-hit-up pointer-events-auto flex h-[24px] touch-manipulation select-none items-center gap-1 rounded-lg border border-sky-200/35 bg-white/10 px-2 text-xs font-black text-sky-50 hover:bg-white/20 active:brightness-90 cursor-pointer whitespace-nowrap"
         >
           <ArrowUpDown className="h-3 w-3 text-amber-300" />
           <span>{sortMode === 'rank' ? '排序:点数' : '排序:牌型'}</span>
@@ -209,8 +212,13 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
   );
 
   const difficulty = useDoudizhuProfileStore((s) => s.difficulty);
-  const { scale } = useStage();
-  const minTopStage = Math.max(20, Math.ceil(38 / Math.max(0.25, scale)));
+  const { scale, stageSafeInsets } = useStage();
+  const safeScale = Math.max(0.25, scale);
+  const minTopStage = Math.max(12, Math.ceil(12 / safeScale));
+  const safeTopExtra = Math.max(10, Math.ceil(10 / safeScale));
+  const topClearanceStage = Math.max(minTopStage, stageSafeInsets.top + safeTopExtra);
+  const minSideStage = Math.max(16, Math.ceil(16 / safeScale));
+  const topHudBottom = topClearanceStage + 34;
   const [showPuzzleHint, setShowPuzzleHint] = useState(false);
   const [counterOpen, setCounterOpen] = useState(false);
   const [tapDebug, setTapDebug] = useState<{ count: number; label: string } | null>(null);
@@ -295,10 +303,11 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
         {/* Dynamic Particle Effects Canvas */}
         <TableEffects fx={activeFx} onComplete={clearActiveFx} />
 
-        {/* Top Floating Navigation & Right Dock */}
+        {/* Top Single-Line Symmetric HUD */}
         <TopHudBar
           onExitToLobby={onExitToLobby}
-          minTopStage={minTopStage}
+          topClearanceStage={topClearanceStage}
+          minSideStage={minSideStage}
           counterOpen={counterOpen}
           onToggleCounter={handleToggleCounter}
           onCloseCounter={handleCloseCounter}
@@ -308,9 +317,10 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
           onRecordTap={recordTap}
         />
 
-        {/* Card Counter Popover, Tools Drawer & AI Coach Drawer */}
+        {/* Card Counter Popover, Tools Drawer & AI Coach Overlay */}
         <TableDrawers
-          minTopStage={minTopStage}
+          topHudBottom={topHudBottom}
+          minSideStage={minSideStage}
           counterOpen={counterOpen}
           onCloseCounter={handleCloseCounter}
           modeLabel={modeLabel}
@@ -455,13 +465,6 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
           <HeroCornerHud />
         </div>
 
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1.5 left-1/2 z-20 -translate-x-1/2 select-none font-mono text-[10px] font-bold text-white/50"
-        >
-          {APP_VERSION}
-          {tapDebug ? ` · ${tapDebug.label}#${tapDebug.count}` : ''}
-        </div>
         <BlindQuizModal />
         <SettlementGate onExitToLobby={onExitToLobby} />
       </div>

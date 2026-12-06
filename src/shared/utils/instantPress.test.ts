@@ -114,6 +114,85 @@ describe('bindInstantPress', () => {
     expect(action).not.toHaveBeenCalled();
   });
 
+  it('supports pointer capture and 2-4px touch jitter without cancelling', () => {
+    const action = vi.fn();
+    const setPointerCapture = vi.fn();
+    const releasePointerCapture = vi.fn();
+    const hasPointerCapture = vi.fn(() => true);
+    const target = {
+      disabled: false,
+      hasAttribute: () => false,
+      setPointerCapture,
+      releasePointerCapture,
+      hasPointerCapture,
+    } as unknown as HTMLElement;
+    const handlers = bindInstantPress(action);
+
+    handlers.onPointerDown({
+      pointerId: 7,
+      pointerType: 'touch',
+      button: 0,
+      clientX: 200,
+      clientY: 20,
+      currentTarget: target,
+      stopPropagation: vi.fn(),
+    } as unknown as React.PointerEvent<HTMLElement>);
+
+    expect(setPointerCapture).toHaveBeenCalledWith(7);
+
+    handlers.onPointerUp({
+      pointerId: 7,
+      pointerType: 'touch',
+      button: 0,
+      clientX: 204,
+      clientY: 23,
+      currentTarget: target,
+      stopPropagation: vi.fn(),
+    } as unknown as React.PointerEvent<HTMLElement>);
+
+    expect(releasePointerCapture).toHaveBeenCalledWith(7);
+    expect(action).toHaveBeenCalledTimes(1);
+  });
+
+  it('allows rapid consecutive pointerup taps within 1000ms while still deduplicating trailing clicks', () => {
+    const action = vi.fn();
+    const target = makeEventTarget();
+    const handlers = bindInstantPress(action);
+
+    for (let i = 1; i <= 2; i++) {
+      now += 250;
+      handlers.onPointerDown({
+        pointerId: i,
+        pointerType: 'touch',
+        button: 0,
+        clientX: 120,
+        clientY: 20,
+        currentTarget: target,
+        stopPropagation: vi.fn(),
+      } as unknown as React.PointerEvent<HTMLElement>);
+      now += 30;
+      handlers.onPointerUp({
+        pointerId: i,
+        pointerType: 'touch',
+        button: 0,
+        clientX: 121,
+        clientY: 21,
+        currentTarget: target,
+        stopPropagation: vi.fn(),
+      } as unknown as React.PointerEvent<HTMLElement>);
+    }
+
+    expect(action).toHaveBeenCalledTimes(2);
+
+    now += 100;
+    handlers.onClick({
+      currentTarget: target,
+      stopPropagation: vi.fn(),
+    } as unknown as React.MouseEvent<HTMLElement>);
+
+    expect(action).toHaveBeenCalledTimes(2);
+  });
+
   it('still supports keyboard / programmatic click and respects disabled state', () => {
     const action = vi.fn();
     const target = makeEventTarget();

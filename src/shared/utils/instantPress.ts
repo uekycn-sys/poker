@@ -7,7 +7,7 @@ interface ActivePress {
 }
 
 const activePointers = new Map<number, ActivePress>();
-const lastTriggeredAt = new WeakMap<EventTarget, number>();
+const lastPointerUpAt = new WeakMap<EventTarget, number>();
 
 const MOVE_TOLERANCE_PX = 14;
 const CLICK_DEDUPE_MS = 1000;
@@ -37,13 +37,7 @@ export function bindInstantPress(
   action: () => void,
   onTriggered?: () => void,
 ): InstantPressHandlers {
-  const fireOnce = (target: EventTarget) => {
-    const now = performance.now();
-    const prevElTs = lastTriggeredAt.get(target);
-    if (prevElTs !== undefined && now >= prevElTs && now - prevElTs < CLICK_DEDUPE_MS) {
-      return;
-    }
-    lastTriggeredAt.set(target, now);
+  const trigger = () => {
     onTriggered?.();
     action();
   };
@@ -53,6 +47,13 @@ export function bindInstantPress(
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       if (isDisabledTarget(e.currentTarget)) return;
       e.stopPropagation();
+      if (typeof e.currentTarget.setPointerCapture === 'function') {
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore synthetic or unsupported pointer capture
+        }
+      }
       activePointers.set(e.pointerId, {
         startX: e.clientX,
         startY: e.clientY,
@@ -63,6 +64,15 @@ export function bindInstantPress(
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       const press = activePointers.get(e.pointerId);
       activePointers.delete(e.pointerId);
+      if (typeof e.currentTarget.releasePointerCapture === 'function') {
+        try {
+          if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+            e.currentTarget.releasePointerCapture(e.pointerId);
+          }
+        } catch {
+          // Ignore synthetic or already-released capture
+        }
+      }
       if (!press || press.target !== e.currentTarget) return;
       if (isDisabledTarget(e.currentTarget)) return;
 
@@ -73,15 +83,30 @@ export function bindInstantPress(
       }
 
       e.stopPropagation();
-      fireOnce(e.currentTarget);
+      lastPointerUpAt.set(e.currentTarget, performance.now());
+      trigger();
     },
     onPointerCancel: (e) => {
       activePointers.delete(e.pointerId);
+      if (typeof e.currentTarget?.releasePointerCapture === 'function') {
+        try {
+          if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+            e.currentTarget.releasePointerCapture(e.pointerId);
+          }
+        } catch {
+          // Ignore synthetic or already-released capture
+        }
+      }
     },
     onClick: (e) => {
       if (isDisabledTarget(e.currentTarget)) return;
       e.stopPropagation();
-      fireOnce(e.currentTarget);
+      const now = performance.now();
+      const prevUpTs = lastPointerUpAt.get(e.currentTarget);
+      if (prevUpTs !== undefined && now >= prevUpTs && now - prevUpTs < CLICK_DEDUPE_MS) {
+        return;
+      }
+      trigger();
     },
   };
 }

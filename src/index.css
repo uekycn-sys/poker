@@ -65,6 +65,14 @@ body,
   font-family: "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
 }
 
+button,
+[role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 #app-stage {
   position: relative;
   width: 100%;
@@ -199,6 +207,17 @@ body,
   box-shadow:
     0 6px 18px rgba(15, 23, 42, 0.32),
     inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* Sleek Frosted Glass Capsule for Compact Single-Line Top HUD & Coach Overlay */
+.ddz-hud-glass-compact {
+  background: rgba(12, 26, 54, 0.72);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 4px 14px rgba(15, 23, 42, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 /* Bold Stylized Callout Text ("不叫" / "叫地主" / "不要") */
@@ -564,16 +583,73 @@ body,
   overflow: visible !important;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .ios-hit-extend::after {
   content: '';
   position: absolute;
-  top: -8px;
-  left: -6px;
-  right: -6px;
-  bottom: -16px;
-  pointer-events: auto;
+  top: var(--hit-top, -4px);
+  left: var(--hit-left, -4px);
+  right: var(--hit-right, -4px);
+  bottom: var(
+    --hit-bottom,
+    calc(-1 * max(10px, 46px / var(--stage-scale, 1) - var(--hit-visual-h, 54px) - 4px))
+  );
+}
+
+.ios-hit-hud {
+  --hit-visual-h: 34px;
+  --hit-top: -4px;
+  --hit-left: -4px;
+  --hit-right: -4px;
+}
+
+.ios-hit-hud-compact {
+  --hit-visual-h: 24px;
+  --hit-top: -4px;
+  --hit-left: -3px;
+  --hit-right: -3px;
+}
+
+.ios-hit-group-left {
+  --hit-left: calc(-1 * max(6px, 46px / var(--stage-scale, 1) - 44px));
+  --hit-right: 0px;
+}
+
+.ios-hit-group-right {
+  --hit-left: 0px;
+  --hit-right: -4px;
+}
+
+.ios-hit-compact {
+  --hit-top: calc(-1 * max(6px, (46px / var(--stage-scale, 1) - 24px) * 0.45));
+  --hit-bottom: calc(-1 * max(8px, (46px / var(--stage-scale, 1) - 24px) * 0.55));
+  --hit-left: -4px;
+  --hit-right: -4px;
+}
+
+.ios-hit-coach-select {
+  --hit-left: calc(-1 * max(6px, 46px / var(--stage-scale, 1) - 46px));
+  --hit-right: -4px;
+}
+
+.ios-hit-compact-right {
+  --hit-left: -4px;
+  --hit-right: calc(-1 * max(6px, 46px / var(--stage-scale, 1) - 30px));
+}
+
+.ios-hit-square-36 {
+  --hit-top: calc(-1 * max(6px, (46px / var(--stage-scale, 1) - 36px) * 0.5));
+  --hit-bottom: calc(-1 * max(6px, (46px / var(--stage-scale, 1) - 36px) * 0.5));
+  --hit-left: calc(-1 * max(6px, (46px / var(--stage-scale, 1) - 36px) * 0.5));
+  --hit-right: calc(-1 * max(6px, (46px / var(--stage-scale, 1) - 36px) * 0.5));
+}
+
+.ios-hit-up {
+  --hit-top: calc(-1 * max(10px, 46px / var(--stage-scale, 1) - 28px));
+  --hit-bottom: -4px;
 }
 
 @keyframes landlordStarTwinkle {
