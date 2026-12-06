@@ -24,7 +24,7 @@ import { TopHudBar } from './TopHudBar';
 import { TablePlayedZone } from './TablePlayedZone';
 import { HeroActionBar } from './HeroActionBar';
 import { TableDrawers } from './TableDrawers';
-import riversidePromenadeBgImg from '../../../assets/images/ddz_riverside_promenade_bg_1796105797906.webp';
+import riversidePromenadeBgImg from '../../../assets/images/ddz_riverside_promenade_bg_1796105797906.jpg';
 
 const DIFFICULTY_LABELS = {
   casual: '休闲 AI',
@@ -255,8 +255,22 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
         ? '复盘重打 · 大师 AI'
         : DIFFICULTY_LABELS[difficulty];
 
+  const backdropOverlay = (
+    <>
+      <img
+        src={riversidePromenadeBgImg}
+        alt=""
+        decoding="async"
+        referrerPolicy="no-referrer"
+        className="h-full w-full object-cover object-center"
+      />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-slate-950/50 via-slate-950/15 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-slate-950/65 via-slate-950/20 to-transparent" />
+    </>
+  );
+
   return (
-    <GameStageShell theme="doudizhu" shake={shakeScreen}>
+    <GameStageShell theme="doudizhu" shake={shakeScreen} bleedOverlay={backdropOverlay}>
       <div
         onDoubleClick={(e) => {
           if (
@@ -277,18 +291,6 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
         }}
         className="relative flex h-full w-full flex-col"
       >
-        {/* Bright Sunlit Sakura Riverside Promenade Backdrop */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-          <img
-            src={riversidePromenadeBgImg}
-            alt=""
-            decoding="async"
-            referrerPolicy="no-referrer"
-            className="h-full w-full scale-[1.02] object-cover object-center"
-          />
-          <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-slate-950/50 via-slate-950/15 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-slate-950/65 via-slate-950/20 to-transparent" />
-        </div>
 
         {/* Dynamic Particle Effects Canvas */}
         <TableEffects fx={activeFx} onComplete={clearActiveFx} />
