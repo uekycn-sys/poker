@@ -3,6 +3,7 @@
 一个纯前端、零后端依赖、插件化架构的多玩法棋牌训练与对战大厅（**Poker Master Suite**）。以深色高端俱乐部（暗祖母绿绒布 + 烫金卡片）为视觉基调，内置通用扑克牌渲染引擎、Web Audio 合成音效、Canvas 粒子特效、跨玩法资产与成就系统，以及可插拔的玩法注册表。
 
 > 在线体验（GitHub Pages）：https://uekycn-sys.github.io/poker/
+> 设计原则（后续开发与架构取舍准则）：[docs/DESIGN_PRINCIPLES.md](./docs/DESIGN_PRINCIPLES.md)
 
 ---
 
