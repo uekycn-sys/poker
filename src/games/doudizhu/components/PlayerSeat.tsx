@@ -50,7 +50,7 @@ export const PlayerSeat: React.FC<PlayerSeatProps> = React.memo(({
     <>
       {/* Compact Chest-Bottom / Table-Rim Nameplate Centered Under Opponent */}
       <div
-        className={`pointer-events-none absolute top-[38.5%] z-26 -translate-x-1/2 ${
+        className={`pointer-events-none absolute top-[33.5%] z-26 -translate-x-1/2 ${
           isLeft ? 'left-[22%]' : 'left-[78%]'
         }`}
       >
@@ -73,10 +73,17 @@ export const PlayerSeat: React.FC<PlayerSeatProps> = React.memo(({
 
             <span className="text-xs font-black tracking-wide text-white drop-shadow">{name}</span>
 
-            {doubleChoice && doubleChoice > 1 && (
+            {doubleChoice && doubleChoice > 1 ? (
               <span className="rounded bg-rose-500/85 px-1 py-0.5 font-mono tabular-nums text-[11px] font-black leading-none text-white">
                 ×{doubleChoice}
               </span>
+            ) : (
+              phase === 'DOUBLING' &&
+              doubleChoice === 1 && (
+                <span className="rounded bg-slate-600/90 px-1 py-0.5 text-[10px] font-black leading-none text-slate-100">
+                  不加倍
+                </span>
+              )
             )}
           </div>
 
@@ -110,7 +117,7 @@ export const PlayerSeat: React.FC<PlayerSeatProps> = React.memo(({
 
       {/* Table-Rim Miniature Blue Card-Back Counter Hugging Inner Side of Opponent */}
       <div
-        className={`pointer-events-none absolute top-[32%] z-30 flex flex-col items-center gap-0.5 ${
+        className={`pointer-events-none absolute top-[28.5%] z-30 flex flex-col items-center gap-0.5 ${
           isLeft ? 'left-[30%]' : 'right-[30%]'
         }`}
       >

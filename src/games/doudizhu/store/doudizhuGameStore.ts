@@ -722,7 +722,11 @@ export const useDoudizhuGameStore = create<DoudizhuGameStoreState>((set, get) =>
       }
       doudizhuSpeech.announceDouble(choice);
       soundEngine.playSelect();
-      showBubble(0, choice === 4 ? '超级加倍' : choice === 2 ? '加倍' : '不加倍', sessionToken);
+      showBubble(
+        0,
+        choice === 4 ? '超级加倍 ×4' : choice === 2 ? '加倍 ×2' : '不加倍',
+        sessionToken,
+      );
 
       const next = applyDoubleChoice(gameState, 0, choice);
       commitState(next, sessionToken);
@@ -1114,7 +1118,7 @@ export const useDoudizhuGameStore = create<DoudizhuGameStoreState>((set, get) =>
             soundEngine.playSelect();
             showBubble(
               seat,
-              choice === 4 ? '超级加倍' : choice === 2 ? '加倍' : '不加倍',
+              choice === 4 ? '超级加倍 ×4' : choice === 2 ? '加倍 ×2' : '不加倍',
               sessionToken,
             );
             const next = applyDoubleChoice(gameState, seat, choice);

@@ -37,19 +37,22 @@ const HeroCornerHud: React.FC = React.memo(() => {
     gameState,
     heroRole,
     handCount,
-    personalDouble,
+    doubleChoice0,
   } = useDoudizhuGameStore(
     useShallow((s) => ({
       gameState: s.gameState,
-      heroRole: (s.gameState.landlordSeat === null
+      heroRole: (s.gameState.landlordSeat === null ||
+      s.gameState.phase === 'IDLE' ||
+      s.gameState.phase === 'BIDDING'
         ? 'pending'
         : s.gameState.landlordSeat === 0
           ? 'landlord'
           : 'farmer') as DoudizhuRole,
       handCount: s.gameState.hands[0].length,
-      personalDouble: s.gameState.doubleChoices[0] ?? 1,
+      doubleChoice0: s.gameState.doubleChoices[0],
     })),
   );
+  const personalDouble = doubleChoice0 ?? 1;
 
   const { chips, lastChipDelta } = usePlayerStore(
     useShallow((s) => ({
@@ -90,10 +93,17 @@ const HeroCornerHud: React.FC = React.memo(() => {
         <span className="font-mono tabular-nums text-xs font-black text-amber-200">
           {handCount}张
         </span>
-        {personalDouble > 1 && (
+        {personalDouble > 1 ? (
           <span className="rounded bg-rose-500/85 px-1 py-0.5 font-mono tabular-nums text-[11px] font-black leading-none text-white">
             ×{personalDouble}
           </span>
+        ) : (
+          gameState.phase === 'DOUBLING' &&
+          doubleChoice0 === 1 && (
+            <span className="rounded bg-slate-600/85 px-1 py-0.5 text-[10px] font-black leading-none text-slate-100">
+              不加倍
+            </span>
+          )
         )}
         <ChipBalancePill
           chips={chips}
@@ -251,7 +261,7 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
     );
 
   const getSeatRole = (seat: 0 | 1 | 2): DoudizhuRole => {
-    if (landlordSeat === null) return 'pending';
+    if (phase === 'IDLE' || phase === 'BIDDING' || landlordSeat === null) return 'pending';
     return landlordSeat === seat ? 'landlord' : 'farmer';
   };
 
@@ -429,7 +439,7 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
                 initial={{ opacity: 0, y: 8, scale: 0.85 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.85 }}
-                className="pointer-events-none absolute left-1/2 top-[43%] -translate-x-1/2 z-30 whitespace-nowrap text-3xl font-black tracking-wide ddz-callout-text"
+                className="pointer-events-none absolute left-1/2 top-[45%] -translate-x-1/2 z-30 whitespace-nowrap text-3xl font-black tracking-wide ddz-callout-text"
               >
                 {seatBubbles[0]}
               </motion.div>
@@ -457,7 +467,7 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
           {/* Hero HandBar */}
           <div
             style={{ bottom: 'max(14px, min(var(--stage-safe-bottom, 0px), 20px))' }}
-            className="absolute left-1/2 z-22 flex w-[min(700px,calc(100%-300px))] -translate-x-1/2 justify-center"
+            className="absolute left-1/2 z-22 flex w-[min(760px,calc(100%-220px))] -translate-x-1/2 justify-center"
           >
             <HandBar />
           </div>

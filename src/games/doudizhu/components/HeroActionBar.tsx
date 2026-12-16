@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import {
   ArrowUpCircle,
   Ban,
@@ -81,12 +81,27 @@ export const HeroActionBar: React.FC = React.memo(() => {
   }, [selectedCards, lastPlay]);
 
   const isHumanTurn = currentTurn === 0;
-  const waitTurnLabel =
-    currentTurn === 1
-      ? '轮到下家操作…'
-      : currentTurn === 2
-        ? '轮到上家操作…'
-        : null;
+  const actionGuardUntilRef = useRef(0);
+
+  useEffect(() => {
+    if (isHumanTurn && (phase === 'BIDDING' || phase === 'DOUBLING' || phase === 'PLAYING')) {
+      actionGuardUntilRef.current = performance.now() + 280;
+    }
+  }, [phase, isHumanTurn]);
+
+  const runGuarded = (fn: () => void) => {
+    if (performance.now() < actionGuardUntilRef.current) return;
+    fn();
+  };
+
+  const turnSeatName = currentTurn === 1 ? '下家' : currentTurn === 2 ? '上家' : null;
+  const waitTurnLabel = turnSeatName
+    ? phase === 'BIDDING'
+      ? `叫分阶段 · 轮到${turnSeatName}…`
+      : phase === 'DOUBLING'
+        ? `加倍阶段 · 轮到${turnSeatName}…`
+        : `轮到${turnSeatName}出牌…`
+    : null;
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -144,7 +159,7 @@ export const HeroActionBar: React.FC = React.memo(() => {
           <TurnAlarmClock />
           <button
             type="button"
-            onClick={() => humanBid('PASS')}
+            onClick={() => runGuarded(() => humanBid('PASS'))}
             className="game-btn-slate inline-flex h-[42px] items-center gap-2 rounded-2xl px-5 text-lg font-black cursor-pointer"
           >
             <Ban className="h-5 w-5" />
@@ -152,7 +167,7 @@ export const HeroActionBar: React.FC = React.memo(() => {
           </button>
           <button
             type="button"
-            onClick={() => humanBid(firstCallerSeat === null ? 'CALL' : 'GRAB')}
+            onClick={() => runGuarded(() => humanBid(firstCallerSeat === null ? 'CALL' : 'GRAB'))}
             className="game-btn-gold inline-flex h-[42px] items-center gap-2 rounded-2xl px-6 text-lg font-black cursor-pointer"
           >
             <Crown className="h-5 w-5" />
@@ -161,7 +176,7 @@ export const HeroActionBar: React.FC = React.memo(() => {
           {!mingpaiSeats.includes(0) && (
             <button
               type="button"
-              onClick={humanMingpai}
+              onClick={() => runGuarded(humanMingpai)}
               className="game-btn-crimson inline-flex h-[42px] items-center gap-2 rounded-2xl px-5 text-lg font-black cursor-pointer"
             >
               <Eye className="h-5 w-5" /> 明牌 ×4
@@ -171,23 +186,26 @@ export const HeroActionBar: React.FC = React.memo(() => {
       ) : phase === 'DOUBLING' && isHumanTurn && doubleChoice0 === null ? (
         <div className="flex items-center justify-center gap-2.5 whitespace-nowrap">
           <TurnAlarmClock />
+          <span className="ddz-hud-glass rounded-full border border-amber-300/45 px-2.5 py-1 text-xs font-black text-amber-200">
+            加倍阶段
+          </span>
           <button
             type="button"
-            onClick={() => humanDouble(1)}
+            onClick={() => runGuarded(() => humanDouble(1))}
             className="game-btn-slate inline-flex h-[42px] items-center gap-2 rounded-2xl px-5 text-lg font-black cursor-pointer"
           >
             <Ban className="h-5 w-5" /> 不加倍
           </button>
           <button
             type="button"
-            onClick={() => humanDouble(2)}
+            onClick={() => runGuarded(() => humanDouble(2))}
             className="game-btn-gold inline-flex h-[42px] items-center gap-2 rounded-2xl px-5 text-lg font-black cursor-pointer"
           >
             <ChevronsUp className="h-5 w-5" /> 加倍 ×2
           </button>
           <button
             type="button"
-            onClick={() => humanDouble(4)}
+            onClick={() => runGuarded(() => humanDouble(4))}
             className="game-btn-crimson inline-flex h-[42px] items-center gap-2 rounded-2xl px-5 text-lg font-black cursor-pointer"
           >
             <Sparkles className="h-5 w-5" /> 超级加倍 ×4
@@ -226,7 +244,7 @@ export const HeroActionBar: React.FC = React.memo(() => {
           {lastPlay !== null && (
             <button
               type="button"
-              onClick={humanPass}
+              onClick={() => runGuarded(humanPass)}
               className="game-btn-slate inline-flex h-[42px] items-center gap-1.5 rounded-2xl px-5 text-lg font-black cursor-pointer"
             >
               <SkipForward className="h-5 w-5" /> 不要
@@ -254,7 +272,7 @@ export const HeroActionBar: React.FC = React.memo(() => {
           <button
             type="button"
             disabled={!matchedSelection}
-            onClick={humanPlaySelected}
+            onClick={() => runGuarded(humanPlaySelected)}
             className={`inline-flex h-[42px] items-center gap-2 rounded-2xl px-6 text-lg font-black transition ${
               matchedSelection
                 ? 'game-btn-gold cursor-pointer'

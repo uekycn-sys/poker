@@ -207,7 +207,7 @@ export const TableEffects: React.FC<TableEffectsProps> = ({ fx, onComplete }) =>
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 1.12, y: -14 }}
             transition={{ type: 'spring', stiffness: 360, damping: 22 }}
-            className="absolute inset-x-0 top-[22%] flex justify-center px-4"
+            className="absolute inset-x-0 top-[11%] flex justify-center px-4"
           >
             <div
               className={`rounded-2xl border-2 px-8 py-3 text-center shadow-[0_18px_48px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.28)] ${

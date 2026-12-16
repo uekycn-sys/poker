@@ -63,6 +63,23 @@ function getCornerRankLabel(rank: number): string {
   }
 }
 
+function getCardAriaLabel(card?: PlayingCardData, faceDown?: boolean): string {
+  if (faceDown || !card) return '牌背';
+  if (card.rank === 17) return '大王';
+  if (card.rank === 16) return '小王';
+  const suitLabel =
+    card.suit === 'spades'
+      ? '黑桃'
+      : card.suit === 'hearts'
+        ? '红桃'
+        : card.suit === 'clubs'
+          ? '梅花'
+          : card.suit === 'diamonds'
+            ? '方块'
+            : '';
+  return `${suitLabel}${getCornerRankLabel(card.rank)}`;
+}
+
 function SuitIcon({
   suit,
   className = 'w-4 h-4',
@@ -353,6 +370,8 @@ export const PlayingCard: React.FC<PlayingCardProps> = React.memo(({
 
     return (
       <div
+        role="img"
+        aria-label="牌背"
         className={`${sizeCls} relative select-none overflow-hidden border border-amber-300/75 bg-gradient-to-br ${backGradCls} shadow-[0_2px_0_rgba(120,85,20,0.7),0_7px_16px_rgba(0,0,0,0.52)] ${className}`}
       >
         <svg viewBox="0 0 80 112" className="block h-full w-full shrink-0" preserveAspectRatio="none" aria-hidden="true">
@@ -432,6 +451,8 @@ export const PlayingCard: React.FC<PlayingCardProps> = React.memo(({
   const isRed = card.suit === 'hearts' || card.suit === 'diamonds' || card.rank === 17;
   const colorCls = isRed ? 'text-[#d90429]' : 'text-[#09090b]';
   const label = getCornerRankLabel(card.rank);
+  const ariaLabel = getCardAriaLabel(card, faceDown);
+  const isTen = label === '10';
   const showRoyalArt =
     isJoker ||
     card.rank === 11 ||
@@ -465,10 +486,16 @@ export const PlayingCard: React.FC<PlayingCardProps> = React.memo(({
     size === 'xs'
       ? 'text-[14px]'
       : size === 'sm'
-        ? 'text-[20px] leading-none'
+        ? isTen
+          ? 'text-[17px] leading-none tracking-[-0.08em]'
+          : 'text-[20px] leading-none tracking-tighter'
         : size === 'md'
-          ? 'text-[26px] leading-none'
-          : 'text-[34px] leading-none';
+          ? isTen
+            ? 'text-[22px] leading-none tracking-[-0.08em]'
+            : 'text-[26px] leading-none tracking-tighter'
+          : isTen
+            ? 'text-[28px] leading-none tracking-[-0.08em]'
+            : 'text-[34px] leading-none tracking-tighter';
 
   const jokerCornerTextSize =
     size === 'xs'
@@ -483,6 +510,8 @@ export const PlayingCard: React.FC<PlayingCardProps> = React.memo(({
     const isBig = card.rank === 17;
     return (
       <div
+        role="img"
+        aria-label={ariaLabel}
         className={`${sizeCls} ${borderGlow} relative select-none overflow-hidden border bg-gradient-to-b ${
           wildActive
             ? 'from-[#fff9e6] via-[#fef3c7] to-[#fde68a]'
@@ -496,6 +525,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = React.memo(({
           }`}
         />
         <div
+          aria-hidden="true"
           className={`relative z-10 flex h-full w-full flex-col items-center justify-center gap-0.5 px-0.5 leading-none ${colorCls}`}
         >
           {isJoker ? (
@@ -527,6 +557,8 @@ export const PlayingCard: React.FC<PlayingCardProps> = React.memo(({
 
   return (
     <div
+      role="img"
+      aria-label={ariaLabel}
       className={`${sizeCls} ${borderGlow} relative select-none overflow-hidden border bg-gradient-to-b ${
         wildActive
           ? 'from-[#fff9e6] via-[#fef3c7] to-[#fde68a]'
@@ -562,7 +594,10 @@ export const PlayingCard: React.FC<PlayingCardProps> = React.memo(({
       )}
 
       {/* Top-left rank & suit */}
-      <div className={`absolute left-1.5 top-1.5 flex flex-col items-center leading-none ${colorCls}`}>
+      <div
+        aria-hidden="true"
+        className={`absolute ${isTen ? 'left-1' : 'left-1.5'} top-1.5 flex flex-col items-center leading-none ${colorCls}`}
+      >
         {isJoker ? (
           <div className={`flex flex-col items-center ${jokerCornerTextSize} font-black`}>
             {['J', 'O', 'K', 'E', 'R'].map((ch, idx) => (
@@ -571,7 +606,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = React.memo(({
           </div>
         ) : (
           <>
-            <span className={`${cornerTextSize} font-black tracking-tighter`}>{label}</span>
+            <span className={`${cornerTextSize} font-black`}>{label}</span>
             <SuitIcon
               suit={card.suit as Exclude<CardSuit, 'joker'>}
               className={
@@ -617,6 +652,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = React.memo(({
       {/* Bottom-right mirrored index on large cards */}
       {size === 'lg' && (
         <div
+          aria-hidden="true"
           className={`absolute bottom-1.5 right-1.5 flex rotate-180 flex-col items-center leading-none opacity-85 ${colorCls}`}
         >
           {isJoker ? (

@@ -58,7 +58,10 @@ export const TopHudBar: React.FC<TopHudBarProps> = React.memo(({
       matchMode: s.matchMode,
       activePuzzle: s.activePuzzle,
       bottomCards: s.gameState.bottomCards,
-      bottomRevealed: s.gameState.landlordSeat !== null,
+      bottomRevealed:
+        s.gameState.landlordSeat !== null &&
+        s.gameState.phase !== 'IDLE' &&
+        s.gameState.phase !== 'BIDDING',
       autoPlay: s.autoPlay,
       coachPanelOpen: s.coachPanelOpen,
       toolsOpen: s.toolsPanelOpen,

@@ -7,7 +7,7 @@ export const TablePlayedZone: React.FC = React.memo(() => {
   const tablePlays = useDoudizhuGameStore((s) => s.tablePlays);
 
   return (
-    <div className="pointer-events-none absolute inset-x-[23%] top-[33%] z-20 flex h-[86px] items-center justify-between gap-2">
+    <div className="pointer-events-none absolute inset-x-[28%] top-[42%] z-22 flex h-[86px] items-center justify-between gap-2">
       {([2, 0, 1] as const).map((seat) => {
         const play = tablePlays[seat];
         const alignClass =

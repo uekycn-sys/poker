@@ -111,4 +111,33 @@ describe('useDoudizhuGameStore interactions', () => {
     expect(useDoudizhuGameStore.getState().gameState.phase).toBe('FINISHED');
     expect(useDoudizhuGameStore.getState().aiThinkingSeat).toBeNull();
   });
+
+  it('shows explicit multiplier callout bubble when choosing double in DOUBLING phase', () => {
+    const base = createInitialGameState(100);
+    const doublingState = {
+      ...base,
+      phase: 'DOUBLING' as const,
+      landlordSeat: 0 as const,
+      currentTurn: 0 as const,
+      hands: [
+        parseCards('2 A K'),
+        parseCards('Q J 10'),
+        parseCards('9 8 7'),
+      ] as [ReturnType<typeof parseCards>, ReturnType<typeof parseCards>, ReturnType<typeof parseCards>],
+      doubleChoices: [null, null, null] as [null, null, null],
+    };
+
+    useDoudizhuGameStore.setState({
+      screen: 'table',
+      matchMode: 'standard',
+      gameState: doublingState,
+    });
+
+    useDoudizhuGameStore.getState().humanDouble(4);
+    const updated = useDoudizhuGameStore.getState();
+    expect(updated.gameState.doubleChoices[0]).toBe(4);
+    expect(updated.seatBubbles[0]).toBe('超级加倍 ×4');
+    expect(updated.gameState.phase).toBe('DOUBLING');
+    expect(updated.gameState.currentTurn).toBe(1);
+  });
 });
