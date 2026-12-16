@@ -67,6 +67,22 @@ function swVersionPlugin(): Plugin {
 export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss(), swVersionPlugin()],
+  resolve: {
+    dedupe: ['react', 'react-dom'],
+  },
+  optimizeDeps: {
+    include: [
+      'react',
+      'react-dom',
+      'react/jsx-runtime',
+      'react/jsx-dev-runtime',
+      'zustand',
+      'zustand/middleware',
+      'zustand/react/shallow',
+      'framer-motion',
+      'lucide-react',
+    ],
+  },
   build: {
     rollupOptions: {
       output: {
