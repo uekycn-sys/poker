@@ -425,16 +425,9 @@ describe('DouZero-ADP FP16 Neural Network AI', () => {
       parseCards('8 8 8 8 2 A K Q 9 5 4'),
       [4, 1, 2],
     );
-    const screenshot1Move = chooseBestMove(screenshot1State, 0, 'master', makeSeededRng(20261203), {
-      matchMode: 'standard',
-    });
-    expect(screenshot1Move.isPass).toBe(false);
-    expect(screenshot1Move.usedNeuralModel).toBe(true);
-
-    const screenshot1Coach = analyzeCoachRecommendation(screenshot1State, 0, makeSeededRng(20261203));
-    expect(screenshot1Coach.isPass).toBe(false);
-
-    // 2. Zero-peeking check: moving 8888 from seat 2 to seat 1 (same counts & moveHistory) yields identical move
+    const origPerformanceNow = performance.now.bind(performance);
+    let screenshot1Move: ReturnType<typeof chooseBestMove>;
+    let swappedMove: ReturnType<typeof chooseBestMove>;
     const swappedState: GameState = {
       ...screenshot1State,
       hands: [
@@ -443,9 +436,25 @@ describe('DouZero-ADP FP16 Neural Network AI', () => {
         parseCards('2 A K Q 9 7 5 4 4 3 5'),
       ],
     };
-    const swappedMove = chooseBestMove(swappedState, 0, 'master', makeSeededRng(20261203), {
-      matchMode: 'standard',
-    });
+    // Freeze wall-clock during paired determinism check so CI jitter cannot cut off different sample counts.
+    performance.now = () => 0;
+    try {
+      screenshot1Move = chooseBestMove(screenshot1State, 0, 'master', makeSeededRng(20261203), {
+        matchMode: 'standard',
+      });
+      swappedMove = chooseBestMove(swappedState, 0, 'master', makeSeededRng(20261203), {
+        matchMode: 'standard',
+      });
+    } finally {
+      performance.now = origPerformanceNow;
+    }
+    expect(screenshot1Move.isPass).toBe(false);
+    expect(screenshot1Move.usedNeuralModel).toBe(true);
+
+    const screenshot1Coach = analyzeCoachRecommendation(screenshot1State, 0, makeSeededRng(20261203));
+    expect(screenshot1Coach.isPass).toBe(false);
+
+    // 2. Zero-peeking check: moving 8888 from seat 2 to seat 1 (same counts & moveHistory) yields identical move
     expect(swappedMove.pattern?.type).toBe(screenshot1Move.pattern?.type);
     expect(swappedMove.cards.map((c) => c.id)).toEqual(screenshot1Move.cards.map((c) => c.id));
 
