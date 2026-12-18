@@ -68,7 +68,7 @@ export const CardCounterBar: React.FC<CardCounterBarProps> = ({ onClose }) => {
   const jokerAlert = counts[Rank.BIG_JOKER] === 1 && counts[Rank.SMALL_JOKER] === 1;
 
   return (
-    <div className="ddz-hud-glass flex flex-col items-center gap-2 rounded-2xl border-2 border-amber-200/70 px-4 py-3 shadow-2xl">
+    <div className="ddz-hud-glass flex max-w-[540px] flex-col items-center gap-1.5 rounded-2xl border-2 border-amber-200/70 px-3 py-2 shadow-2xl">
       {/* Mode Switcher + Close */}
       <div className="flex w-full items-center justify-between gap-3 whitespace-nowrap">
         <span className="inline-flex items-center gap-1.5 text-base font-black text-amber-200">
@@ -136,7 +136,7 @@ export const CardCounterBar: React.FC<CardCounterBarProps> = ({ onClose }) => {
             return (
               <div
                 key={r}
-                className={`flex min-w-[36px] flex-col items-center rounded-xl border px-1.5 py-1 leading-tight ${
+                className={`flex min-w-[29px] flex-col items-center rounded-lg border px-1 py-0.5 leading-tight ${
                   count === 0
                     ? 'border-white/10 bg-white/5 opacity-35'
                     : isBombThreat
@@ -144,8 +144,8 @@ export const CardCounterBar: React.FC<CardCounterBarProps> = ({ onClose }) => {
                       : 'border-amber-400/40 bg-emerald-950/90 text-amber-100'
                 }`}
               >
-                <span className="text-sm font-black">{shortLabel}</span>
-                <span className="font-mono tabular-nums text-base font-black text-amber-300">
+                <span className="text-xs font-black">{shortLabel}</span>
+                <span className="font-mono tabular-nums text-sm font-black text-amber-300">
                   {count}
                 </span>
               </div>

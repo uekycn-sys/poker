@@ -64,11 +64,11 @@ export const HandBar: React.FC = React.memo(() => {
 
   // Dynamic virtual stage metrics matched to scoped --card-lg-w (84px) across available HandBar width
   const cardWidth = 84;
-  const availableWidth = Math.max(300, (measuredWidth > 0 ? measuredWidth : stageWidth - 200) - 4);
+  const availableWidth = Math.max(320, (measuredWidth > 0 ? measuredWidth : stageWidth - 200) - 8);
   const count = Math.max(1, sortedHand.length);
-  const idealVisibleStep = 54;
+  const idealVisibleStep = 56;
   const maxStep = count > 1 ? Math.floor((availableWidth - cardWidth) / (count - 1)) : cardWidth;
-  const visibleStep = Math.max(24, Math.min(idealVisibleStep, maxStep));
+  const visibleStep = Math.max(28, Math.min(idealVisibleStep, maxStep));
   const overlapPx = Math.max(8, cardWidth - visibleStep);
   const liftSelected = -16;
   const liftPreview = -9;

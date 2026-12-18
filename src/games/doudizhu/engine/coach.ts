@@ -412,12 +412,14 @@ function buildCoachExplanation(
   }
 
   const playedIds = new Set(decision.cards.map((c) => c.id));
-  const hasRemainingControl = hand.some((c) => !playedIds.has(c.id) && c.rank >= Rank.TWO);
+  const hasTwo = hand.some((c) => !playedIds.has(c.id) && c.rank === Rank.TWO);
+  const hasJoker = hand.some((c) => !playedIds.has(c.id) && c.rank >= Rank.SMALL_JOKER);
+  const controlText = hasTwo && hasJoker ? '2 与王牌' : hasTwo ? '2' : hasJoker ? '王牌' : '';
   tags.push('稳健推进');
   return {
     reason:
-      hasRemainingControl && pattern.mainRank < Rank.TWO
-        ? `推荐出${label}：顺势推进手牌轮次，同时保留 2 与王牌用于后续控场。`
+      controlText && pattern.mainRank < Rank.TWO
+        ? `推荐出${label}：顺势推进手牌轮次，同时保留 ${controlText} 用于后续控场。`
         : `推荐出${label}：按当前最优牌序推进手牌轮次，保持手牌结构流畅。`,
     tags,
   };

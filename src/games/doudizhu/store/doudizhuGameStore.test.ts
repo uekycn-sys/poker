@@ -140,4 +140,55 @@ describe('useDoudizhuGameStore interactions', () => {
     expect(updated.gameState.phase).toBe('DOUBLING');
     expect(updated.gameState.currentTurn).toBe(1);
   });
+
+  it('prioritizes cached coach recommendation on first cycleHint click and cycles alternatives', () => {
+    const base = createInitialGameState(100);
+    const hand = parseCards('3 4 5 6 7 8 9');
+    const straightCards = hand.slice(0, 5);
+    const playingState = {
+      ...base,
+      phase: 'PLAYING' as const,
+      landlordSeat: 0 as const,
+      currentTurn: 0 as const,
+      lastPlay: null,
+      hands: [hand, parseCards('K Q'), parseCards('A 2')] as [
+        ReturnType<typeof parseCards>,
+        ReturnType<typeof parseCards>,
+        ReturnType<typeof parseCards>,
+      ],
+      playCounts: [0, 0, 0] as [number, number, number],
+    };
+
+    useDoudizhuGameStore.setState({
+      screen: 'table',
+      matchMode: 'standard',
+      gameState: playingState,
+      hints: [],
+      hintIndex: 0,
+      selectedCardIds: [],
+      coachAdvice: {
+        isPass: false,
+        cards: straightCards,
+        pattern: {
+          type: 'STRAIGHT',
+          mainRank: straightCards[0].rank,
+          length: 5,
+          chainLength: 5,
+          cards: straightCards,
+        },
+        reason: '推荐出5连顺子',
+        tags: ['减少手数'],
+        currentWinRate: 60,
+        projectedWinRate: 65,
+      },
+    });
+
+    useDoudizhuGameStore.getState().cycleHint();
+    expect(useDoudizhuGameStore.getState().selectedCardIds).toEqual(straightCards.map((c) => c.id));
+
+    useDoudizhuGameStore.getState().cycleHint();
+    expect(useDoudizhuGameStore.getState().selectedCardIds).not.toEqual(
+      straightCards.map((c) => c.id),
+    );
+  });
 });

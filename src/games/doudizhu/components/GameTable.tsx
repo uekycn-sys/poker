@@ -98,7 +98,7 @@ const HeroCornerHud: React.FC = React.memo(() => {
             ×{personalDouble}
           </span>
         ) : (
-          gameState.phase === 'DOUBLING' &&
+          (gameState.phase === 'DOUBLING' || gameState.phase === 'PLAYING') &&
           doubleChoice0 === 1 && (
             <span className="rounded bg-slate-600/85 px-1 py-0.5 text-[10px] font-black leading-none text-slate-100">
               不加倍
@@ -237,7 +237,15 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
     setTapDebug((prev) => ({ count: (prev?.count ?? 0) + 1, label }));
   }, []);
 
-  const handleToggleCounter = useCallback(() => setCounterOpen((prev) => !prev), []);
+  const handleToggleCounter = useCallback(() => {
+    setCounterOpen((prev) => {
+      const next = !prev;
+      if (next && useDoudizhuGameStore.getState().coachPanelOpen) {
+        useDoudizhuGameStore.getState().toggleCoachPanel();
+      }
+      return next;
+    });
+  }, []);
   const handleCloseCounter = useCallback(() => setCounterOpen(false), []);
   const handleTogglePuzzleHint = useCallback(() => setShowPuzzleHint((p) => !p), []);
   const handleResetPuzzleHint = useCallback(() => setShowPuzzleHint(false), []);
@@ -467,7 +475,7 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
           {/* Hero HandBar */}
           <div
             style={{ bottom: 'max(14px, min(var(--stage-safe-bottom, 0px), 20px))' }}
-            className="absolute left-1/2 z-22 flex w-[min(760px,calc(100%-220px))] -translate-x-1/2 justify-center"
+            className="absolute left-[52%] z-22 flex w-[min(820px,calc(100%-240px))] -translate-x-1/2 justify-center pl-2"
           >
             <HandBar />
           </div>

@@ -78,7 +78,7 @@ export const PlayerSeat: React.FC<PlayerSeatProps> = React.memo(({
                 ×{doubleChoice}
               </span>
             ) : (
-              phase === 'DOUBLING' &&
+              (phase === 'DOUBLING' || phase === 'PLAYING') &&
               doubleChoice === 1 && (
                 <span className="rounded bg-slate-600/90 px-1 py-0.5 text-[10px] font-black leading-none text-slate-100">
                   不加倍

@@ -797,13 +797,31 @@ export const useDoudizhuGameStore = create<DoudizhuGameStoreState>((set, get) =>
 
     cycleHint: () => {
       disableAutoPlayIfActive();
-      const { gameState, hints, hintIndex } = get();
+      const { gameState, hints, hintIndex, coachAdvice } = get();
       if (gameState.phase !== 'PLAYING' || gameState.currentTurn !== 0) return;
 
-      const list =
-        hints.length > 0
-          ? hints
-          : findBeatingPlays(gameState.hands[0], gameState.lastPlay?.pattern ?? null);
+      let list = hints;
+      if (list.length === 0) {
+        const baseList = findBeatingPlays(gameState.hands[0], gameState.lastPlay?.pattern ?? null);
+        if (coachAdvice && !coachAdvice.isPass && coachAdvice.pattern) {
+          const coachIdsKey = [...coachAdvice.cards]
+            .map((c) => c.id)
+            .sort()
+            .join(',');
+          const matchIdx = baseList.findIndex(
+            (p) => [...p.cards].map((c) => c.id).sort().join(',') === coachIdsKey,
+          );
+          if (matchIdx > 0) {
+            list = [baseList[matchIdx], ...baseList.slice(0, matchIdx), ...baseList.slice(matchIdx + 1)];
+          } else if (matchIdx === 0) {
+            list = baseList;
+          } else {
+            list = [coachAdvice.pattern, ...baseList];
+          }
+        } else {
+          list = baseList;
+        }
+      }
       if (list.length === 0) {
         get().humanPass();
         return;

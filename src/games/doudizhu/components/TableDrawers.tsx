@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Brain, Megaphone, MicOff, RotateCcw, Volume2, VolumeX, X } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
@@ -71,6 +71,12 @@ export const TableDrawers: React.FC<TableDrawersProps> = React.memo(({
   const [coachExpanded, setCoachExpanded] = useState(false);
   const isHumanTurn = currentTurn === 0;
   const drawerTop = topHudBottom + 7;
+
+  useEffect(() => {
+    if (coachPanelOpen && counterOpen) {
+      onCloseCounter();
+    }
+  }, [coachPanelOpen, counterOpen, onCloseCounter]);
 
   return (
     <>
@@ -202,11 +208,6 @@ export const TableDrawers: React.FC<TableDrawersProps> = React.memo(({
                 <span className="shrink-0 font-mono tabular-nums text-[11px] font-black text-sky-200">
                   胜率 {Math.round(coachAdvice.projectedWinRate)}%
                 </span>
-                {coachAdvice.tags[0] && (
-                  <span className="truncate rounded bg-sky-500/25 px-1.5 py-0.5 text-[10px] font-black leading-none text-sky-100">
-                    {coachAdvice.tags[0]}
-                  </span>
-                )}
               </>
             )}
           </div>
@@ -261,6 +262,11 @@ export const TableDrawers: React.FC<TableDrawersProps> = React.memo(({
               coachExpanded ? '' : 'line-clamp-2'
             }`}
           >
+            {coachAdvice.tags[0] && (
+              <span className="mr-1.5 inline-block shrink-0 whitespace-nowrap rounded bg-sky-500/25 px-1.5 py-0.5 align-middle text-[10px] font-black leading-none text-sky-100">
+                {coachAdvice.tags[0]}
+              </span>
+            )}
             {coachAdvice.reason}
           </p>
         ) : (
