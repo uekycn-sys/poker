@@ -238,14 +238,12 @@ export const GameTable: React.FC<GameTableProps> = ({ onExitToLobby }) => {
   }, []);
 
   const handleToggleCounter = useCallback(() => {
-    setCounterOpen((prev) => {
-      const next = !prev;
-      if (next && useDoudizhuGameStore.getState().coachPanelOpen) {
-        useDoudizhuGameStore.getState().toggleCoachPanel();
-      }
-      return next;
-    });
-  }, []);
+    const next = !counterOpen;
+    if (next && useDoudizhuGameStore.getState().coachPanelOpen) {
+      useDoudizhuGameStore.getState().toggleCoachPanel();
+    }
+    setCounterOpen(next);
+  }, [counterOpen]);
   const handleCloseCounter = useCallback(() => setCounterOpen(false), []);
   const handleTogglePuzzleHint = useCallback(() => setShowPuzzleHint((p) => !p), []);
   const handleResetPuzzleHint = useCallback(() => setShowPuzzleHint(false), []);

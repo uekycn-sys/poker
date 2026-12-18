@@ -68,13 +68,20 @@ export const CardCounterBar: React.FC<CardCounterBarProps> = ({ onClose }) => {
   const jokerAlert = counts[Rank.BIG_JOKER] === 1 && counts[Rank.SMALL_JOKER] === 1;
 
   return (
-    <div className="ddz-hud-glass flex max-w-[540px] flex-col items-center gap-1.5 rounded-2xl border-2 border-amber-200/70 px-3 py-2 shadow-2xl">
+    <div className="ddz-hud-glass flex max-w-[560px] flex-col items-center gap-1 rounded-2xl border-2 border-amber-200/70 px-2.5 py-1.5 shadow-2xl">
       {/* Mode Switcher + Close */}
-      <div className="flex w-full items-center justify-between gap-3 whitespace-nowrap">
-        <span className="inline-flex items-center gap-1.5 text-base font-black text-amber-200">
-          <ClipboardList className="h-5 w-5 text-amber-300" />
-          <span>记牌器</span>
-        </span>
+      <div className="flex w-full items-center justify-between gap-2 whitespace-nowrap">
+        <div className="flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-1 text-sm font-black text-amber-200">
+            <ClipboardList className="h-4 w-4 text-amber-300" />
+            <span>记牌器</span>
+          </span>
+          {jokerAlert && (
+            <span className="inline-flex items-center gap-0.5 rounded-md bg-rose-600 px-1.5 py-0.5 text-[11px] font-black leading-none text-white shadow">
+              <ShieldAlert className="h-3 w-3" /> 外有王炸
+            </span>
+          )}
+        </div>
 
         <div className="flex items-center gap-1.5">
           {MODES.map((m) => (
@@ -127,7 +134,7 @@ export const CardCounterBar: React.FC<CardCounterBarProps> = ({ onClose }) => {
           )}
         </div>
       ) : (
-        <div className="flex flex-wrap items-center justify-center gap-1.5">
+        <div className="flex flex-nowrap items-center justify-center gap-1">
           {visibleRanks.map((r) => {
             const count = counts[r];
             const isBombThreat = r <= Rank.TWO && count === 4;
@@ -136,7 +143,7 @@ export const CardCounterBar: React.FC<CardCounterBarProps> = ({ onClose }) => {
             return (
               <div
                 key={r}
-                className={`flex min-w-[29px] flex-col items-center rounded-lg border px-1 py-0.5 leading-tight ${
+                className={`flex min-w-[28px] flex-col items-center rounded-lg border px-0.5 py-0.5 leading-tight ${
                   count === 0
                     ? 'border-white/10 bg-white/5 opacity-35'
                     : isBombThreat
@@ -144,18 +151,13 @@ export const CardCounterBar: React.FC<CardCounterBarProps> = ({ onClose }) => {
                       : 'border-amber-400/40 bg-emerald-950/90 text-amber-100'
                 }`}
               >
-                <span className="text-xs font-black">{shortLabel}</span>
-                <span className="font-mono tabular-nums text-sm font-black text-amber-300">
+                <span className="text-[11px] font-black">{shortLabel}</span>
+                <span className="font-mono tabular-nums text-xs font-black text-amber-300">
                   {count}
                 </span>
               </div>
             );
           })}
-          {jokerAlert && (
-            <span className="ml-1 inline-flex items-center gap-1 rounded-xl bg-rose-600 px-2.5 py-1.5 text-sm font-black text-white shadow">
-              <ShieldAlert className="h-4 w-4" /> 外有王炸
-            </span>
-          )}
         </div>
       )}
     </div>
