@@ -1,5 +1,5 @@
 ---
-digest_commit: b72dc55
+digest_commit: 4d72dd9
 project: poker
 ---
 
@@ -28,7 +28,8 @@ project: poker
 | 路径 | 核心职责 | 关键导出符号 | 上下游依赖 |
 | :--- | :--- | :--- | :--- |
 | `package.json` | 依赖声明与 `dev`/`build`/`lint`/`test` 脚本 | — | React 19、Zustand、Framer Motion、Vitest 3、Tailwind v4 |
-| `vite.config.ts` | Vite 打包、PWA/资源路径与构建配置 | （需 `@@ READ`） | `package.json`、`public/sw.js` |
+| `vite.config.ts` | Vite 打包、React 去重、`zustand/react/shallow` 预打包、vendor 分包及构建期注入 SW 哈希（`swVersionPlugin`） | `default`（Vite/Vitest 配置） | `package.json`、`public/sw.js` |
+| `docs/DESIGN_PRINCIPLES.md` | 9 条核心设计原则与冲突优先级（公平/正确、随时可操作、看得清点得准等） | 文档（变更记录自 2026-12-16） | 全局架构与交互取舍准则 |
 | `public/sw.js` | PWA 离线缓存（导航 network-first、`/assets/` 与 `.df16` 独立分桶缓存） | Service Worker `install`/`activate`/`fetch` | `index.html`、`public/models/douzero/*.df16` |
 | `scripts/convert-douzero-df16.mjs` | 将上游 DouZero ONNX(WP) 或 PyTorch `.ckpt`(ADP) 转为自定义 `.df16` FP16 权重并做精度自检 | CLI 脚本（`--variant=adp\|wp`） | 输出至 `public/models/douzero/*.df16` |
 | `.github/workflows/deploy.yml` | GitHub Pages CI/CD：`npm ci` → `npm test` → `npm run build` → 部署 `./dist` | — | Node 22、`ubuntu-latest` |
@@ -56,7 +57,7 @@ project: poker
 | `src/shared/cards/PlayingCard.tsx` | 通用 SVG 扑克牌渲染组件（大字模式、选中/拖拽/教练高亮） | `PlayingCard`, `STAGE_CARD_WIDTHS` | `shared/cards/types.ts` |
 | `src/shared/audio/soundEngine.ts` | Web Audio API 零素材合成音效 | `soundEngine` | 被 `App.tsx`、牌桌组件与 Store 调用 |
 | `src/shared/audio/speechEngine.ts` | Web Speech API 通用语音播报器 | `speechEngine` | 被 `App.tsx`、`doudizhuSpeech.ts` 调用 |
-| `src/shared/effects/TableEffects.tsx` | 全屏 Canvas 粒子特效层（炸弹/王炸/顺子/春天/大奖） | `TableEffects` | 被牌桌组件引用 |
+| `src/shared/effects/TableEffects.tsx` | 全屏 Canvas 粒子特效层（炸弹/王炸/顺子/春天/大奖） | `TableEffects`, `FxKind`, `TableFxEvent` | `StageContext.tsx`；被牌桌组件引用 |
 | `src/shared/components/ReplayTimeline.tsx` | 通用复盘时间轴控制条（支持失误红点标记与自动播放） | `ReplayTimeline`, `TimelineMarker` | 被斗地主与德州复盘页复用 |
 | `src/shared/utils/instantPress.ts` | 移动端/iOS 低延迟触控点击绑定工具 | `bindInstantPress` | 被斗地主 HUD 按钮与抽屉按钮引用 |
 | `src/shared/hooks/keyboard.ts` | 判断焦点是否在输入控件内（桌面快捷键防误触） | `isTextInputFocused` | 被 `HeroActionBar.tsx` 等快捷键监听调用 |
@@ -67,7 +68,8 @@ project: poker
 | 路径 | 核心职责 | 关键导出符号 | 上下游依赖 |
 | :--- | :--- | :--- | :--- |
 | `src/games/doudizhu/DoudizhuGame.tsx` | 玩法入口：处理 `launchOptions` 视图路由、进入牌桌预热模型、退出清理会话 | `DoudizhuGame` | `doudizhuGameStore.ts`、`engine/aiClient.ts` |
-| `src/games/doudizhu/store/doudizhuGameStore.ts` | 斗地主对局状态机、AI 异步调度、托管、盲记抽测、残局与复盘重打 | `useDoudizhuGameStore`（细节需 `@@ READ`） | `engine/*`、`doudizhuProfileStore.ts`、`playerStore.ts` |
+| `src/games/doudizhu/store/doudizhuGameStore.ts` | 斗地主对局状态机、AI 异步调度、托管、加倍/明牌气泡、切后台恢复（`recoverAfterResume`）、盲记抽测、残局与复盘重打 | `useDoudizhuGameStore`, `DoudizhuScreen`, `MatchMode`, `BlindQuizQuestion`, `BlindQuizFeedback` | `engine/*`、`doudizhuProfileStore.ts`、`playerStore.ts` |
+| `src/games/doudizhu/store/doudizhuGameStore.test.ts` | 斗地主 Store 交互单测（首手明牌 ×2、托管取消/代打、切后台恢复、加倍气泡） | Vitest 用例 | `doudizhuGameStore.ts` |
 | `src/games/doudizhu/store/doudizhuProfileStore.ts` | 斗地主偏好（难度、底分、排序、记牌模式）、残局通关与最近 10 局牌谱持久化 | `useDoudizhuProfileStore`, `CardCounterMode`, `SavedMatchRecord` | Zustand `persist` |
 | `src/games/doudizhu/engine/types.ts` | 牌面、15 种牌型、阶段、出牌记录与结算类型 | `Card`, `Rank`, `Suit`, `Seat`, `GamePhase`, `HandType`, `HandPattern`, `GameState`, `RANK_LABELS` | 斗地主全引擎基础类型 |
 | `src/games/doudizhu/engine/deck.ts` | 54 张牌创建、安全洗牌、发牌、点数/牌型排序与测试简写解析 | `createDeck`, `shuffleDeck`, `dealCards`, `sortCardsByRank`, `sortCardsByPattern`, `parseCards` | `shared/random.ts`、`types.ts` |
@@ -92,8 +94,11 @@ project: poker
 | `src/games/doudizhu/engine/puzzles.ts` | 10 道经 Alpha-Beta 验证的必胜残局定义 | `ENDGAME_PUZZLES`（细节需 `@@ READ`） | `deck.ts`、`types.ts` |
 | `src/games/doudizhu/audio/doudizhuSpeech.ts` | 斗地主纯中文牌型与叫分/加倍/报单语音播报规则 | `doudizhuSpeech`, `getPatternAnnouncement`, `getSpokenRank` | `shared/audio/speechEngine.ts` |
 | `src/games/doudizhu/components/GameTable.tsx` | 斗地主 2.5D 牌桌主舞台容器（聚合 HUD、人物立绘、出牌区、手牌区、结算与盲测弹窗） | `GameTable` | `TopHudBar`, `TableDrawers`, `PlayerSeat`, `TablePlayedZone`, `HeroActionBar`, `HandBar`, `SettlementModal`, `BlindQuizModal` |
+| `src/games/doudizhu/components/TopHudBar.tsx` | 斗地主顶部对称 HUD（大厅/专区/残局导航、记牌器、底牌翻面、教练/托管/工具按钮） | `TopHudBar` | `doudizhuGameStore.ts`、`PlayingCard`、`instantPress.ts` |
+| `src/games/doudizhu/components/PlayerSeat.tsx` | 上下家铭牌、加倍/不加倍角标、明牌展开、剩余牌数闹钟与喊话气泡 | `PlayerSeat` | `PlayingCard`、`RoleIcons.tsx` |
+| `src/games/doudizhu/components/TablePlayedZone.tsx` | 三家出牌区动态叠牌缩放与双行折行防重叠布局 | `TablePlayedZone` | `PlayingCard`, `STAGE_CARD_WIDTHS`、`doudizhuGameStore.ts` |
 | `src/games/doudizhu/components/HandBar.tsx` | 手牌区动态叠牌布局、滑动连选（虚拟舞台坐标逆映射）与教练高亮 | `HandBar`, `resolveCardStripIndex` | `shared/stage`、`PlayingCard` |
-| `src/games/doudizhu/components/HeroActionBar.tsx` | 叫/抢/加倍/出牌/提示/托管取消操作栏与桌面快捷键（`Space`/`Esc`/`H`/`P`） | `HeroActionBar` | `doudizhuGameStore.ts`、`shared/hooks/keyboard.ts` |
+| `src/games/doudizhu/components/HeroActionBar.tsx` | 叫/抢/加倍/出牌/提示/托管取消操作栏、切回合防误触守卫与桌面快捷键（`Space`/`Esc`/`H`/`P`） | `HeroActionBar` | `doudizhuGameStore.ts`、`shared/hooks/keyboard.ts` |
 | `src/games/doudizhu/components/ReplayScreen.tsx` | 上帝视角复盘界面（时间轴、三家明牌、异步失误诊断、从任意手重打） | `ReplayScreen` | `ReplayTimeline`、`requestBlunders`、`requestWinRate` |
 
 ### 德州扑克玩法模块（`src/games/texas-holdem/`，详细符号需 `@@ READ`）
